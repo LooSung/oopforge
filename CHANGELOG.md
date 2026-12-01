@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-12-01
+
+### Changed
+
+- Review comments now explain the impact in a short paragraph and highlight one concrete, respectfully phrased request on its own line.
+
 ## [1.15.1] - 2026-11-25
 
 Review가 실험적 스택을 거절하지 않게 고쳤다.

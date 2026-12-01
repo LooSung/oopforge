@@ -97,18 +97,24 @@ linter owns is not a finding. Praise is not a finding.
 ## Finding format
 
 ```markdown
-**[P1 · <card key or area>] <the defect in one sentence>**
+[<severity> · <card key or area>] <short description>
 
 `<path>:<line>` (a permalink at the base commit when a remote exists)
 
-<What happens> → <why it is wrong, citing the file and line it contradicts> →
-<the smallest fix direction>. <Failing input and observed result, when known.>
+<Describe the triggering condition, behavior, and impact in one short paragraph.>
+
+**<Ask for one concrete change or clarification in a single sentence.>**
+
+<Optional: a relevant test, design section, or other supporting reference.>
 
 Next: `/oopforge:<craft|test|refactor> <one-line request naming the file>`
 ```
 
-Write each finding so the author can act without asking back: the input, the
-observed result, and the expected result.
+Keep the blank lines in chat and inline PR comments. Describe what the code or
+tests do, using natural spacing and the author's terminology. Distinguish an
+observed failure from a risk. Phrase suggestions as collegial questions and
+merge blockers as polite, explicit requests. Bold only the request in the
+finding. Include a supporting reference when it adds new information.
 
 Pick the `Next` command by what the fix changes:
 
