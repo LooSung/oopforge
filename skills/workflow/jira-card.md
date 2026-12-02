@@ -182,9 +182,9 @@ Bug when the request names one. Otherwise set Story.
 - With an Atlassian tool and an explicit request to write, create or edit the
   one issue with `contentFormat: html` and the chosen issue type. Checkboxes must be
   `<ul data-type="task-list"><li data-type="task-item"><input type="checkbox"> …</li></ul>`;
-  markdown `- [ ]` is stored as literal text.
-- Re-read the issue after saving and fix mojibake or typos in the same turn.
-- Without a tool, output the markdown ready to paste.
+  markdown `- [ ]` is stored as literal text. Without a tool, output the markdown ready to paste.
+- Send Hangul as is; never hand-write `\uXXXX` escapes.
+- Re-read after saving and again before reporting; fix mojibake, typos, or a body automation replaced.
 - Renaming or rewriting another person's issue: do it only when asked, and say so in the reply.
 
 ## Prohibited

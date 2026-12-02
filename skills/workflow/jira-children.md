@@ -116,7 +116,9 @@ body.
   with `contentFormat: html` and the chosen issue type. Checkboxes must be
   `<ul data-type="task-list"><li data-type="task-item"><input type="checkbox"> …</li></ul>`;
   markdown `- [ ]` is stored as literal text.
-- Re-read each issue after saving and fix mojibake or typos in the same turn.
+- Send Hangul as is; never hand-write `\uXXXX` escapes.
+- Re-read each issue after saving and again before reporting; fix mojibake,
+  typos, or a body that automation replaced.
 - Without a tool, output each title and its markdown, ready to paste.
 - Creating under another person's parent: do it only when asked, and say so
   in the reply.
