@@ -48,6 +48,8 @@ After context compaction, read this file and the current stage's file again.
 - **Stop and ask the user to approve the plan.** This stop is mandatory.
   Implementation begins only after approval, so Consult never applies its own
   output in the same turn.
+- Ask the `gates.md` **Branch** question with the plan approval that precedes
+  Build, not earlier. Plan files may be written before it.
 
 ### 2. Build — Craft
 
