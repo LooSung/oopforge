@@ -35,6 +35,8 @@ ripple.
 **Move first, merge later.** When two implementations look alike, relocate them
 side by side **unchanged**. Consolidating during a move mixes two decisions, and
 afterwards you cannot tell which one changed behavior. Merging is a separate plan.
+Across repositories (copies of the same logic in several apps), use
+`skills/playbooks/extract-to-shared-core.md`.
 
 ## One branch, one decision
 

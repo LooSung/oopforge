@@ -58,6 +58,7 @@ application service orchestrates.
 | Add behavior, a use case, or an API to an existing domain | `skills/playbooks/feature.md` |
 | Fix a business-rule error, regression, or wrong state transition | `skills/playbooks/bug-fix.md` |
 | God Service, moving responsibility, removing duplication, behavior-preserving cleanup | `skills/workflow/refactor.md` |
+| Move logic duplicated across apps into a shared library without changing results | `skills/playbooks/extract-to-shared-core.md` |
 | Multi-Aggregate save in one TX, unclear Transaction Boundary on the Contract | `skills/oop/transaction-boundary.md` |
 | Use case must both write state and publish an event or notify another system | `skills/oop/outbox.md` |
 | Anemic domain, fat controller, smart repository, god Aggregate, flat package | matching file under `skills/antipatterns/` |
@@ -181,7 +182,8 @@ workflow adds only its own steps; none repeats them.
 3. **Branch**: on `main`, `develop`, or the default branch, **stop before the
    first edit and ask** whether to work there. With no work branch, ask whether
    you create one (`feature/…`, `refactor/…`, `bugfix/…`) or the user does. A
-   delegated run does not ask; it uses the branch its prompt names.
+   delegated run does not ask; it uses the branch its prompt names. Skip when
+   `AGENTS.md` contains `OOPforge branch check: off`.
 4. Resolve a path the user gives (`@…`, absolute, or relative) against the work
    target (current directory or git root), never under `{pack}/docs/…` or
    `~/.oopforge/…`. If it is missing,

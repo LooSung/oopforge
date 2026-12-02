@@ -128,6 +128,7 @@ One line each in your project's `AGENTS.md`:
 | `OOPforge continuity: off` | Stop keeping `.craft/` work notes. By default, execution tasks keep them and resume unfinished work before editing. |
 | `OOPforge work dir: <path>` | Keep work notes somewhere other than `.craft/` |
 | `OOPforge live run: on` | Let Craft and Refactor launch the app to check it |
+| `OOPforge branch check: off` | Do not stop to ask before editing on `main`, `develop`, or the default branch |
 | `OOPforge cleanup pass: on` | Let Refactor run `/simplify` after verification |
 
 For non-blocking PR feedback in your backend, copy

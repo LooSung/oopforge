@@ -125,6 +125,7 @@ calc.popEvents();
 | `OOPforge continuity: off` | `.craft/` 작업 노트를 끈다. 기본값은 실행 작업마다 노트를 남기고, 편집 전에 미완료 작업을 이어간다. |
 | `OOPforge work dir: <path>` | 작업 노트를 `.craft/`가 아닌 곳에 저장 |
 | `OOPforge live run: on` | Craft·Refactor가 앱을 직접 띄워 확인 |
+| `OOPforge branch check: off` | `main`, `develop`, 기본 브랜치에서 수정하기 전에 묻지 않는다 |
 | `OOPforge cleanup pass: on` | 검증 후 Refactor가 `/simplify` 실행 |
 
 백엔드 PR에 비차단 피드백을 받으려면

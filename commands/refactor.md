@@ -64,6 +64,8 @@ ripple.
 **Move first, merge later.** When two implementations look alike, relocate them
 side by side **unchanged**. Consolidating during a move mixes two decisions, and
 afterwards you cannot tell which one changed behavior. Merging is a separate plan.
+Across repositories (copies of the same logic in several apps), use
+`skills/playbooks/extract-to-shared-core.md`.
 
 ## One branch, one decision
 
@@ -192,7 +194,8 @@ workflow adds only its own steps; none repeats them.
 3. **Branch**: on `main`, `develop`, or the default branch, **stop before the
    first edit and ask** whether to work there. With no work branch, ask whether
    you create one (`feature/…`, `refactor/…`, `bugfix/…`) or the user does. A
-   delegated run does not ask; it uses the branch its prompt names.
+   delegated run does not ask; it uses the branch its prompt names. Skip when
+   `AGENTS.md` contains `OOPforge branch check: off`.
 4. Resolve a path the user gives (`@…`, absolute, or relative) against the work
    target (current directory or git root), never under `{pack}/docs/…` or
    `~/.oopforge/…`. If it is missing,

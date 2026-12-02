@@ -169,7 +169,8 @@ workflow adds only its own steps; none repeats them.
 3. **Branch**: on `main`, `develop`, or the default branch, **stop before the
    first edit and ask** whether to work there. With no work branch, ask whether
    you create one (`feature/…`, `refactor/…`, `bugfix/…`) or the user does. A
-   delegated run does not ask; it uses the branch its prompt names.
+   delegated run does not ask; it uses the branch its prompt names. Skip when
+   `AGENTS.md` contains `OOPforge branch check: off`.
 4. Resolve a path the user gives (`@…`, absolute, or relative) against the work
    target (current directory or git root), never under `{pack}/docs/…` or
    `~/.oopforge/…`. If it is missing,

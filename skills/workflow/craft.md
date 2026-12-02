@@ -38,6 +38,7 @@ application service orchestrates.
 | Add behavior, a use case, or an API to an existing domain | `skills/playbooks/feature.md` |
 | Fix a business-rule error, regression, or wrong state transition | `skills/playbooks/bug-fix.md` |
 | God Service, moving responsibility, removing duplication, behavior-preserving cleanup | `skills/workflow/refactor.md` |
+| Move logic duplicated across apps into a shared library without changing results | `skills/playbooks/extract-to-shared-core.md` |
 | Multi-Aggregate save in one TX, unclear Transaction Boundary on the Contract | `skills/oop/transaction-boundary.md` |
 | Use case must both write state and publish an event or notify another system | `skills/oop/outbox.md` |
 | Anemic domain, fat controller, smart repository, god Aggregate, flat package | matching file under `skills/antipatterns/` |

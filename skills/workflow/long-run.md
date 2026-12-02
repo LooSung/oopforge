@@ -26,8 +26,9 @@ says how each session behaves once they have.
 
 - One session ships one **bundle**: the smallest part of the plan that can be
   verified and documented on its own (for example, one app × one area). The
-  bundle replaces "one decision" in the `continuity.md` Session cut. The
-  context budget there still decides where the chat stops.
+  bundle replaces "one decision" in the `continuity.md` Session cut.
+- When a bundle closes and the context budget there allows, go on to the next
+  bundle in the same chat. Cut only at a bundle boundary.
 - The standing instructions live in one file in the work dir: who gave the
   order and when, the plan and its order, what needs approval, and what is
   forbidden. The next-session prompt points to that file and stays a few lines.

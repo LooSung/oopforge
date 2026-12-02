@@ -85,6 +85,7 @@ Delivery stages, in order: `workflow/discovery.md` → `workflow/design.md` →
 Playbooks:
 - Feature: `playbooks/feature.md`
 - Bug fix: `playbooks/bug-fix.md`
+- Extract to a shared core (experimental): `playbooks/extract-to-shared-core.md`
 
 Core OOP:
 - Domain model: `oop/domain-model.md`
