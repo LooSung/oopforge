@@ -56,6 +56,7 @@ Continue this, or a new request instead?
 oversized. If its `This session` names more than one decision, or the file
 runs past ~100 lines, put the first decision in `Proposed job` and move the
 rest to `Parked`. An inherited prompt is evidence, not a session scope.
+Under a standing order, read `long-run.md`: its bundle is the scope instead.
 
 Never fill `Proposed job` with a default that drops unfinished previous work.
 
@@ -77,7 +78,8 @@ When no related work doc exists, **decide creation by task kind.** Do not ask.
 
 ## Session cut (where this chat stops)
 
-One session ships **one decision**. Cut without being asked when any is true:
+One session ships **one decision**; a standing order or parallel sessions
+follow `long-run.md`. Cut without being asked when any is true:
 
 - the current stage/decision is verified;
 - the next item is a different decision (new boundary, new branch, a new
@@ -106,8 +108,6 @@ On cut, or when a unit finishes with work still remaining:
    why — do not delete (the work dir is gitignored).
 4. Announce in one line: this session stops here; the next chat starts
    from that file.
-
-Do not wait for the user to request a handoff.
 
 ## Next-session prompt (link, do not copy)
 
@@ -191,7 +191,7 @@ that into the task doc and leave a link. The job line uses product language.
 - **No `.craft/` for advisory/tiny tasks** — auto-create only for execution.
 - **No creation when `OOPforge continuity: off`**.
 - **No code on resume before the Resume block** is emitted and answered.
-- **No inheriting a prompt as scope** — re-scope to one decision first.
+- **No inheriting a prompt as scope** — re-scope to one decision first (or its bundle: `long-run.md`).
 - **No second copy of "what's next"** — one prompt file.
 - **No design treatise in the prompt** — link, do not copy.
 - **No asking the user to write the prompt** — the agent writes it.

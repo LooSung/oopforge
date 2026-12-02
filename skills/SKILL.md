@@ -110,6 +110,7 @@ Conditional workflow:
 - Review (experimental): `workflow/review.md`
 - Jira card (experimental): `workflow/jira-card.md`
 - Jira children (experimental): `workflow/jira-children.md`
+- Standing order and parallel sessions (experimental): `workflow/long-run.md`
 
 Skill maturity is recorded in `stability.json`; current harness and stack
 support boundaries are defined by `../docs/reference/support-scope.md`.
