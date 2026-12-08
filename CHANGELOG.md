@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `AGENTS.md` Checks 목록을 CI 워크플로와 맞췄다. `./scripts/ci/harness-smoke.sh static`, 셸 문법 검사(`bash -n`), `shellcheck`를 더했고, 예제에 도는 `archlint.py`·`lint-imports`(`arch-lint.yml`)와 예제 테스트(`examples.yml`)는 언제 돌리는지 한 문단으로 적었다. `commands/`는 craft·refactor·test·crucible의 인라인 블록만 생성물이고, `skills/principles/oop-discipline.md`를 고쳐도 다시 생성해야 한다고 바로잡았다(`CLAUDE.md`의 같은 문장 포함). 명령 예산은 생성물만이 아니라 `commands/*.md` 전부에 적용된다고 고쳤다. Layout 표에 `scripts/proof/`와 `evals/`를 넣었다.
+
 ## [1.16.0] - 2026-12-02
 
 길게 맡기는 작업을 위한 규칙: 기본 브랜치에서는 수정 전에 묻고, 실제로 돈 테스트만 통과로 치고, 맡긴 순서대로 묶음 단위로 진행한다. 공통 코어 추출 플레이북을 넣었다.
