@@ -22,7 +22,7 @@ Sister packs: [Compforge](https://github.com/LooSung/compforge) (frontend) and
 | Path | Holds |
 |---|---|
 | `skills/SKILL.md` | Entry point and command routing |
-| `skills/workflow/` | Workflow and stage files; `skills/workflow/gates.md` holds the shared startup, plan input, verification, and report gates |
+| `skills/workflow/` | Workflow and stage files, plus the gates they share in `skills/workflow/gates.md` |
 | `skills/principles/oop-discipline.md` | Core OOP principles, including the pre-write ladder |
 | `skills/oop/`, `lang/`, `skeleton/`, `playbooks/`, `antipatterns/` | Topic skills that workflows load on demand |
 | `skills/stability.json` | Skill maturity, explained in `docs/reference/skill-stability.md` |
@@ -63,7 +63,7 @@ you touch `examples/` or `scripts/ci/archlint.py`.
 
 After editing a workflow skill or `skills/principles/oop-discipline.md`,
 regenerate commands with `python3 scripts/ci/build-commands.py`; its `COMMANDS`
-map lists the inlined files.
+map lists the inlined files. Edit the skill source, never the generated block.
 
 ## Hard Rules
 
