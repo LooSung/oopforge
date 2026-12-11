@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-11
+
+지원 하니스가 바뀌었다. Cursor Agent가 빠지고 Antigravity가 들어왔다. Cursor 경로 제거는 1.x 호환 약속의 예외로, 메이저가 아니라 마이너로 낸다. Claude Code와 Codex CLI의 경로와 호출은 그대로다. FuseForge와 함께 쓰려면 FuseForge 0.14.0 이상이 필요하다.
+
 ### Added
 
 - **Antigravity 지원** — `install.sh`가 `~/.gemini/config`가 있으면(`INSTALL_ANTIGRAVITY=1`이면 없어도) `~/.gemini/config/skills/oopforge` 링크를 만든다. Codex 링크와 같은 방식이고, `uninstall.sh`와 `doctor.sh`도 그 링크를 다룬다. Antigravity 앱과 `agy` CLI에서 `Use OOPforge craft: <요청>`처럼 부른다. Antigravity용 플러그인 매니페스트는 넣지 않았다. 설정은 `docs/setup/antigravity.md`.

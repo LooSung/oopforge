@@ -104,6 +104,11 @@ For the pack version:
 - **patch** corrects guidance, packaging, tests, or documentation without
   changing the contract.
 
+One exception: 1.18.0 removed the Cursor Agent load paths in a minor release.
+The Claude Code and Codex CLI paths and invocations did not change. FuseForge
+before 0.14.0 requires this pack's Cursor manifest and reports 1.18.0 as
+incompatible.
+
 `stable` is a maturity signal, not a promise that every sentence is frozen.
 Stable guidance may improve within 1.x when the core contract remains
 compatible and user-visible changes are documented. Experimental skills are
