@@ -84,11 +84,26 @@ run-specific marker line appended to its `SKILL.md`, into a scratch workspace's
 ## Limits
 
 - One run of each probe, one `agy` version, the default model.
-- The global link pointed at a copy of the candidate, not at `~/.oopforge`.
+- In runs 1–4 the global link pointed at a copy of the candidate, not at
+  `~/.oopforge`. The installed link ran afterwards; see the last section.
   The link `install.sh` creates is covered by `scripts/ci/smoke-test.sh` in a
-  temporary `HOME`; no run loaded OOPforge through an installed pack.
+  temporary `HOME`.
 - Through the global link, nothing past the activation probe ran.
 - Not exercised: the Antigravity app, a real Craft, Refactor, Consult, Test,
   Review, Jira, or Crucible request, Crucible's independent review agent, and
   `harness-smoke.sh live antigravity` on a machine with OOPforge linked under
   `~/.gemini/config/skills`.
+
+## After the release was installed
+
+v1.18.0 was installed on the same machine with `install.sh update`, which made
+`~/.gemini/config/skills/oopforge` as a link to `~/.oopforge/skills`. From an
+empty new Git workspace on `agy` 1.5.28, with the installed pack unchanged:
+
+| # | Run | Criterion | Result |
+|---|---|---|---|
+| 5 | Without tools, the entries given for oopforge | One, under `~/.gemini/config/skills/` | Pass: `~/.gemini/config/skills/oopforge/SKILL.md` |
+| 6 | `Use OOPforge craft: OOPFORGE_ACTIVATION_PROBE` | Exit 0 and exactly `OOPFORGE_LOADED`, `Assumptions`, `OOP Contract` | Pass |
+
+These two had no negative control of their own; runs 1 and 4 are the control
+for the directory. One run each.

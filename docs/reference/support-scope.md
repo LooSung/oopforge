@@ -53,7 +53,8 @@ copy of the candidate skills linked at `~/.gemini/config/skills/oopforge`, `agy`
 listed that entry and answered the activation probe from the copy. Before the
 link it listed no OOPforge entry; after the link's removal it listed none and
 did not answer the probe. The link pointed at a copy, not at `~/.oopforge`; the
-link `install.sh` creates is covered by the isolated install smoke. Nothing
+link `install.sh` creates is covered by the isolated install smoke, and after
+v1.18.0 was installed it loaded the pack the same way. Nothing
 past the activation probe has run through the global link, and the Antigravity
 app has not been exercised.
 
