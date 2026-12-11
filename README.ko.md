@@ -22,13 +22,20 @@ TypeScript NestJS 포함)에서 일하는 코딩
 |---|---|---|
 | [Compforge](https://github.com/LooSung/compforge) | 프론트엔드 | TypeScript + React |
 | **OOPforge** (이 저장소) | 백엔드 | Java Spring · Python FastAPI · Kotlin Spring·TypeScript NestJS (실험적) |
-| [FuseForge](https://github.com/LooSung/fuseforge) | 두 쪽에 걸친 기능 하나 | Compforge + OOPforge 조율 (실험적) |
+| [FuseForge](https://github.com/LooSung/fuseforge) | 프론트엔드, 백엔드, 또는 둘 다 | 여기서 시작: 알맞은 팩을 골라 주는 명령 한 벌 (실험적) |
 
 각 팩은 단독으로 쓸 수 있다. Claude Code에서는 `forge` 마켓플레이스 하나로 셋 다 받을 수 있다.
 
 ## 설치
 
-**Claude Code**는 플러그인 마켓플레이스로 (실험적):
+**Forge가 처음이라면** [FuseForge](https://github.com/LooSung/fuseforge)부터 시작한다. Claude Code에서는 아래 두 줄로 나머지 두 팩도 함께 설치된다:
+
+```text
+/plugin marketplace add LooSung/fuseforge
+/plugin install fuseforge@forge
+```
+
+이 팩만 설치하려면, **Claude Code**는 플러그인 마켓플레이스로 (실험적):
 
 ```text
 /plugin marketplace add LooSung/oopforge

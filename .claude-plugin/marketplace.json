@@ -29,8 +29,12 @@
         "source": "url",
         "url": "https://github.com/LooSung/fuseforge.git"
       },
-      "description": "Experimental coordinator for one full-stack feature across Compforge and OOPforge.",
-      "homepage": "https://github.com/LooSung/fuseforge"
+      "description": "Start here: sends each request to Compforge, OOPforge, or both (experimental).",
+      "homepage": "https://github.com/LooSung/fuseforge",
+      "dependencies": [
+        "compforge",
+        "oopforge"
+      ]
     }
   ]
 }
