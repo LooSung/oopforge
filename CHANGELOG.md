@@ -9,8 +9,8 @@
 ### Added
 
 - **Antigravity 지원** — `install.sh`가 `~/.gemini/config`가 있으면(`INSTALL_ANTIGRAVITY=1`이면 없어도) `~/.gemini/config/skills/oopforge` 링크를 만든다. Codex 링크와 같은 방식이고, `uninstall.sh`와 `doctor.sh`도 그 링크를 다룬다. Antigravity 앱과 `agy` CLI에서 `Use OOPforge craft: <요청>`처럼 부른다. Antigravity용 플러그인 매니페스트는 넣지 않았다. 설정은 `docs/setup/antigravity.md`.
-- **`harness-smoke.sh live antigravity`** — 임시 작업 폴더의 `.agents/skills/oopforge`에 후보 스킬 사본을 실행별 표식과 함께 연결해 Test 경로를 확인하고, 링크 없는 폴더에서 `OOPFORGE_NOT_LOADED`를 확인한다.
-- **`docs/verification/antigravity-2026-12-11.md`** — `agy` 1.5.28에서 돌린 기록이다. 작업 폴더 링크로는 활성화 프로브와 Test 경로가 로드됐고, 링크가 없으면 로드되지 않았다. smoke의 첫 문구는 실패해서 고쳤다. 전역 링크(`~/.gemini/config/skills/oopforge`)로 로드한 실행과 Antigravity 앱은 돌려 보지 않았다.
+- **`harness-smoke.sh live antigravity`** — 임시 작업 폴더의 `.agents/skills/oopforge`에 후보 스킬 사본을 실행별 표식과 함께 연결해 Test 경로를 확인하고, 링크 없는 폴더에서 `OOPFORGE_NOT_LOADED`를 확인한다. 통과는 링크가 있을 때 후보 사본의 글이 모델에 닿았다는 뜻이다. Antigravity가 그 폴더를 스킬로 등록했다는 것과 전역 링크로 로드된다는 것은 이 검사로 알 수 없다.
+- **`docs/verification/antigravity-2026-12-11.md`** — `agy` 1.5.28에서 돌린 기록이다. 후보 스킬 사본을 `~/.gemini/config/skills/oopforge`에 연결하자 `agy`가 그 항목을 스킬 목록에 냈고, 활성화 프로브에 사본에만 있는 표식 줄까지 답했다. 링크를 만들기 전과 지운 뒤에는 목록에 없었고 프로브에도 답하지 않았다. 작업 폴더 링크로 돌린 실행은 후보의 답을 냈지만, Antigravity가 그 폴더를 스킬로 등록했는지는 보여 주지 못한다. smoke의 첫 문구는 실패해서 고쳤다. 설치된 `~/.oopforge`를 가리키는 링크로 로드한 실행, 활성화 프로브 이후의 실제 워크플로 요청, Antigravity 앱은 돌려 보지 않았다.
 
 ### Removed
 

@@ -81,5 +81,4 @@ the relevant harness guide: [Claude Code](claude-code.md) Â· [Codex](codex.md) Â
 ```
 
 This removes only OOPforge-managed Claude, Codex, and Antigravity links. It
-keeps `~/.oopforge` and any project `.agents/skills/oopforge` link; remove
-those manually if you want a complete uninstall.
+keeps `~/.oopforge`; remove it manually if you want a complete uninstall.

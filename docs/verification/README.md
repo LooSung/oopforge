@@ -36,9 +36,10 @@ and the switch that turns the review off, with a planted defect and what was
 not exercised.
 
 [`antigravity-2026-12-11.md`](antigravity-2026-12-11.md) records the first
-Antigravity probes on a candidate linked into a scratch workspace: activation,
-the Test route, and the negative controls, with the first smoke wording that
-failed.
+Antigravity probes. A candidate copy linked at the global skill path was listed
+and answered the activation probe, and was not once the link was removed. The
+workspace-link runs gave the candidate's answers but are inconclusive about
+skill registration, and the first smoke wording failed.
 
 [`evals-2026-11-16.md`](evals-2026-11-16.md) records `claude plugin eval` with and
 without the plugin, plus Haiku and Sonnet, for v1.8.0, including the plugin

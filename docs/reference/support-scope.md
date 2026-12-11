@@ -47,13 +47,20 @@ positive live probes passed, but a clean negative control is still pending
 one Claude Code path, not both: the symlinks and the plugin register the same
 commands.
 
-Antigravity was probed on `agy` 1.5.28 with a candidate linked into a scratch
-workspace's `.agents/skills/oopforge`: the activation probe and the Test route
-loaded, and a workspace without the link did not load OOPforge
-([antigravity-2026-12-11](../verification/antigravity-2026-12-11.md)). The
-`~/.gemini/config/skills/oopforge` link is covered by the isolated install
-smoke only: no run has loaded OOPforge through it, and the Antigravity app has
-not been exercised.
+Antigravity was probed on `agy` 1.5.28
+([antigravity-2026-12-11](../verification/antigravity-2026-12-11.md)). With a
+copy of the candidate skills linked at `~/.gemini/config/skills/oopforge`, `agy`
+listed that entry and answered the activation probe from the copy. Before the
+link and after its removal it listed no OOPforge entry and did not answer the
+probe. The link pointed at a copy, not at `~/.oopforge`; the link `install.sh`
+creates is covered by the isolated install smoke. Nothing past the activation
+probe has run through the global link, and the Antigravity app has not been
+exercised.
+
+`harness-smoke.sh live antigravity` links the candidate into a scratch
+workspace's `.agents/skills/oopforge` instead. A pass shows that the candidate's
+text reached the model with that link present. It does not show that
+Antigravity registered the folder as a skill, or that the global link loads.
 
 Crucible's independent review starts one agent through the harness. It has run
 live on Claude Code only
