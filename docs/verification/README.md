@@ -6,7 +6,7 @@ experiments under [`../proof/`](../proof/).
 When a compatibility baseline is refreshed, its record includes:
 
 - the candidate commit and date;
-- Claude Code, Codex CLI, and Cursor Agent CLI versions;
+- Claude Code, Codex CLI, and Antigravity versions;
 - positive activation and isolated negative-control results;
 - one advisory Craft routing result per harness;
 - skipped or failed checks and their release impact.
@@ -34,6 +34,11 @@ not exercised.
 live Crucible runs behind the independent review, the Review Focus in a plan,
 and the switch that turns the review off, with a planted defect and what was
 not exercised.
+
+[`antigravity-2026-12-11.md`](antigravity-2026-12-11.md) records the first
+Antigravity probes on a candidate linked into a scratch workspace: activation,
+the Test route, and the negative controls, with the first smoke wording that
+failed.
 
 [`evals-2026-11-16.md`](evals-2026-11-16.md) records `claude plugin eval` with and
 without the plugin, plus Haiku and Sonnet, for v1.8.0, including the plugin

@@ -39,12 +39,21 @@ must be replaced by durable shared infrastructure for multi-instance deployment.
 | Claude Code | `~/.claude/skills/oopforge` and `~/.claude/commands/oopforge` symlinks | `/oopforge:craft …`, `/oopforge:refactor …`, `/oopforge:consult …`, `/oopforge:test …`, `/oopforge:crucible …`, `/oopforge:review …`, or `/oopforge:jira …` |
 | Claude Code | `forge` plugin marketplace: `/plugin marketplace add LooSung/oopforge`, then `/plugin install oopforge@forge` | same slash commands |
 | Codex CLI | `~/.codex/skills/oopforge` symlink | select `oopforge`, then use the matching `craft`, `refactor`, `consult`, `test`, `crucible`, `review`, or `jira` natural-language intent |
+| Antigravity (app and `agy` CLI) | `~/.gemini/config/skills/oopforge` symlink | same natural-language intents |
 
 The marketplace path is **experimental**: install, update, removal, and
 positive live probes passed, but a clean negative control is still pending
 ([marketplace-2026-11-19](../verification/marketplace-2026-11-19.md)). Use
 one Claude Code path, not both: the symlinks and the plugin register the same
 commands.
+
+Antigravity was probed on `agy` 1.5.28 with a candidate linked into a scratch
+workspace's `.agents/skills/oopforge`: the activation probe and the Test route
+loaded, and a workspace without the link did not load OOPforge
+([antigravity-2026-12-11](../verification/antigravity-2026-12-11.md)). The
+`~/.gemini/config/skills/oopforge` link is covered by the isolated install
+smoke only: no run has loaded OOPforge through it, and the Antigravity app has
+not been exercised.
 
 Crucible's independent review starts one agent through the harness. It has run
 live on Claude Code only
@@ -56,8 +65,8 @@ Maintainers can run `scripts/ci/harness-smoke.sh live <harness>` with their own
 local CLI authentication. A positive run must report the Test route, `auto`
 level, and production-code boundary; an isolated negative control must report
 `OOPFORGE_NOT_LOADED`.
-Claude and Codex can reuse their local login state. No provider credential is
-stored in the repository.
+Claude, Codex, and Antigravity reuse their local login state. No provider
+credential is stored in the repository.
 
 ## Automated evidence
 

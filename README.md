@@ -13,7 +13,7 @@ the domain model, the use-case boundary, and the ports. Then it checks the resul
 against measurable Hard Rules, which forbid God Services and framework code in
 the domain.
 
-Works with **Claude Code** and **Codex CLI**.
+Works with **Claude Code**, **Codex CLI**, and **Antigravity**.
 
 [English](./README.md) · [한국어](./README.ko.md)
 
@@ -47,14 +47,14 @@ If `forge` is already added from another Forge repo, skip the first line.
 Plugin files sit outside your project, so allow reading them once:
 [read permission](docs/setup/claude-code.md#plugin-marketplace-experimental).
 
-**Codex CLI**, or Claude Code without plugins, with the install script:
+**Codex CLI**, **Antigravity**, or Claude Code without plugins, with the install script:
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/oopforge/main/scripts/setup/bootstrap.sh)"
 ```
 
-The script clones `~/.oopforge` and links it into Claude Code and Codex. Pick one
-path per harness, then restart your agent.
+The script clones `~/.oopforge` and links it into Claude Code, Codex, and
+Antigravity. Pick one path per harness, then restart your agent.
 Pinned releases, updates, and removal: [install guide](docs/setup/install.md).
 
 ## Use
@@ -71,6 +71,7 @@ Start your agent from **your backend project**, not from `~/.oopforge`:
 |---|---|
 | Claude Code | `/oopforge:craft <request>` |
 | Codex CLI | `/skills` → **oopforge**, then `Use OOPforge craft: <request>` (no leading `/`) |
+| Antigravity | `Use OOPforge craft: <request>` |
 
 ## Commands
 
@@ -148,7 +149,7 @@ Blocking gates are opt-in; see the
 - [Library loan walkthrough](docs/guides/library-loan/README.md): Discovery → Test, step by step
 - [Examples](examples/README.md): twelve runnable calculators (Java, Python, and experimental Kotlin and TypeScript NestJS × layered, hexagonal, hexagonal-CQRS)
 - Setup: [Claude Code](docs/setup/claude-code.md) · [Codex](docs/setup/codex.md) ·
-  [Install, update, remove](docs/setup/install.md)
+  [Antigravity](docs/setup/antigravity.md) · [Install, update, remove](docs/setup/install.md)
 - [Support scope](docs/reference/support-scope.md) ·
   [Proof runs](docs/proof/README.md), neutral ones included; no general
   effectiveness claim · [All docs](docs/README.md)

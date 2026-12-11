@@ -27,7 +27,7 @@ One sentence.
 
 - [ ] `./scripts/ci/lint-skills.sh`
 - [ ] `./scripts/ci/smoke-test.sh`
-- [ ] Tried the skill/command with an agent (Claude Code / Codex): _____
+- [ ] Tried the skill/command with an agent (Claude Code / Codex / Antigravity): _____
 - [ ] Other:
 
 ## Related issue

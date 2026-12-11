@@ -51,6 +51,7 @@ def check_required_paths(root: pathlib.Path) -> None:
         "skills/workflow/jira-children.md",
         "skills/workflow/review.md",
         "skills/principles/oop-discipline.md",
+        "docs/setup/antigravity.md",
         "docs/reference/support-scope.md",
     )
     for relative in required:

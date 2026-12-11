@@ -35,5 +35,6 @@ rm_link() {
 rm_link "$HOME/.claude/skills/oopforge" "$PACK_DIR/skills"
 rm_link "$HOME/.claude/commands/oopforge" "$PACK_DIR/commands"
 rm_link "$HOME/.codex/skills/oopforge" "$PACK_DIR/skills"
+rm_link "$HOME/.gemini/config/skills/oopforge" "$PACK_DIR/skills"
 
 green "==> Uninstall complete."

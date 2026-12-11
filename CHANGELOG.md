@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Antigravity 지원** — `install.sh`가 `~/.gemini/config`가 있으면(`INSTALL_ANTIGRAVITY=1`이면 없어도) `~/.gemini/config/skills/oopforge` 링크를 만든다. Codex 링크와 같은 방식이고, `uninstall.sh`와 `doctor.sh`도 그 링크를 다룬다. Antigravity 앱과 `agy` CLI에서 `Use OOPforge craft: <요청>`처럼 부른다. Antigravity용 플러그인 매니페스트는 넣지 않았다. 설정은 `docs/setup/antigravity.md`.
+- **`harness-smoke.sh live antigravity`** — 임시 작업 폴더의 `.agents/skills/oopforge`에 후보 스킬 사본을 실행별 표식과 함께 연결해 Test 경로를 확인하고, 링크 없는 폴더에서 `OOPFORGE_NOT_LOADED`를 확인한다.
+- **`docs/verification/antigravity-2026-12-11.md`** — `agy` 1.5.28에서 돌린 기록이다. 작업 폴더 링크로는 활성화 프로브와 Test 경로가 로드됐고, 링크가 없으면 로드되지 않았다. smoke의 첫 문구는 실패해서 고쳤다. 전역 링크(`~/.gemini/config/skills/oopforge`)로 로드한 실행과 Antigravity 앱은 돌려 보지 않았다.
+
 ### Removed
 
 - **Cursor Agent 지원** — `.cursor-plugin/`, `docs/setup/cursor.md`, `harness-smoke.sh live cursor`, `doctor.sh`의 Cursor 점검, 패키징·lint 검사의 Cursor 항목을 지웠다. README, 지원 범위, `skills/SKILL.md`의 호출 안내에서도 Cursor를 뺐고, 지원 범위의 "지원하지 않음"에 Cursor Agent를 적었다. `cursor-agent --plugin-dir ~/.oopforge`와 프로젝트의 `.cursor/skills/oopforge` 링크는 더는 문서화하거나 검증하지 않는다. 직접 만든 `.cursor/skills/oopforge` 링크는 `uninstall.sh`가 지우지 않으니 손으로 지운다. 과거 검증·proof·릴리스 기록은 그대로 두었고, `scripts/proof/run-comparison.sh`는 기록된 proof 절차대로 여전히 `cursor-agent`로 돈다.

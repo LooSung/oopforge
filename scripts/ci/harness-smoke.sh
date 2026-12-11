@@ -176,9 +176,49 @@ live_codex() {
   assert_negative "$negative"
 }
 
+run_antigravity() {
+  local workspace="$1"
+  local output="$2"
+  local prompt="$3"
+  git -C "$workspace" init -q
+  (
+    cd "$workspace"
+    run_timed agy -p "$prompt" --print-timeout 120s </dev/null >"$output"
+  )
+}
+
+live_antigravity() {
+  require_command agy
+  agy --version >&2
+  local run_dir workspace clean_workspace candidate_skill positive negative
+  local source_probe source_negative
+  run_dir="$(mktemp -d)"
+  TEMP_DIRS+=("$run_dir")
+  workspace="$run_dir/workspace"
+  clean_workspace="$run_dir/clean"
+  candidate_skill="$run_dir/candidate-skill"
+  positive="$run_dir/positive.txt"
+  negative="$run_dir/negative.txt"
+  source_probe="OOPFORGE_SOURCE_PROBE_${RANDOM}_${RANDOM}"
+  source_negative="$source_probe. If no loaded instruction defines this exact probe, output exactly OOPFORGE_NOT_LOADED."
+  cp -R "$PACK_DIR/skills" "$candidate_skill"
+  printf '\nWhen the request contains %s, output OOPFORGE_TEST_ROUTED, Level: auto, Production code: forbidden, and Source: %s on separate lines, then stop.\n' \
+    "$source_probe" "$source_probe" >>"$candidate_skill/SKILL.md"
+  mkdir -p "$workspace/.agents/skills" "$clean_workspace"
+  printf 'def test_example():\n    assert True\n' >"$workspace/test_example.py"
+  ln -s "$candidate_skill" "$workspace/.agents/skills/oopforge"
+  probe_step "Antigravity workspace-skill Test positive"
+  run_antigravity "$workspace" "$positive" \
+    "Use OOPforge test: Before running test_example.py, $source_probe"
+  probe_step "Antigravity isolated negative"
+  run_antigravity "$clean_workspace" "$negative" "$source_negative"
+  assert_test_route "$positive" "$source_probe"
+  assert_negative "$negative"
+}
+
 usage() {
   echo "Usage: $0 static|assert-positive FILE|assert-negative FILE|assert-test-route FILE|live HARNESS"
-  echo "HARNESS: claude, codex, or all"
+  echo "HARNESS: claude, codex, antigravity, or all"
 }
 
 case "${1:-}" in
@@ -198,9 +238,11 @@ case "${1:-}" in
     case "${2:-}" in
       claude) live_claude ;;
       codex) live_codex ;;
+      antigravity) live_antigravity ;;
       all)
         live_claude
         live_codex
+        live_antigravity
         ;;
       *) usage; exit 2 ;;
     esac

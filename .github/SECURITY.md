@@ -11,7 +11,7 @@ Security fixes target the latest OOPforge release.
 
 OOPforge is a local skill and methodology pack, not a hosted service. Security
 scope includes installer scripts, GitHub Actions, packaged agent instructions,
-and repository templates. Vulnerabilities in Claude Code, Codex, Java,
+and repository templates. Vulnerabilities in Claude Code, Codex, Antigravity, Java,
 Python, or their dependencies should be reported to the relevant vendor.
 
 ## Reporting a Vulnerability

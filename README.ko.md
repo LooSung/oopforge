@@ -12,7 +12,7 @@ TypeScript NestJS 포함)에서 일하는 코딩
 유스케이스 경계, 포트를 먼저 정하게 하고, 결과를 측정 가능한 하드 룰로
 검사한다. 하드 룰은 God Service와 도메인 계층의 프레임워크 코드를 금지한다.
 
-**Claude Code**, **Codex CLI**에서 동작한다.
+**Claude Code**, **Codex CLI**, **Antigravity**에서 동작한다.
 
 [English](./README.md) · [한국어](./README.ko.md)
 
@@ -46,14 +46,14 @@ TypeScript NestJS 포함)에서 일하는 코딩
 플러그인 파일은 프로젝트 밖에 있으므로 한 번 읽기 허용이 필요하다:
 [읽기 권한](docs/setup/claude-code.md#plugin-marketplace-experimental).
 
-**Codex CLI**, 또는 플러그인 없이 Claude Code를 쓸 때는 설치 스크립트로:
+**Codex CLI**, **Antigravity**, 또는 플러그인 없이 Claude Code를 쓸 때는 설치 스크립트로:
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/oopforge/main/scripts/setup/bootstrap.sh)"
 ```
 
-스크립트는 `~/.oopforge`를 clone하고 Claude Code와 Codex에 연결한다. 하니스마다
-한 가지 경로만 쓰고, 에이전트를 재시작한다.
+스크립트는 `~/.oopforge`를 clone하고 Claude Code, Codex, Antigravity에 연결한다.
+하니스마다 한 가지 경로만 쓰고, 에이전트를 재시작한다.
 릴리스 고정 설치, 업데이트, 제거: [설치 가이드](docs/setup/install.md).
 
 ## 사용
@@ -70,6 +70,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/oopforge/main/sc
 |---|---|
 | Claude Code | `/oopforge:craft <요청>` |
 | Codex CLI | `/skills` → **oopforge** 선택 후 `Use OOPforge craft: <요청>` (앞에 `/` 없음) |
+| Antigravity | `Use OOPforge craft: <요청>` |
 
 ## 명령
 
@@ -145,7 +146,7 @@ calc.popEvents();
 - [도서 대출 워크스루](docs/guides/library-loan/README.ko.md): Discovery → Test 단계별 튜토리얼
 - [예제](examples/README.md): 실행 가능한 계산기 12종 (Java, Python, 실험적 Kotlin·TypeScript NestJS × layered, hexagonal, hexagonal-CQRS)
 - 설정: [Claude Code](docs/setup/claude-code.md) · [Codex](docs/setup/codex.md) ·
-  [설치·업데이트·제거](docs/setup/install.md)
+  [Antigravity](docs/setup/antigravity.md) · [설치·업데이트·제거](docs/setup/install.md)
 - [지원 범위](docs/reference/support-scope.md) ·
   [Proof 실행 결과](docs/proof/README.md) (중립 결과 포함, 일반적 효과 주장 아님) ·
   [한국어 방법론 가이드](docs/reference/methodology.ko.md) · [전체 문서](docs/README.md)

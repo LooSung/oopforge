@@ -95,12 +95,13 @@ check_file ".codex-plugin/plugin.json"
 cyan "--- Harness commands"
 check_command "claude"
 check_command "codex"
+check_command "agy"
 
 cyan "--- Installed links"
 check_link "Claude skills" "$HOME/.claude/skills/oopforge" "$PACK_DIR/skills"
 check_link "Claude commands" "$HOME/.claude/commands/oopforge" "$PACK_DIR/commands"
 check_link "Codex skills" "$HOME/.codex/skills/oopforge" "$PACK_DIR/skills"
-
+check_link "Antigravity skills" "$HOME/.gemini/config/skills/oopforge" "$PACK_DIR/skills"
 
 if [ "$FAILED" -eq 0 ]; then
   green "==> doctor complete: no critical issues"

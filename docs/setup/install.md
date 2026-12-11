@@ -6,8 +6,8 @@
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/oopforge/main/scripts/setup/bootstrap.sh)"
 ```
 
-The bootstrap clones or updates `~/.oopforge` and installs detected Claude Code
-and Codex links.
+The bootstrap clones or updates `~/.oopforge` and installs detected Claude Code,
+Codex, and Antigravity links.
 
 ## Claude Code plugin marketplace (experimental)
 
@@ -36,15 +36,17 @@ chmod +x scripts/setup/*.sh
 |---|---|
 | **Claude Code** | `~/.claude/skills/oopforge` and `~/.claude/commands/oopforge` |
 | **Codex CLI** | `~/.codex/skills/oopforge` |
+| **Antigravity** | `~/.gemini/config/skills/oopforge` |
 
-`install.sh` only creates Claude and Codex links when their config directories
-exist. Set `INSTALL_CLAUDE=1` or `INSTALL_CODEX=1` to create a missing target
+`install.sh` only creates a harness's links when its config directory exists:
+`~/.claude`, `~/.codex`, or `~/.gemini/config`. Set `INSTALL_CLAUDE=1`,
+`INSTALL_CODEX=1`, or `INSTALL_ANTIGRAVITY=1` to create a missing target
 explicitly.
 
 ## Update
 
-A GitHub Release does not update an existing clone. Pull the pack, refresh
-Claude/Codex link targets, and restart the agent:
+A GitHub Release does not update an existing clone. Pull the pack, refresh the
+link targets, and restart the agent:
 
 ```bash
 cd ~/.oopforge && git pull && ./scripts/setup/install.sh update
@@ -62,14 +64,15 @@ Run these commands from `~/.oopforge`:
 ./scripts/setup/doctor.sh              # pack structure and installed links
 ./scripts/setup/install.sh --dry-run   # planned link changes
 ./scripts/setup/install.sh --force     # replace conflicting symlinks
-./scripts/ci/smoke-test.sh             # isolated Claude/Codex install lifecycle
+./scripts/ci/smoke-test.sh             # isolated install lifecycle
 ```
 
 `doctor.sh` validates the pack and available symlinks. A successful result does
-not prove that a running agent loaded Craft. If it warns that your chosen Claude
-or Codex link is missing, run `INSTALL_CLAUDE=1 ~/.oopforge/scripts/setup/install.sh`
-or the Codex equivalent. Verify activation with the entry point documented in
-the relevant harness guide: [Claude Code](claude-code.md) · [Codex](codex.md).
+not prove that a running agent loaded Craft. If it warns that your chosen
+harness's link is missing, run `INSTALL_CLAUDE=1 ~/.oopforge/scripts/setup/install.sh`
+or the Codex or Antigravity equivalent. Verify activation with the entry point documented in
+the relevant harness guide: [Claude Code](claude-code.md) · [Codex](codex.md) ·
+[Antigravity](antigravity.md).
 
 ## Remove
 
@@ -77,5 +80,6 @@ the relevant harness guide: [Claude Code](claude-code.md) · [Codex](codex.md).
 ./scripts/setup/uninstall.sh
 ```
 
-This removes only OOPforge-managed Claude and Codex links. It keeps
-`~/.oopforge`; remove it manually if you want a complete uninstall.
+This removes only OOPforge-managed Claude, Codex, and Antigravity links. It
+keeps `~/.oopforge` and any project `.agents/skills/oopforge` link; remove
+those manually if you want a complete uninstall.

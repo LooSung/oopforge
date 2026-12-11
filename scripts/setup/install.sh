@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 #
 # OOPforge installer
-# Symlinks OOPforge into detected Claude Code / Codex CLI config directories.
+# Symlinks OOPforge into detected Claude Code / Codex CLI / Antigravity config
+# directories.
 #
 # Environment overrides:
-#   INSTALL_CLAUDE=1 INSTALL_CODEX=1 ./scripts/setup/install.sh
+#   INSTALL_CLAUDE=1 INSTALL_CODEX=1 INSTALL_ANTIGRAVITY=1 ./scripts/setup/install.sh
 #
 # Usage:
 #   ./scripts/setup/install.sh             Install (skip existing links)
@@ -33,6 +34,7 @@ Usage:
 Environment:
   INSTALL_CLAUDE=1    Install Claude Code links even if ~/.claude is missing
   INSTALL_CODEX=1     Install Codex links even if ~/.codex is missing
+  INSTALL_ANTIGRAVITY=1  Install the Antigravity link even if ~/.gemini/config is missing
 USAGE
 }
 
@@ -64,7 +66,7 @@ parse_args() {
 
 validate_environment() {
   local name value
-  for name in INSTALL_CLAUDE INSTALL_CODEX; do
+  for name in INSTALL_CLAUDE INSTALL_CODEX INSTALL_ANTIGRAVITY; do
     value="${!name:-0}"
     case "$value" in
       0|1) ;;
@@ -134,6 +136,10 @@ do_install() {
     link_path "$PACK_DIR/skills" "$HOME/.codex/skills/oopforge"
   fi
 
+  if [ -d "$HOME/.gemini/config" ] || [ "${INSTALL_ANTIGRAVITY:-0}" = 1 ]; then
+    cyan "--- Antigravity detected"
+    link_path "$PACK_DIR/skills" "$HOME/.gemini/config/skills/oopforge"
+  fi
 }
 
 validate_environment

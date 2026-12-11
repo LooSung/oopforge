@@ -17,9 +17,10 @@ cyan "HOME=$TMP_HOME"
 
 ZERO_HOME="$TMP_HOME/zero"
 mkdir -p "$ZERO_HOME"
-HOME="$ZERO_HOME" INSTALL_CLAUDE=0 INSTALL_CODEX=0 "$SETUP_DIR/install.sh"
+HOME="$ZERO_HOME" INSTALL_CLAUDE=0 INSTALL_CODEX=0 INSTALL_ANTIGRAVITY=0 "$SETUP_DIR/install.sh"
 test ! -e "$ZERO_HOME/.claude/skills/oopforge"
 test ! -e "$ZERO_HOME/.codex/skills/oopforge"
+test ! -e "$ZERO_HOME/.gemini/config/skills/oopforge"
 if HOME="$ZERO_HOME" INSTALL_CLAUDE=yes "$SETUP_DIR/install.sh" --dry-run; then
   printf "FAIL invalid INSTALL_CLAUDE value was accepted\n" >&2
   exit 1
@@ -35,10 +36,20 @@ if HOME="$ZERO_HOME" INSTALL_CODEX=yes "$SETUP_DIR/install.sh" --dry-run; then
   exit 1
 fi
 
+ANTIGRAVITY_HOME="$TMP_HOME/antigravity-one"
+mkdir -p "$ANTIGRAVITY_HOME"
+HOME="$ANTIGRAVITY_HOME" INSTALL_CLAUDE=0 INSTALL_CODEX=0 INSTALL_ANTIGRAVITY=1 "$SETUP_DIR/install.sh"
+test -L "$ANTIGRAVITY_HOME/.gemini/config/skills/oopforge"
+test ! -e "$ANTIGRAVITY_HOME/.codex/skills/oopforge"
+if HOME="$ZERO_HOME" INSTALL_ANTIGRAVITY=yes "$SETUP_DIR/install.sh" --dry-run; then
+  printf "FAIL invalid INSTALL_ANTIGRAVITY value was accepted\n" >&2
+  exit 1
+fi
+
 export HOME="$TMP_HOME"
 export INSTALL_CLAUDE=1
 
-mkdir -p "$HOME/.claude" "$HOME/.codex"
+mkdir -p "$HOME/.claude" "$HOME/.codex" "$HOME/.gemini/config"
 
 "$SETUP_DIR/install.sh"
 "$SETUP_DIR/doctor.sh"
@@ -47,6 +58,8 @@ test -L "$HOME/.claude/skills/oopforge"
 test -L "$HOME/.claude/commands/oopforge"
 test -L "$HOME/.codex/skills/oopforge"
 test -f "$HOME/.codex/skills/oopforge/SKILL.md"
+test -L "$HOME/.gemini/config/skills/oopforge"
+test -f "$HOME/.gemini/config/skills/oopforge/SKILL.md"
 
 actual_skills="$(readlink "$HOME/.claude/skills/oopforge")"
 if [ "$actual_skills" != "$PACK_DIR/skills" ]; then
@@ -59,6 +72,7 @@ cyan "==> scripts/setup/install.sh update"
 
 test -L "$HOME/.claude/skills/oopforge"
 test -f "$HOME/.codex/skills/oopforge/SKILL.md"
+test -f "$HOME/.gemini/config/skills/oopforge/SKILL.md"
 
 cyan "==> scripts/setup/uninstall.sh"
 "$SETUP_DIR/uninstall.sh"
@@ -66,6 +80,7 @@ cyan "==> scripts/setup/uninstall.sh"
 test ! -e "$HOME/.claude/skills/oopforge"
 test ! -e "$HOME/.claude/commands/oopforge"
 test ! -e "$HOME/.codex/skills/oopforge"
+test ! -e "$HOME/.gemini/config/skills/oopforge"
 
 cyan "==> preserve unrelated symlink"
 mkdir -p "$HOME/other-skills" "$HOME/.codex/skills"

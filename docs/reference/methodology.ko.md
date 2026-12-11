@@ -50,7 +50,7 @@ Discovery → Design → Delivery Plan → Skeleton → Implement → Test
 ## 3. 공개 커맨드 진입점
 
 **Craft**가 기본 진입점이며 호출법은 하네스마다 다르다. Claude Code는
-`/oopforge:craft <요청>`, Codex는
+`/oopforge:craft <요청>`, Codex와 Antigravity는
 `Use OOPforge craft: <요청>`을 사용한다. Craft는:
 
 1. 요청을 분류해 **가장 작은 실행 경로**를 고른다.
@@ -62,28 +62,28 @@ Discovery → Design → Delivery Plan → Skeleton → Implement → Test
 advisory(추천만) 요청이면 구현하지 않고 가장 작은 경로만 추천한다.
 
 동작을 보존하는 구조 개선이 명확하면 Claude Code는
-`/oopforge:refactor <요청>`, Codex는 `Use OOPforge refactor: <요청>`을
+`/oopforge:refactor <요청>`, Codex와 Antigravity는 `Use OOPforge refactor: <요청>`을
 사용한다. Refactor는 Craft의 시작·완료 검증을 유지하면서 기능 변경을 금지하고
 `skills/workflow/refactor.md`로 바로 진입한다. 기존 Craft 리팩터 요청도 호환된다.
 
 질문, 대안 비교, 코드·설계 검토, 명시적 계획 문서는 Consult를 사용한다.
-Claude Code는 `/oopforge:consult <요청>`, Codex는 `Use OOPforge
+Claude Code는 `/oopforge:consult <요청>`, Codex와 Antigravity는 `Use OOPforge
 consult: <요청>`을 사용한다. Consult는 답변·제안·검토·문서 중 한 모드만
 고르고 기본적으로 읽기 전용이다. 문서는 명시적으로 요청된 경우에만 하나를
 작성하며 제품 코드와 테스트 코드는 변경하지 않는다.
 
 테스트 실행·작성·보강은 Test를 사용한다. Claude Code는 `/oopforge:test
-<목적>`, Codex는 `Use OOPforge test: <목적>`을 사용한다. 기본
+<목적>`, Codex와 Antigravity는 `Use OOPforge test: <목적>`을 사용한다. 기본
 `auto`는 기존 테스트를 조사해 가장 작은 유효 범위를 고르며, 제품 코드 변경과
 자동 E2E 실행을 금지한다.
 
 끝난 변경 하나(diff·브랜치·PR)는 Review를 사용한다. Claude Code는
-`/oopforge:review <대상>`, Codex는 `Use OOPforge review: <대상>`을
+`/oopforge:review <대상>`, Codex와 Antigravity는 `Use OOPforge review: <대상>`을
 사용한다. 기준 커밋에 고정해 P1(머지 전 필수)·P2(머지 전 권장)·P3(선택) 의견으로
 보고하고, 코드는 바꾸지 않으며 PR 코멘트는 요청할 때만 단다.
 
 Jira 이슈 하나는 Jira를 사용한다. Claude Code는 `/oopforge:jira
-<요청>`, Codex는 `Use OOPforge jira: <요청>`을 사용한다. 기본은
+<요청>`, Codex와 Antigravity는 `Use OOPforge jira: <요청>`을 사용한다. 기본은
 작업(Task)이고, 스토리·버그·에픽·백로그는 요청에 그 말이 있을 때 각 템플릿으로
 이슈 하나만 쓴다. 백로그는 이슈 타입이 아니다. 본문은 배경·결과·범위·미결·참고이고,
 Jira 이슈 타입은 같이 말한 스토리·작업·버그, 말이 없으면 스토리이며 스프린트는
