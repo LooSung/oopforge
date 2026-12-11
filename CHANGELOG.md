@@ -6,8 +6,13 @@
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-11
+
+README의 시작점을 FuseForge로 옮겼다. 처음 오는 사람은 FuseForge 하나만 설치하면 된다.
+
 ### Changed
 
+- **README 시작점** — `README.md`와 `README.ko.md`의 Forge family 표에서 FuseForge 행을 시작점으로 안내하고(실험적), Install 맨 앞에 "Forge가 처음이라면" 안내와 FuseForge 설치 두 줄을 넣었다. 기존 OOPforge 설치 줄은 이 팩만 설치하는 방법으로 이름을 붙여 그 뒤에 그대로 두었다. `.claude-plugin/marketplace.json`에서는 FuseForge 항목의 설명을 바꾸고, FuseForge를 설치하면 나머지 두 팩도 함께 설치되게 했다. 스킬, 명령, 스크립트는 바뀌지 않았고 OOPforge는 전과 같이 단독으로 설치하고 쓸 수 있다.
 - `AGENTS.md` Checks 목록을 CI 워크플로와 맞췄다. `./scripts/ci/harness-smoke.sh static`, 셸 문법 검사(`bash -n`), `shellcheck`를 더했고, 예제에 도는 `archlint.py`·`lint-imports`(`arch-lint.yml`)와 예제 테스트(`examples.yml`)는 언제 돌리는지 한 문단으로 적었다. `commands/`는 craft·refactor·test·crucible의 인라인 블록만 생성물이고, `skills/principles/oop-discipline.md`를 고쳐도 다시 생성해야 한다고 바로잡았다(`CLAUDE.md`의 같은 문장 포함). 명령 예산은 생성물만이 아니라 `commands/*.md` 전부에 적용된다고 고쳤다. Layout 표에 `scripts/proof/`와 `evals/`를 넣었다.
 - `CLAUDE.md`에서 `AGENTS.md`와 겹치던 명령 재생성 문장을 뺐다. 규칙은 `AGENTS.md` Checks 아래에 한 번만 두고, 생성된 블록이 아니라 스킬 원본을 고친다는 말을 그 자리로 옮겼다. `AGENTS.md` Layout 표의 `gates.md` 설명은 Hard Rules의 명령 예산 항목과 겹쳐서 줄였다.
 
