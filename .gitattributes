@@ -20,7 +20,6 @@ scripts/**                           linguist-vendored=true
 # 4) Plugin manifests: treat as data, not primary language.
 .claude-plugin/**                    linguist-generated=true
 .codex-plugin/**                     linguist-generated=true
-.cursor-plugin/**                    linguist-generated=true
 
 # 5) Normalize line endings on text files (cross-platform contributors).
 *                                    text=auto

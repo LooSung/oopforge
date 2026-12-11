@@ -7,7 +7,6 @@ Use this index to find the smallest document for the job.
 - [Install, update, remove](setup/install.md)
 - [Claude Code](setup/claude-code.md)
 - [Codex CLI](setup/codex.md)
-- [Cursor Agent CLI](setup/cursor.md)
 
 ## Reference
 

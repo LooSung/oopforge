@@ -13,7 +13,7 @@ the domain model, the use-case boundary, and the ports. Then it checks the resul
 against measurable Hard Rules, which forbid God Services and framework code in
 the domain.
 
-Works with **Claude Code**, **Codex CLI**, and **Cursor Agent CLI**.
+Works with **Claude Code** and **Codex CLI**.
 
 [English](./README.md) · [한국어](./README.ko.md)
 
@@ -54,7 +54,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/oopforge/main/sc
 ```
 
 The script clones `~/.oopforge` and links it into Claude Code and Codex. Pick one
-path per harness, then restart your agent. Cursor needs one manual step: [Cursor setup](docs/setup/cursor.md).
+path per harness, then restart your agent.
 Pinned releases, updates, and removal: [install guide](docs/setup/install.md).
 
 ## Use
@@ -71,7 +71,6 @@ Start your agent from **your backend project**, not from `~/.oopforge`:
 |---|---|
 | Claude Code | `/oopforge:craft <request>` |
 | Codex CLI | `/skills` → **oopforge**, then `Use OOPforge craft: <request>` (no leading `/`) |
-| Cursor Agent CLI | `cursor-agent --plugin-dir ~/.oopforge`, then `Use OOPforge craft: <request>` |
 
 ## Commands
 
@@ -149,7 +148,7 @@ Blocking gates are opt-in; see the
 - [Library loan walkthrough](docs/guides/library-loan/README.md): Discovery → Test, step by step
 - [Examples](examples/README.md): twelve runnable calculators (Java, Python, and experimental Kotlin and TypeScript NestJS × layered, hexagonal, hexagonal-CQRS)
 - Setup: [Claude Code](docs/setup/claude-code.md) · [Codex](docs/setup/codex.md) ·
-  [Cursor](docs/setup/cursor.md) · [Install, update, remove](docs/setup/install.md)
+  [Install, update, remove](docs/setup/install.md)
 - [Support scope](docs/reference/support-scope.md) ·
   [Proof runs](docs/proof/README.md), neutral ones included; no general
   effectiveness claim · [All docs](docs/README.md)

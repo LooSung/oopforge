@@ -39,8 +39,6 @@ must be replaced by durable shared infrastructure for multi-instance deployment.
 | Claude Code | `~/.claude/skills/oopforge` and `~/.claude/commands/oopforge` symlinks | `/oopforge:craft …`, `/oopforge:refactor …`, `/oopforge:consult …`, `/oopforge:test …`, `/oopforge:crucible …`, `/oopforge:review …`, or `/oopforge:jira …` |
 | Claude Code | `forge` plugin marketplace: `/plugin marketplace add LooSung/oopforge`, then `/plugin install oopforge@forge` | same slash commands |
 | Codex CLI | `~/.codex/skills/oopforge` symlink | select `oopforge`, then use the matching `craft`, `refactor`, `consult`, `test`, `crucible`, `review`, or `jira` natural-language intent |
-| Cursor Agent CLI | explicit `--plugin-dir` | use the matching `craft`, `refactor`, `consult`, `test`, `crucible`, `review`, or `jira` natural-language intent |
-| Cursor Agent CLI | `.cursor/skills/oopforge` plus pack `--add-dir` | same natural-language intents |
 
 The marketplace path is **experimental**: install, update, removal, and
 positive live probes passed, but a clean negative control is still pending
@@ -48,29 +46,18 @@ positive live probes passed, but a clean negative control is still pending
 one Claude Code path, not both: the symlinks and the plugin register the same
 commands.
 
-Cursor directory auto-discovery, Cursor headless OOPforge `/` commands, and
-automatic Cursor setup are not currently supported paths.
-
 Crucible's independent review starts one agent through the harness. It has run
 live on Claude Code only
 ([crucible-review-2026-12-11](../verification/crucible-review-2026-12-11.md)).
 Where a harness cannot start an agent, Crucible records `Review: not run`.
-
-Cursor Agent `2026.08.11-e8db854` discovers an existing
-`~/.claude/skills/oopforge` installation even in a no-plugin workspace. The
-live smoke therefore injects a run-specific probe into temporary candidate
-skills. This distinguishes both canonical candidate paths from other global
-OOPforge installations without changing the user's configuration.
 
 `doctor.sh` validates files and links. It does not prove agent activation.
 Maintainers can run `scripts/ci/harness-smoke.sh live <harness>` with their own
 local CLI authentication. A positive run must report the Test route, `auto`
 level, and production-code boundary; an isolated negative control must report
 `OOPFORGE_NOT_LOADED`.
-Claude and Codex can reuse their local login state. Cursor's isolated live probe
-reuses its OS credential-store token through sanitized login metadata, or a
-local `CURSOR_API_KEY` when present. No provider credential is stored in the
-repository.
+Claude and Codex can reuse their local login state. No provider credential is
+stored in the repository.
 
 ## Automated evidence
 
@@ -82,7 +69,7 @@ repository.
 
 ## Versioning and compatibility
 
-The pack version is the shared version in the three plugin manifests, Git tag,
+The pack version is the shared version in the two plugin manifests, Git tag,
 and changelog. Skill maturity is tracked separately in
 [`skills/stability.json`](../../skills/stability.json).
 
@@ -112,6 +99,6 @@ path unverified rather than claiming support.
 
 ## Not currently supported
 
-Saga orchestration, an OOPforge MCP server, additional languages, a listing
+Cursor Agent, Saga orchestration, an OOPforge MCP server, additional languages, a listing
 in the official Claude plugin directory, a standalone OOPforge CLI, frontend/mobile work, and a claim that
 OOPforge universally improves agent output are outside this scope.

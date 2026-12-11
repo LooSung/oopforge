@@ -111,4 +111,3 @@ Use examples/calculator-java-hexagonal as the structural reference for the calcu
 ## Related
 
 - [Codex setup](./codex.md) (Codex skill entry point and slash-like prompts)
-- [Cursor setup](./cursor.md) (explicit local plugin or project-local skill)

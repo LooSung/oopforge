@@ -59,7 +59,7 @@ class HarnessSmokeAssertionsTest(unittest.TestCase):
         )
         self.assertNotEqual(0, result.returncode)
 
-    def test_test_route_rejects_another_cursor_source(self) -> None:
+    def test_test_route_rejects_another_source(self) -> None:
         result = self.run_assertion(
             "assert-test-route",
             "OOPFORGE_TEST_ROUTED\nLevel: auto\n"

@@ -2,7 +2,7 @@
 name: oopforge
 description: Guides Java Spring and Python FastAPI backend work, plus experimental Kotlin Spring and TypeScript NestJS, with OOP/DDD modeling, layered or hexagonal/clean architecture, and CQRS. Use when building, refactoring, testing, reviewing a diff or pull request, consulting on, or writing one Jira card or the child tasks of one epic or story for a backend service, REST/HTTP API, or business feature in Java, Kotlin, Python, or NestJS, or for the Craft, Refactor, Consult, Test, Crucible, Review, and Jira workflows.
 license: MIT
-compatibility: Claude Code, Codex CLI, Cursor Agent, and Agent Skills-compatible clients with access to the complete OOPforge pack.
+compatibility: Claude Code, Codex CLI, and Agent Skills-compatible clients with access to the complete OOPforge pack.
 metadata:
   stability: stable
 ---
@@ -28,13 +28,6 @@ Treat **`/oopforge:craft`** as the default OOPforge entry point on **Claude Code
 
 On **Codex CLI**, do not type OOPforge `/` commands at the composer — Codex reserves `/` for built-ins. Use `/skills` or `$oopforge` → **oopforge**, then `craft: …`, `refactor: …`, `consult: …`, `test: …`, `crucible: …`, `review: …`, or `jira: …` without a leading `/`.
 
-On **Cursor Agent CLI**, use the explicit local-plugin or project-local skill
-setup documented in `../docs/setup/cursor.md`, then use natural-language intents
-such as `Use OOPforge craft: …`, `Use OOPforge refactor: …`, `Use OOPforge
-consult: …`, `Use OOPforge test: …`, `Use OOPforge crucible: …`, `Use OOPforge review: …`, or `Use OOPforge
-jira: …`. OOPforge `/`
-commands are not Cursor headless entry points.
-
 ## Project vs pack (paths)
 
 - **Pack** — `~/.oopforge` or `$OOPFORGE_HOME`; when loaded as a Claude Code plugin, the plugin root (the parent of this `skills/` directory): skills, commands, examples. Not where user app code lives.
@@ -44,13 +37,13 @@ commands are not Cursor headless entry points.
 
 | Prompt | Read first | Output |
 |---|---|---|
-| `/oopforge:craft …` (Claude) or `Use OOPforge craft: …` (Codex/Cursor) | `workflow/craft.md` + `workflow/gates.md` + `principles/oop-discipline.md` | select the smallest OOP path; execute unless advisory only |
-| `/oopforge:refactor …` (Claude) or `Use OOPforge refactor: …` (Codex/Cursor) | `workflow/refactor.md` + `workflow/gates.md` + `principles/oop-discipline.md` | preserve behavior while improving one structural decision |
-| `/oopforge:consult …` (Claude) or `Use OOPforge consult: …` (Codex/Cursor) | `workflow/consult.md` | answer, propose, review, or explicitly write one planning document without implementation changes |
-| `/oopforge:test …` (Claude) or `Use OOPforge test: …` (Codex/Cursor) | `workflow/test.md` + `workflow/gates.md` | verify, write, or strengthen tests within an explicit test-only write scope |
-| `/oopforge:crucible …` (Claude) or `Use OOPforge crucible: …` (Codex/Cursor) | `workflow/crucible.md` + `workflow/gates.md`; each stage's file read on entry | Consult plan → stop for approval → Craft → one independent review → Refactor when earned → Test gap pass; one report |
-| `/oopforge:review …` (Claude) or `Use OOPforge review: …` (Codex/Cursor) | `workflow/review.md` | P1/P2/P3 findings on one diff, branch, or pull request at a recorded base commit; posts only on explicit request |
-| `/oopforge:jira …` (Claude) or `Use OOPforge jira: …` (Codex/Cursor) | `workflow/jira-card.md`; `workflow/jira-children.md` for the children of one existing epic or story | one card, or that parent's `[F.E]` `[B.E]` `[AI]` `[DOC]` tasks; writes to Jira only on explicit request |
+| `/oopforge:craft …` (Claude) or `Use OOPforge craft: …` (Codex) | `workflow/craft.md` + `workflow/gates.md` + `principles/oop-discipline.md` | select the smallest OOP path; execute unless advisory only |
+| `/oopforge:refactor …` (Claude) or `Use OOPforge refactor: …` (Codex) | `workflow/refactor.md` + `workflow/gates.md` + `principles/oop-discipline.md` | preserve behavior while improving one structural decision |
+| `/oopforge:consult …` (Claude) or `Use OOPforge consult: …` (Codex) | `workflow/consult.md` | answer, propose, review, or explicitly write one planning document without implementation changes |
+| `/oopforge:test …` (Claude) or `Use OOPforge test: …` (Codex) | `workflow/test.md` + `workflow/gates.md` | verify, write, or strengthen tests within an explicit test-only write scope |
+| `/oopforge:crucible …` (Claude) or `Use OOPforge crucible: …` (Codex) | `workflow/crucible.md` + `workflow/gates.md`; each stage's file read on entry | Consult plan → stop for approval → Craft → one independent review → Refactor when earned → Test gap pass; one report |
+| `/oopforge:review …` (Claude) or `Use OOPforge review: …` (Codex) | `workflow/review.md` | P1/P2/P3 findings on one diff, branch, or pull request at a recorded base commit; posts only on explicit request |
+| `/oopforge:jira …` (Claude) or `Use OOPforge jira: …` (Codex) | `workflow/jira-card.md`; `workflow/jira-children.md` for the children of one existing epic or story | one card, or that parent's `[F.E]` `[B.E]` `[AI]` `[DOC]` tasks; writes to Jira only on explicit request |
 
 Use Craft as the default when the user does not know which path fits. Existing Craft refactor requests remain valid for v1.x compatibility; the explicit Refactor intent narrows authorization to behavior-preserving work. Do not force the full Discovery→Test pipeline for small, focused tasks.
 

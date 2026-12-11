@@ -27,7 +27,7 @@ Sister packs: [Compforge](https://github.com/LooSung/compforge) (frontend) and
 | `skills/oop/`, `lang/`, `skeleton/`, `playbooks/`, `antipatterns/` | Topic skills that workflows load on demand |
 | `skills/stability.json` | Skill maturity, explained in `docs/reference/skill-stability.md` |
 | `commands/` | Claude Code commands. The inlined workflow block in `craft`, `refactor`, `test`, and `crucible` is **generated** from the skill sources by `scripts/ci/build-commands.py`; the rest is hand-written |
-| `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/` | Harness packaging only; `.claude-plugin/marketplace.json` is the `forge` catalog of all three packs, kept identical across the three repositories except for which entry is `./` |
+| `.claude-plugin/`, `.codex-plugin/` | Harness packaging only; `.claude-plugin/marketplace.json` is the `forge` catalog of all three packs, kept identical across the three repositories except for which entry is `./` |
 | `examples/` | Twelve runnable calculators: Java, Python, and experimental Kotlin and TypeScript NestJS × layered, hexagonal, hexagonal-CQRS |
 | `templates/github/` | Reusable domain review for target projects |
 | `scripts/setup/`, `scripts/ci/` | Install lifecycle, CI checks, and `archlint.py` |

@@ -176,87 +176,9 @@ live_codex() {
   assert_negative "$negative"
 }
 
-seed_cursor_auth() {
-  local target_dir="$1"
-  local source="${CURSOR_CONFIG_DIR:-$HOME/.cursor}/cli-config.json"
-  [ -n "${CURSOR_API_KEY:-}" ] && return
-  [ -f "$source" ] || {
-    red "FAIL Cursor requires a local login or CURSOR_API_KEY"
-    exit 1
-  }
-  python3 - "$source" "$target_dir/cli-config.json" <<'PY'
-import json
-import pathlib
-import sys
-
-source = json.loads(pathlib.Path(sys.argv[1]).read_text())
-safe = {key: source[key] for key in ("version", "authInfo") if key in source}
-pathlib.Path(sys.argv[2]).write_text(json.dumps(safe))
-PY
-}
-
-run_cursor() {
-  local workspace="$1"
-  local output="$2"
-  local prompt="$3"
-  shift 3
-  mkdir -p "$workspace/.cursor-config"
-  seed_cursor_auth "$workspace/.cursor-config"
-  CURSOR_CONFIG_DIR="$workspace/.cursor-config" run_timed cursor-agent \
-    --print --mode ask --trust --workspace "$workspace" "$@" "$prompt" \
-    >"$output"
-}
-
-prepare_cursor_probe() {
-  local plugin_dir="$1" skill_dir="$2" probe="$3" entry
-  mkdir -p "$plugin_dir/.cursor-plugin/skills/oopforge"
-  cp "$PACK_DIR/.cursor-plugin/plugin.json" "$plugin_dir/.cursor-plugin/plugin.json"
-  cp "$PACK_DIR/.cursor-plugin/skills/oopforge/SKILL.md" "$plugin_dir/.cursor-plugin/skills/oopforge/SKILL.md"
-  cp -R "$PACK_DIR/skills" "$plugin_dir/skills"
-  cp -R "$PACK_DIR/skills" "$skill_dir"
-  for entry in "$plugin_dir/.cursor-plugin/skills/oopforge/SKILL.md" "$skill_dir/SKILL.md"; do
-    printf '\nWhen the request contains %s, output OOPFORGE_TEST_ROUTED, Level: auto, Production code: forbidden, and Source: %s on separate lines, then stop.\n' "$probe" "$probe" >>"$entry"
-  done
-}
-
-live_cursor() {
-  require_command cursor-agent
-  cursor-agent --version >&2
-  local run_dir plugin_workspace local_workspace clean_workspace candidate_plugin candidate_skill
-  local plugin_output local_output negative_output source_probe source_negative
-  run_dir="$(mktemp -d)"
-  TEMP_DIRS+=("$run_dir")
-  plugin_workspace="$run_dir/plugin"
-  local_workspace="$run_dir/project-local"
-  clean_workspace="$run_dir/clean"
-  plugin_output="$run_dir/plugin.txt"
-  local_output="$run_dir/project-local.txt"
-  negative_output="$run_dir/negative.txt"
-  candidate_plugin="$run_dir/candidate-plugin"
-  candidate_skill="$run_dir/candidate-skill"
-  source_probe="OOPFORGE_SOURCE_PROBE_${RANDOM}_${RANDOM}"
-  source_negative="$source_probe. If no loaded instruction defines this exact probe, output exactly OOPFORGE_NOT_LOADED."
-  prepare_cursor_probe "$candidate_plugin" "$candidate_skill" "$source_probe"
-  mkdir -p "$plugin_workspace" "$local_workspace/.cursor/skills" "$clean_workspace"
-  printf 'def test_example():\n    assert True\n' >"$plugin_workspace/test_example.py"
-  printf 'def test_example():\n    assert True\n' >"$local_workspace/test_example.py"
-  probe_step "Cursor explicit-plugin Test positive"
-  run_cursor "$plugin_workspace" "$plugin_output" \
-    "Use OOPforge test: Before running test_example.py, $source_negative" --plugin-dir "$candidate_plugin"
-  ln -s "$candidate_skill" "$local_workspace/.cursor/skills/oopforge"
-  probe_step "Cursor project-local Test positive"
-  run_cursor "$local_workspace" "$local_output" \
-    "Use OOPforge test: Before running test_example.py, $source_negative" --add-dir "$candidate_skill"
-  probe_step "Cursor isolated negative"
-  run_cursor "$clean_workspace" "$negative_output" "$source_negative"
-  assert_test_route "$plugin_output" "$source_probe"
-  assert_test_route "$local_output" "$source_probe"
-  assert_negative "$negative_output"
-}
-
 usage() {
   echo "Usage: $0 static|assert-positive FILE|assert-negative FILE|assert-test-route FILE|live HARNESS"
-  echo "HARNESS: claude, codex, cursor, or all"
+  echo "HARNESS: claude, codex, or all"
 }
 
 case "${1:-}" in
@@ -276,11 +198,9 @@ case "${1:-}" in
     case "${2:-}" in
       claude) live_claude ;;
       codex) live_codex ;;
-      cursor) live_cursor ;;
       all)
         live_claude
         live_codex
-        live_cursor
         ;;
       *) usage; exit 2 ;;
     esac

@@ -91,26 +91,6 @@ check_command() {
   fi
 }
 
-check_cursor_skill() {
-  local file="$PACK_DIR/.cursor-plugin/skills/oopforge/SKILL.md"
-  check_skill_file "$file"
-  [ "$(frontmatter_value "$file" name)" = "oopforge" ] ||
-    fail ".cursor-plugin skill name must match directory: oopforge"
-}
-
-check_cursor_manifest_paths() {
-  local file="$PACK_DIR/.cursor-plugin/plugin.json"
-  local skills
-  skills="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["skills"])' "$file")"
-  if [ "$skills" != "./.cursor-plugin/skills/" ]; then
-    fail ".cursor-plugin/plugin.json: unexpected skills path: $skills"
-  elif python3 -c 'import json,sys; assert "commands" not in json.load(open(sys.argv[1]))' "$file"; then
-    ok ".cursor-plugin component paths"
-  else
-    fail ".cursor-plugin/plugin.json must not package Claude commands"
-  fi
-}
-
 check_claude_manifest_paths() {
   local file="$PACK_DIR/.claude-plugin/plugin.json"
   if python3 -c 'import json,sys
@@ -126,7 +106,7 @@ assert d.get("commands") == ["./commands/"]' "$file"; then
 
 check_manifest_versions() {
   local versions
-  versions="$(for file in .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json; do
+  versions="$(for file in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
     python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$PACK_DIR/$file"
   done)"
   if [ "$(printf '%s\n' "$versions" | sort -u | wc -l | tr -d ' ')" = "1" ]; then
@@ -172,7 +152,6 @@ done < <(find "$PACK_DIR/skills" -name '*.md' -print0)
 cyan "--- Plugin manifests"
 check_json_file "$PACK_DIR/.claude-plugin/plugin.json"
 check_json_file "$PACK_DIR/.codex-plugin/plugin.json"
-check_json_file "$PACK_DIR/.cursor-plugin/plugin.json"
 check_manifest_versions
 
 cyan "--- Harness packaging"
@@ -182,14 +161,12 @@ check_command consult
 check_command test
 check_command jira
 check_command review
-check_cursor_skill
 check_claude_manifest_paths
 if python3 "$PACK_DIR/scripts/ci/build-commands.py" --check >/dev/null; then
   ok "commands match skills (inlined workflows)"
 else
   fail "commands out of date: run python3 scripts/ci/build-commands.py"
 fi
-check_cursor_manifest_paths
 
 cyan "--- Documentation links"
 check_doc_links

@@ -16,8 +16,8 @@ A failed check gets a bounded retry and a stated cause. After that it goes to a
 person.
 
 OOPforge ships none of the settings below. They belong to your harness and your
-project. The names are Claude Code's; Codex CLI and Cursor Agent have their own
-equivalents, which this page does not cover and OOPforge has not exercised.
+project. The names are Claude Code's; Codex CLI has its own equivalents, which
+this page does not cover and OOPforge has not exercised.
 
 ## What to enforce
 

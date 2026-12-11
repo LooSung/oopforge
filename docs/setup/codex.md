@@ -103,4 +103,3 @@ Skill content updates immediately via symlinks; restart Codex when the skill ent
 ## Related
 
 - [Claude Code setup](./claude-code.md) — slash commands for Craft, Refactor, Consult, and Test
-- [Cursor setup](./cursor.md) (explicit local plugin or project-local skill)

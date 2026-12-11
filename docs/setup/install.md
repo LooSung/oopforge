@@ -7,8 +7,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/oopforge/main/sc
 ```
 
 The bootstrap clones or updates `~/.oopforge` and installs detected Claude Code
-and Codex links. It does not configure Cursor; follow the
-[Cursor setup](cursor.md).
+and Codex links.
 
 ## Claude Code plugin marketplace (experimental)
 
@@ -37,7 +36,6 @@ chmod +x scripts/setup/*.sh
 |---|---|
 | **Claude Code** | `~/.claude/skills/oopforge` and `~/.claude/commands/oopforge` |
 | **Codex CLI** | `~/.codex/skills/oopforge` |
-| **Cursor Agent CLI** | Manual local plugin or project-local skill; `install.sh` does not configure it |
 
 `install.sh` only creates Claude and Codex links when their config directories
 exist. Set `INSTALL_CLAUDE=1` or `INSTALL_CODEX=1` to create a missing target
@@ -56,9 +54,6 @@ That command is for a `main`-tracking clone. A release-pinned clone must
 `git fetch --tags`, check out the chosen newer tag, and then run
 `./scripts/setup/install.sh update`.
 
-Cursor's manually registered symlink is not managed by `install.sh`; after the
-pull, restart `cursor-agent`.
-
 ## Verify and troubleshoot
 
 Run these commands from `~/.oopforge`:
@@ -74,8 +69,7 @@ Run these commands from `~/.oopforge`:
 not prove that a running agent loaded Craft. If it warns that your chosen Claude
 or Codex link is missing, run `INSTALL_CLAUDE=1 ~/.oopforge/scripts/setup/install.sh`
 or the Codex equivalent. Verify activation with the entry point documented in
-the relevant harness guide: [Claude Code](claude-code.md) · [Codex](codex.md) ·
-[Cursor](cursor.md).
+the relevant harness guide: [Claude Code](claude-code.md) · [Codex](codex.md).
 
 ## Remove
 
@@ -84,5 +78,4 @@ the relevant harness guide: [Claude Code](claude-code.md) · [Codex](codex.md) �
 ```
 
 This removes only OOPforge-managed Claude and Codex links. It keeps
-`~/.oopforge` and any project-local `.cursor/skills/oopforge` link; remove those
-manually if you want a complete uninstall.
+`~/.oopforge`; remove it manually if you want a complete uninstall.

@@ -9,16 +9,13 @@ def check_manifests(root: pathlib.Path) -> None:
     names = (
         ".claude-plugin/plugin.json",
         ".codex-plugin/plugin.json",
-        ".cursor-plugin/plugin.json",
     )
-    claude, _, cursor = [json.loads((root / name).read_text()) for name in names]
+    claude, _ = [json.loads((root / name).read_text()) for name in names]
     versions = {json.loads((root / name).read_text())["version"] for name in names}
     assert len(versions) == 1, "manifest versions differ"
     assert isinstance(claude.get("repository"), str)
     assert claude.get("skills") == ["./skills/"]
     assert claude.get("commands") == ["./commands/"]
-    assert cursor.get("skills") == "./.cursor-plugin/skills/"
-    assert "commands" not in cursor, "Cursor must not package Claude commands"
 
 
 def check_stability(root: pathlib.Path) -> None:
@@ -45,7 +42,6 @@ def check_required_paths(root: pathlib.Path) -> None:
         "commands/crucible.md",
         "commands/jira.md",
         "commands/review.md",
-        ".cursor-plugin/skills/oopforge/SKILL.md",
         "skills/workflow/craft.md",
         "skills/workflow/gates.md",
         "skills/workflow/consult.md",
@@ -55,7 +51,6 @@ def check_required_paths(root: pathlib.Path) -> None:
         "skills/workflow/jira-children.md",
         "skills/workflow/review.md",
         "skills/principles/oop-discipline.md",
-        "docs/setup/cursor.md",
         "docs/reference/support-scope.md",
     )
     for relative in required:
@@ -72,7 +67,6 @@ def check_activation_probes(root: pathlib.Path) -> None:
         "commands/jira.md",
         "commands/review.md",
         "skills/SKILL.md",
-        ".cursor-plugin/skills/oopforge/SKILL.md",
     )
     for relative in paths:
         content = (root / relative).read_text()
@@ -191,8 +185,7 @@ def check_spec_frontmatter(root) -> None:
     by claude.ai uploads and the Skills API. An unquoted ': ' or ' #' in a
     value breaks YAML, and Claude Code then loads the skill with no fields.
     """
-    paths = [root / "skills/SKILL.md", *sorted(root.glob(".cursor-plugin/skills/*/SKILL.md"))]
-    for path in paths:
+    for path in [root / "skills/SKILL.md"]:
         relative = path.relative_to(root)
         block = path.read_text(encoding="utf-8").split("---", 2)[1]
         for line in block.splitlines():
