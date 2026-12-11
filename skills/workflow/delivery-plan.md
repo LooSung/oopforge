@@ -7,7 +7,7 @@ stability: stable
 
 # Workflow — Delivery Plan
 
-Contents: When to use · Purpose · Checklist · Conditional Production Gate · Output · Prohibited · Next step
+Contents: When to use · Purpose · Checklist · Review Focus · Conditional Production Gate · Output · Prohibited · Next step
 
 ## When to use
 After Discovery/Design, or when requirements have arrived but the scope and contract are too unclear to implement directly.
@@ -26,9 +26,20 @@ Merge the existing tech spec and kickoff docs into **one execution plan**.
 - [ ] Separate the responsibilities of domain model, application service, ports, and adapters
 - [ ] Break the implementation order into small steps
 - [ ] Test strategy: unit, integration, E2E checkpoints
+- [ ] Review Focus: inputs the contract implies that no test above names
 - [ ] Review checklist: file size, layer dependencies, domain rules
 - [ ] Draft commit/push/MR/release notes
 - [ ] Rollback or revert strategy
+
+## Review Focus
+
+A contract implies inputs that none of its examples show: a boundary value, an
+empty or duplicate input, a repeated request, a state reached out of order.
+List the ones the test strategy does not name. Give each its expected result
+and the test that will hold it. An input whose result nobody has decided goes
+to Open Questions instead. With none, write `none — <why>`.
+
+Build and Test write these tests. Review checks that each one exists.
 
 ## Conditional Production Gate
 
@@ -83,6 +94,9 @@ Save to `docs/delivery-plan.md` or `docs/<domain>/delivery-plan.md`:
 - Unit:
 - Integration:
 - E2E:
+
+## Review Focus
+- <input no test above names> → <expected result> — test: <level, name>
 
 ## Review / Merge / Release
 - Review checklist:

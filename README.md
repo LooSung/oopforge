@@ -81,7 +81,7 @@ Start your agent from **your backend project**, not from `~/.oopforge`:
 | `refactor` | Restructure without changing behavior | Adds features |
 | `consult` | Ask, compare, review, or write one plan document | Changes implementation or test code |
 | `test` | Run, write, or strengthen tests | Changes production behavior; E2E and infrastructure need approval |
-| `crucible` | Plan → build → refactor → test one change in one request | Builds before you approve the plan |
+| `crucible` | Plan → build → refactor → test one change in one request, with one independent review of the build | Builds before you approve the plan |
 | `review` | P1/P2/P3 findings on one diff, branch, or PR | Changes code or posts to a PR unless asked |
 | `jira` | One Jira card, or the child tasks of one epic or story | Touches anything but those issues |
 
@@ -136,6 +136,7 @@ One line each in your project's `AGENTS.md`:
 | `OOPforge work dir: <path>` | Keep work notes somewhere other than `.craft/` |
 | `OOPforge live run: on` | Let Craft and Refactor launch the app to check it |
 | `OOPforge branch check: off` | Do not stop to ask before editing on `main`, `develop`, or the default branch |
+| `OOPforge independent review: off` | Do not start the read-only reviewer after Crucible's Build |
 | `OOPforge cleanup pass: on` | Let Refactor run `/simplify` after verification |
 
 For non-blocking PR feedback in your backend, copy

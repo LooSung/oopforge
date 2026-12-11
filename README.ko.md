@@ -80,7 +80,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/oopforge/main/sc
 | `refactor` | 동작을 바꾸지 않는 구조 개선 | 기능 추가 |
 | `consult` | 질문, 비교, 리뷰, 계획 문서 1개 | 구현·테스트 코드 변경 |
 | `test` | 테스트 실행·작성·강화 | 프로덕션 동작 변경. E2E와 인프라는 승인 필요 |
-| `crucible` | 변경 하나를 계획 → 구현 → 리팩터 → 테스트까지 한 번에 | 계획 승인 전에 구현 시작 |
+| `crucible` | 변경 하나를 계획 → 구현 → 리팩터 → 테스트까지 한 번에. 구현은 새 에이전트가 한 번 리뷰한다 | 계획 승인 전에 구현 시작 |
 | `review` | diff, 브랜치, PR 하나에 대한 P1/P2/P3 지적 | 코드 변경, 요청 없이 PR에 게시 |
 | `jira` | Jira 카드 1개, 또는 에픽·스토리 하나의 하위 작업 | 해당 이슈 외의 변경 |
 
@@ -133,6 +133,7 @@ calc.popEvents();
 | `OOPforge work dir: <path>` | 작업 노트를 `.craft/`가 아닌 곳에 저장 |
 | `OOPforge live run: on` | Craft·Refactor가 앱을 직접 띄워 확인 |
 | `OOPforge branch check: off` | `main`, `develop`, 기본 브랜치에서 수정하기 전에 묻지 않는다 |
+| `OOPforge independent review: off` | Crucible의 Build 뒤에 읽기 전용 리뷰어를 띄우지 않는다 |
 | `OOPforge cleanup pass: on` | 검증 후 Refactor가 `/simplify` 실행 |
 
 백엔드 PR에 비차단 피드백을 받으려면

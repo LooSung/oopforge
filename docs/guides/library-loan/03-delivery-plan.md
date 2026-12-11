@@ -37,6 +37,10 @@ Save output to: `docs/library/delivery-plan.md`
 4. Add composition wiring and the HTTP adapter.
 5. Run unit, boundary, and architecture checks.
 
+## Review Focus
+- A book ID that does not exist → rejected as not found; no Loan, no event — test: use case
+- A blank member ID → rejected at the boundary, before the use case — test: HTTP adapter
+
 ## Risks
 - Active-loan uniqueness needs a durable database constraint in production.
 - In-process event dispatch is not external message delivery.

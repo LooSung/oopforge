@@ -51,6 +51,11 @@ commands.
 Cursor directory auto-discovery, Cursor headless OOPforge `/` commands, and
 automatic Cursor setup are not currently supported paths.
 
+Crucible's independent review starts one agent through the harness. It has run
+live on Claude Code only
+([crucible-review-2026-12-11](../verification/crucible-review-2026-12-11.md)).
+Where a harness cannot start an agent, Crucible records `Review: not run`.
+
 Cursor Agent `2026.08.11-e8db854` discovers an existing
 `~/.claude/skills/oopforge` installation even in a no-plugin workspace. The
 live smoke therefore injects a run-specific probe into temporary candidate

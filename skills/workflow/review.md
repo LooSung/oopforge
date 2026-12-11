@@ -21,7 +21,8 @@ Resolve exactly one target, in this order:
 
 1. **Pull request** — a number or URL. Read its description, diff, and head
    commit (`gh pr view`, `gh pr diff`).
-2. **Branch** — diff it against its merge base with the default branch.
+2. **Branch or commit range** — diff a branch against its merge base with the
+   default branch; review a range (`<base>..<head>`) as given.
 3. **Pasted diff** — review exactly the pasted text; the base commit is `pasted`.
 4. **Nothing named** — the working tree (staged and unstaged) against `HEAD`.
 
@@ -42,7 +43,8 @@ in `lang/backend-stack.md`, experimental ones included.
    first") sets the reading order. Its test section and its "not verified"
    list tell you which evidence exists. A DRY · YAGNI · KISS self-check is a
    claim to verify, not evidence.
-2. The linked work card, when accessible. Its scope decides scope drift.
+2. The linked work card or approved plan, when accessible. Its scope decides
+   scope drift. An input in a plan's **Review Focus** with no test is P2.
 3. The target project's `AGENTS.md` / `CLAUDE.md` rules, then the OOPforge
    Hard Rules in `{pack}/AGENTS.md`, `skills/principles/oop-discipline.md`,
    and the relevant sections of `{pack}/docs/reference/reviewer-checklist.md`.

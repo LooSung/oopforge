@@ -40,6 +40,8 @@ equivalents, which this page does not cover and OOPforge has not exercised.
 - [`skills/workflow/long-run.md`](../../skills/workflow/long-run.md) says how a
   session behaves under a standing order or beside other sessions: one bundle
   per session, one coordinator, one writer per file.
+- [`skills/workflow/crucible.md`](../../skills/workflow/crucible.md) has one
+  fresh agent review the build and tells it to change nothing.
 - [`skills/playbooks/extract-to-shared-core.md`](../../skills/playbooks/extract-to-shared-core.md)
   proves a move did not change results: an oracle from the original code, both
   modes on the full suite, and tests shown to fail when the code is broken.

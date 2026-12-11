@@ -30,6 +30,11 @@ runs behind the Branch step, its opt-out, the standing-order resume, and Craft
 routing to the shared-core playbook, each against main's text, and what was
 not exercised.
 
+[`crucible-review-2026-12-11.md`](crucible-review-2026-12-11.md) records the
+live Crucible runs behind the independent review, the Review Focus in a plan,
+and the switch that turns the review off, with a planted defect and what was
+not exercised.
+
 [`evals-2026-11-16.md`](evals-2026-11-16.md) records `claude plugin eval` with and
 without the plugin, plus Haiku and Sonnet, for v1.8.0, including the plugin
 load-path defect it found.

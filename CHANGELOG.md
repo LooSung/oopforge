@@ -6,6 +6,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Crucible의 독립 리뷰** — Build가 commit한 뒤, 이 세션의 맥락이 없는 새 에이전트 하나가 `workflow/review.md`로 그 commit 범위를 한 번 리뷰한다. 리뷰어는 계획 경로와 commit 범위만 받고, 읽기만 한다. P1·P2 지적은 Review가 붙이는 `Next` 줄로 나눈다. `craft`는 실패하는 테스트로 재현될 때만 bug-fix 경로로 따로 commit해 고치고, 재현되지 않으면 미확인으로 보고한다. `refactor`는 Refactor 단계가, `test`는 Test 단계가 받는다. 고친 뒤 다시 리뷰하지 않는다. 고치지 않은 지적은 완료 보고의 Remaining Risks에 `Next` 줄과 함께 남고, `Next` 줄이 없는 P1·P2 지적은 사용자에게 묻는 멈춤이다. 에이전트를 띄울 수 없는 하네스에서는 `Review: not run — <이유>`를 적고 새 세션에서 돌릴 Review 명령을 알려 준다. 프로젝트 `AGENTS.md`에 `OOPforge independent review: off`를 적으면 띄우지 않는다. Crucible 한 번에 에이전트 하나가 더 돌고 수정 commit이 생길 수 있다.
+- **Delivery Plan의 Review Focus** — 계약이 암시하지만 테스트 전략에 없는 입력(경계값, 빈 입력이나 중복 입력, 반복 요청, 순서가 어긋난 상태)을 적고, 입력마다 기대 결과와 그것을 지킬 테스트를 붙인다. 결과가 정해지지 않은 입력은 Open Questions로 간다. Crucible의 Test 단계가 빠진 테스트를 채우고, Review는 테스트 없는 입력을 P2로 본다.
+- **bug-fix의 세 번 실패 규칙** — 재현 테스트가 여전히 실패하거나, 통과했지만 다른 테스트가 깨지면 실패한 수정이다. 실패한 수정은 다음 시도 전에 걷어 낸다. 세 번 실패하면 네 번째를 시도하지 않고 멈춘다. 구조를 다시 보고(규칙이 엉뚱한 객체에 있는지, 같은 상태를 두 곳이 쓰는지, 고칠 때마다 실패가 자리를 옮기는지), 세 번의 시도와 각각이 보여 준 것을 보고한 뒤 새 원인으로 계속할지 별도의 Refactor·Design 작업을 열지 묻는다. Crucible의 멈춤 조건에도 넣었다.
+- **`docs/verification/crucible-review-2026-12-11.md`** — Claude Code에서 돌린 실측 4회의 기록이다. 계획 단계가 Review Focus라는 이름만 알려 줬을 때는 리뷰 질문 목록이 나와서, 정의를 Crucible의 Plan 단계에 넣었다. 그 뒤 실행에서는 리뷰어가 한 번 뜨고 아무것도 바꾸지 않았으며, 테스트 없는 Review Focus 입력을 P2로 잡았다. 손으로 심은 결함은 P1로 잡혀 실패하는 테스트와 함께 따로 commit됐다. 끄는 줄을 적으면 에이전트가 뜨지 않았다. 재현되지 않는 지적, `refactor` 지적, 세 번 실패 멈춤, 에이전트를 띄울 수 없는 하네스, Codex와 Cursor는 실행해 보지 않았다.
+
+### Changed
+
+- **Review 대상** — commit 범위(`<base>..<head>`)를 받은 그대로 리뷰한다. 연결된 작업 카드뿐 아니라 승인된 계획도 범위를 판단하는 근거로 읽는다.
+- **"에이전트를 시작하지 않는다"의 예외** — `docs/project/positioning.md`. OOPforge가 시작하는 에이전트는 Crucible의 Build 끝에 도는 읽기 전용 리뷰어 하나뿐이다. 단계를 다른 에이전트에게 넘기지 않고 동시에 돌리지 않는 것은 그대로다. "읽기 전용"은 프롬프트의 지시이고, 편집 도구가 없는 에이전트 정의를 배포하지는 않는다.
+- **명령 예산** — crucible 10100→11600. 늘어난 1,506바이트는 계획의 Review Focus 정의, 리뷰어를 띄우는 방법, 지적을 단계로 나누는 규칙, 멈춤 조건 두 줄, 완료 보고의 Review 줄이다. 만든 에이전트만 자기 결과를 점검하던 것을 바꾸는 값이다.
+- `README.md`·`README.ko.md`의 명령 표와 프로젝트 스위치 표, `docs/reference/methodology.ko.md`, `docs/reference/support-scope.md`, `docs/guides/harness-guardrails.md`, `docs/guides/library-loan/03-delivery-plan.md`의 예시 계획에 위 내용을 반영했다.
+
 ## [1.16.1] - 2026-12-11
 
 README의 시작점을 FuseForge로 옮겼다. 처음 오는 사람은 FuseForge 하나만 설치하면 된다.
