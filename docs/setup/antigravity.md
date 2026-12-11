@@ -65,19 +65,10 @@ Maintainers can run an authenticated check with:
 
 It links a temporary copy of the candidate skills, with a run-specific marker
 line appended, into a scratch workspace's `.agents/skills/oopforge`, and asks
-for the Test route.
-
-- A pass shows that the candidate's text reached the model with that link
-  present: only the copy defines the marker line.
-- A pass does not show that Antigravity registered the folder as a skill, and
-  the check does not use the global `~/.gemini/config/skills/oopforge` link.
-- Its negative control shows little on its own: the same not-loaded clause
-  produced `OOPFORGE_NOT_LOADED` in one recorded run with the link present.
-- It has not been run on a machine with OOPforge linked under
-  `~/.gemini/config/skills`.
-
-It uses the maintainer's existing Antigravity login; the repository does not
-require provider secrets.
+for the Test route. It does not use the global link; the
+[support scope](../reference/support-scope.md) says what a pass does and does
+not show. It uses the maintainer's existing Antigravity login; the repository
+does not require provider secrets.
 
 ## Update After Pull
 
@@ -89,16 +80,12 @@ The link follows the pull. Start a new Antigravity session afterwards.
 
 ## Limitations
 
-- **Probed with the activation probe only** — on `agy` 1.5.28 a copy of the
-  skills linked at `~/.gemini/config/skills/oopforge` was listed by `agy` and
-  answered the activation probe, and was neither listed nor answering once the
-  link was removed
-  ([record](../verification/antigravity-2026-12-11.md)). No real workflow
+- **Probed with the activation probe only** — see the
+  [support scope](../reference/support-scope.md) for what ran. No real workflow
   request has run on Antigravity, and the Antigravity app has not been
   exercised.
 - **Global link only** — a project `.agents/skills/oopforge` link is not a
-  documented path. Runs through one gave the candidate's answers, but they do
-  not show that Antigravity registered the folder as a skill.
+  documented path.
 - **No Antigravity plugin** — OOPforge ships no Antigravity plugin manifest and
   is not in an Antigravity marketplace.
 

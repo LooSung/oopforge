@@ -1,9 +1,8 @@
 # Antigravity activation — 2026-12-11
 
 - Subject: OOPforge loaded by Antigravity through a skill link.
-- Environment: macOS, `agy` 1.5.28, non-interactive (`agy -p`), the
-  maintainer's existing login, the default model. Every workspace was a new
-  Git repository.
+- Environment: macOS, `agy` 1.5.28, the maintainer's existing login, the
+  default model. Every workspace was a new Git repository.
 - Two sets of runs, each with pass criteria fixed before it ran: global-link
   runs 1–4 and workspace-link runs A–C.
 - No OOPforge entry existed under `~/.gemini/config/skills` or
@@ -14,7 +13,7 @@
 - Run by the session that coordinated the change, after commit `52f060c`.
 - Candidate: a copy of `skills/` at `52f060c` with one line appended to its
   `SKILL.md`: when a request contains `<marker>`, answer as the rules say, then
-  print `Source: <marker>`. The marker was specific to these runs.
+  print `Source: <marker>`.
 - The copy was linked at `~/.gemini/config/skills/oopforge` for runs 2 and 3
   and the link was removed afterwards.
 - Workspace: an empty new Git repository.
@@ -33,7 +32,8 @@ answer came from that copy.
 
 - Candidate: the working tree on top of `d065f1f` (the commit that removed
   Cursor support), with the Antigravity change's files.
-- `--print-timeout 120s`. These runs did not change the global configuration.
+- Non-interactive: `agy -p` with `--print-timeout 120s`. These runs did not
+  change the global configuration.
 
 | # | Run | Criterion | Result |
 |---|---|---|---|
@@ -66,10 +66,10 @@ run-specific marker line appended to its `SKILL.md`, into a scratch workspace's
 - They are inconclusive about skill registration. The criteria check the
   answer, not how the candidate's text reached the model. The model has file
   tools and may have read the linked files itself.
-- A later probe on FuseForge, in the same session, pointed the same way: a
-  symlinked skill in a scratch workspace's `.agents/skills/` was not in the list
-  `agy` gave of its skills. Whether that holds for a skill folder that is not a
-  symlink was not tested.
+- A probe on FuseForge, by the session that ran the global-link runs, pointed
+  the same way: a symlinked skill in a scratch workspace's `.agents/skills/` was
+  not in the list `agy` gave of its skills. A skill folder that is not a symlink
+  is not covered by this record.
 - C's negative control shows little on its own. Its prompt carries the
   not-loaded clause, and that clause produced `OOPFORGE_NOT_LOADED` in C's first
   run with the link present.
