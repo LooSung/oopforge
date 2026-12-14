@@ -291,10 +291,10 @@ the optional `Idempotency-Key` is an `OptionalFromRequestParts` extractor.
   hexagonal ones: the three items above and a one-spelling inheritance check.
 - GitHub Actions on `e48e609`: Examples run 49204846893 passed all 15 jobs, the
   three `rust` legs included (Rust 1.100, `--locked`); Harness Smoke passed.
+- Installed v1.19.0 (Claude Code 2.1.346, Sonnet): consult named `rust-axum-hexagonal`
+  and `lang/rust-axum.md`; FuseForge 0.14.1 craft refused a Rust backend.
 
 ## Not verified
 
-- The `rust-toolchain.toml` pin locally: no `rustup`; CI installs 1.100.
-- Harness smoke and consult routing for Rust requests: not run for this record.
-- Java references: only the Kotlin ones were run for comparison.
-- The independent review's full findings are not kept in this repository.
+- The `rust-toolchain.toml` pin locally (no `rustup`); Java references (Kotlin only).
+- `harness-smoke.sh live` and Codex or Antigravity requests for Rust: not run.
