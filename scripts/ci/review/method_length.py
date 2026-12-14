@@ -5,7 +5,7 @@ import ast
 import re
 from dataclasses import dataclass
 
-from .lang_rust import code_only as _rust_code
+from .lang_rust import FN_HEAD as _RUST_FN, code_only as _rust_code, signature as _rust_signature
 
 
 @dataclass(frozen=True)
@@ -69,11 +69,6 @@ _TS_FUNCTION = re.compile(
 )
 _TS_BODY = re.compile(r"[ \t]*(?::[ \t]*[^{;=\n]+?)?[ \t]*(?:=>)?[ \t]*\{")
 _TS_CONTROL = {"if", "for", "while", "switch", "catch", "return", "await", "typeof", "new"}
-_RUST_FN = re.compile(
-    r"(?m)^[ \t]*(?:pub(?:\([^)]*\))?\s+)?(?:(?:const|async|unsafe|extern)\s+)*"
-    r"fn\s+(?P<name>\w+)\s*(?:<[^{;]*?>)?\s*\("
-)
-_RUST_BODY = re.compile(r"[^{;]*\{")
 _JAVA_NOISE = re.compile(
     r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'",
     re.DOTALL,
@@ -206,12 +201,12 @@ def _rust_methods(content: str) -> list[MethodSpan]:
     clean = _rust_code(content)
     methods: list[MethodSpan] = []
     for match in _RUST_FN.finditer(clean):
-        closing = _matching_paren(clean, match.end() - 1)
-        body = None if closing is None else _RUST_BODY.match(clean, closing + 1)
-        brace = None if body is None else _matching_brace(clean, body.end() - 1)
+        sig = _rust_signature(clean, match)
+        body = None if sig is None or clean[sig[2]] != "{" else sig[2]
+        brace = None if body is None else _matching_brace(clean, body)
         if brace is None:
             continue
-        params = clean[match.end():closing]
+        params = clean[sig[0] + 1:sig[1]]
         arity = len([part for part in params.split(",") if part.strip()])
         start = clean.count("\n", 0, match.start()) + 1
         end = clean.count("\n", 0, brace) + 1

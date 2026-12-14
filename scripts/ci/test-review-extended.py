@@ -215,9 +215,9 @@ RS_SERVICE = (
 def test_rust_detectors():
     found = _rules({"src/domain/order.rs": RS_DOMAIN})
     fields = {name for rule, name in found if rule == PUBLIC_MUTABLE_DOMAIN_FIELD}
-    check("rs pub named, raw-identifier, and tuple fields are reported", {"total", "type", "Money.0", "left"} <= fields)
+    check("rs pub named, raw-identifier, and tuple fields are reported", {"Order.total", "Order.type", "Money.0", "Pair.left"} <= fields)
     check("rs pub(crate) / private / test-module / string fields are not reported",
-          not fields & {"status", "id", "right", "Money.1", "OrderId.0", "seen", "fake"})
+          not fields & {"Order.status", "Order.id", "Pair.right", "Money.1", "OrderId.0", "Fake.seen"})
     imports = {name for rule, name in found if rule == "DOMAIN_FRAMEWORK_IMPORT"}
     check("rs domain serde, tokio, tracing, and derive-path utoipa reported",
           {"serde", "tokio", "tracing", "utoipa"} <= imports)
@@ -235,9 +235,6 @@ def test_rust_paths():
                     "src/domain/fixtures.rs": "//! Fixtures.\n#![cfg(test)]\nuse sqlx::PgPool;\n",
                     "src/service/order_tests.rs": "fn long() {\n" + "    x;\n" * 25 + "}\n"})
     check("rs tests.rs, *_tests.rs, and #![cfg(test)] files are not scanned", tests == set())
-    presentation = _rules({"adapters/src/presentation/orders.rs": "use crate::repository::OrderRepository;\n"})
-    check("rs presentation repository import reported",
-          any(rule == ARCHLINT_CONTROLLER_REPOSITORY for rule, _ in presentation))
 
 
 def test_rust_method_length():
@@ -256,6 +253,32 @@ def test_rust_method_length():
         check("rs command service enables cqrs review", select_modes(tmp, RuleCatalog.defaults()) == ["cqrs"])
 
 
+
+RS_R1_DOMAIN = (
+    "pub fn height(tower: f64) -> f64 {\n    let h = tower;\n    h + (tower as i64) as f64\n}\n"
+    "use ::axum::Router;\n#[derive(::serde::Serialize)]\nstruct Wire;\nuse axum_extra::TypedHeader;\n"
+    "use tracing_subscriber::fmt;\n/* outer /* inner */\nuse hyper::Body;\npub struct Hidden { pub x: i32 }\n*/\n"
+    "pub struct Pricing<F: Fn(f64) -> f64> { pub rate: f64, rule: F }\npub struct Range(pub (i64, i64));\n"
+    "pub struct Scoped(pub(crate) i64, pub(in crate::domain) i64);\npub struct A { pub id: u64 }\npub struct B { pub id: u64 }\n"
+)
+RS_DIGEST = "pub fn digest(input: &[u8]) -> [u8; 32] {\n" + "    x;\n" * 26 + "}\n"
+
+
+def test_rust_review_fixes():
+    found = _rules({"src/domain/cell.rs": RS_R1_DOMAIN, "src/service/hash.rs": RS_DIGEST})
+    imports = {name for rule, name in found if rule == "DOMAIN_FRAMEWORK_IMPORT"}
+    check("rs leading ::, axum_extra, tracing_subscriber reported; local `tower` and nested comment not",
+          imports == {"axum", "serde", "axum_extra", "tracing_subscriber"})
+    fields = {name for rule, name in found if rule == PUBLIC_MUTABLE_DOMAIN_FIELD}
+    check("rs Fn-bound struct, tuple-typed pub field, same field in two structs reported; pub(crate) not",
+          fields == {"Pricing.rate", "Range.0", "A.id", "B.id"})
+    check("rs fn returning [u8; 32] is measured", ("METHOD_TOO_LONG", "digest/1") in found)
+    presentation = scan({"src/presentation/orders.rs": "use crate::repository::OrderRepository;\nuse crate::{repository::Repo};\n"
+                         "fn f(repository: R) {\n    crate::repository::Repo::save(repository);\n}\n"}, RuleCatalog.defaults())
+    check("rs presentation use, grouped use, and inline repository path reported, parameter not",
+          [(v.rule_id, v.location.lines.start) for v in presentation] == [(ARCHLINT_CONTROLLER_REPOSITORY, n) for n in (1, 2, 4)])
+
+
 def main():
     print("extended domain-review self-test:")
     test_public_mutable_python()
@@ -268,6 +291,7 @@ def main():
     test_rust_detectors()
     test_rust_paths()
     test_rust_method_length()
+    test_rust_review_fixes()
     print("RESULT:", "PASS" if not FAILURES else f"FAIL ({FAILURES})")
     return 1 if FAILURES else 0
 

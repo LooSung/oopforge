@@ -140,7 +140,9 @@ def build_typescript_cqrs_fixtures(base):
 RS_TEST_MODULE = "\n#[cfg(test)]\nmod tests {\n    use crate::repository::InMemoryOrders;\n    fn fake() {}\n}\n"
 RS_NOISE = ("// crate::repository::OrderRepository is reached through the service\n"
             "fn noise<'a>(x: &'a str, y: &'a str) -> char {\n"
-            "    let _s = r#\"crate::repository::X { ( \"#;\n    let _t = \"super::repository\";\n    '{'\n}\n")
+            "    let _s = r#\"crate::repository::X { ( \"#;\n    let _t = \"super::repository\";\n    '{'\n}\n"
+            "/* outer /* inner */ crate::repository::X */\n"
+            "fn field(s: State) {\n    let repository = s.repository;\n    save(repository, 1);\n}\n")
 
 
 def build_rust_layered_fixtures(base):
@@ -164,6 +166,7 @@ def build_rust_violation_fixtures(base):
     write(f"{bad}/health_controller.rs", "use super::super::repository::Pool;\n")
     write(f"{bad}/admin_controller.rs", "use my_app::repository::OrderRepository;\n")
     write(f"{bad}/status_controller.rs", "fn f(r: &crate::repository::Orders) {}\n")
+    write(f"{bad}/alias_controller.rs", "use crate::{repository as repo};\npub fn post() {\n    repo::save();\n}\n")
     write(f"{bad}/clean_controller.rs", RS_NOISE + RS_TEST_MODULE)
     write(f"{bad}/order_controller_test.rs", "use crate::repository::X;\n")
     write(f"{bad}/fixtures.rs", "//! Test fixtures.\n#![cfg(test)]\nuse crate::repository::X;\n")
@@ -180,7 +183,9 @@ RS_COMMAND = (
     "        self.repo.save(&order)?;\n        Ok(id)\n    }\n\n    pub fn reset(&self) {}\n\n"
     "    fn summary(&self) -> OrderSummary {\n        todo!()\n    }\n}\n\n"
     "impl PlaceOrderUseCase for PlaceOrderCommandService<Repo> {\n"
-    "    async fn execute(&self, c: PlaceOrder) -> Result<OrderId, PlaceOrderError> {\n        todo!()\n    }\n}\n"
+    "    async fn execute(&self, c: PlaceOrder) -> Result<OrderId, PlaceOrderError> {\n"
+    "        fn nested() -> OrderSummary {\n            todo!()\n        }\n        todo!()\n    }\n}\n\n"
+    "impl PlaceOrderCommandService where for<'a> &'a Self: Send {\n    fn helper(&self) -> OrderView {\n        todo!()\n    }\n}\n"
     "\n#[cfg(test)]\nmod tests {\n    pub fn view() -> OrderView {\n        todo!()\n    }\n}\n"
 )
 RS_QUERY = (
@@ -205,14 +210,16 @@ def build_rust_cqrs_fixtures(base):
           "    pub fn latest(&self) -> Option<OrderSummary> {\n        None\n    }\n\n"
           "    pub(crate) fn view(&self) -> OrderView {\n        todo!()\n    }\n}\n\n"
           "impl PlaceOrderUseCase for PlaceOrderCommandService {\n"
-          "    async fn execute(&self, c: PlaceOrder) -> Result<OrderView, PlaceOrderError> {\n        todo!()\n    }\n}\n")
+          "    async fn execute(&self, c: PlaceOrder) -> Result<OrderView, PlaceOrderError> {\n        todo!()\n    }\n}\n\n"
+          "impl PlaceOrderCommandService {\n    pub fn with_cb<F: Fn()>(&self, f: F) -> OrderSummary {\n        todo!()\n    }\n\n"
+          "    pub fn with_arr(&self) -> ([u8; 4], OrderView) {\n        todo!()\n    }\n}\n")
 
 
 RS_EXPECTED = [
     ("rs-layered-good clean (module roots, tests, target, cfg(test), strings skipped)", "layered", "rs_good", []),
-    ("rs-controller-repository paths (grouped, super, crate name, inline)", "layered", "rs_controller_repo", [
+    ("rs-controller-repository paths (grouped, super, crate name, inline, `as`; nested comment and field not)", "layered", "rs_controller_repo", [
         f"L2 controller->repository: src/controller/{n}_controller.rs references the repository module directly"
-        for n in ("order", "health", "admin", "status")]),
+        for n in ("order", "health", "admin", "status", "alias")]),
     ("rs-flat layers by file name", "layered", "rs_flat", [
         "L1 flat-package: src mixes layers ['controller', 'repository', 'service'] in one folder",
         "L1 flat-package: src/order mixes layers ['controller', 'service'] in one folder",
@@ -221,16 +228,20 @@ RS_EXPECTED = [
         "L1 misplaced: src/repository.rs should be under repository/",
         "L1 misplaced: src/order/order_controller.rs should be under controller/",
         "L1 misplaced: src/order/order_service.rs should be under service/"]),
-    ("rs-cqrs-good clean (private fn, trait decl, cfg(test), comment skipped)", "cqrs", "rs_cqrs_good", []),
-    ("rs-cqrs query &mut self, query insert, command returns read (inherent pub, trait impl)", "cqrs", "rs_cqrs_bad", [
+    ("rs-cqrs-good clean (private, nested, and HRTB-impl fns, trait decl, cfg(test), comment skipped)", "cqrs", "rs_cqrs_good", []),
+    ("rs-cqrs query &mut self, query insert, command returns read (pub, pub(crate), trait impl, Fn bound, array)", "cqrs", "rs_cqrs_bad", [
         "C1 query-mutation: src/query/order_query_service.rs contains a mutating operation",
         "C1 query-mutation: src/query/stats_query_service.rs contains a mutating operation",
         "C2 command-returns-read: src/command/place_order_command_service.rs::place returns read-shaped "
         "'Result<OrderResponse, PlaceOrderError>'",
         "C2 command-returns-read: src/command/place_order_command_service.rs::latest returns read-shaped "
         "'Option<OrderSummary>'",
+        "C2 command-returns-read: src/command/place_order_command_service.rs::view returns read-shaped 'OrderView'",
         "C2 command-returns-read: src/command/place_order_command_service.rs::execute returns read-shaped "
-        "'Result<OrderView, PlaceOrderError>'"]),
+        "'Result<OrderView, PlaceOrderError>'",
+        "C2 command-returns-read: src/command/place_order_command_service.rs::with_cb returns read-shaped 'OrderSummary'",
+        "C2 command-returns-read: src/command/place_order_command_service.rs::with_arr returns read-shaped "
+        "'([u8; 4], OrderView)'"]),
 ]
 
 
