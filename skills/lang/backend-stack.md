@@ -1,7 +1,7 @@
 ---
 name: backend-stack
-description: Choose one stack — layered or hexagonal/clean — for a Java Spring, Python FastAPI, or experimental Kotlin Spring or TypeScript NestJS backend.
-tags: [backend, stack, java, kotlin, python, typescript, nestjs]
+description: Choose one stack — layered or hexagonal/clean — for a Java Spring, Python FastAPI, or experimental Kotlin Spring, TypeScript NestJS, or Rust Axum backend.
+tags: [backend, stack, java, kotlin, python, typescript, nestjs, rust, axum]
 stability: stable
 ---
 
@@ -25,11 +25,13 @@ Structure creation is handled by `skills/skeleton/backend-skeleton.md`.
 | `kotlin-spring-hexagonal` | experimental: hexagonal, Kotlin |
 | `typescript-nestjs-layered` | experimental: 3-tier folders inside a NestJS feature module |
 | `typescript-nestjs-hexagonal` | experimental: hexagonal inside a NestJS feature module |
+| `rust-axum-layered` | experimental: 3-tier, one crate with a folder module per layer |
+| `rust-axum-hexagonal` | experimental: hexagonal, a cargo workspace of `domain`, `application`, `adapters`, `app` crates; the CQRS variant splits `application` into `command/` and `query/` |
 
 Experimental stacks are outside the 1.x compatibility promise: say so when
 offering one, and never pick one for the user. Language rules live in
-`lang/kotlin-spring.md`, `lang/typescript-nestjs.md`, and
-`lang/python-pydantic.md`.
+`lang/kotlin-spring.md`, `lang/typescript-nestjs.md`, `lang/rust-axum.md`,
+and `lang/python-pydantic.md`.
 
 ## Selection criteria
 
@@ -45,11 +47,12 @@ Default recommendation: 2 domains or fewer + few adapters -> layered. Otherwise 
 ## Stack scope gate (pass first)
 
 OOPforge supports **Java Spring and Python FastAPI** backends, plus experimental
-**Kotlin Spring** and **TypeScript NestJS**. If a new build request leaves the
-language undecided or implies another stack, handle it before code.
+**Kotlin Spring**, **TypeScript NestJS**, and **Rust Axum**. If a new build
+request leaves the language undecided or implies another stack, handle it
+before code.
 
-- **Language unspecified**: do not pick arbitrarily; offer Java Spring and Python FastAPI, mention the two experimental stacks, and let the user choose.
-- **Implies an unsupported stack** (JavaScript/TypeScript backends other than NestJS, such as Express or plain Node, frontend UI, mobile, shell/CLI, etc.): clearly state that OOPforge **cannot be applied** to that stack. A Next.js app — pages, components, route handlers, server actions — belongs to Compforge.
+- **Language unspecified**: do not pick arbitrarily; offer Java Spring and Python FastAPI, mention the three experimental stacks, and let the user choose.
+- **Implies an unsupported stack** (JavaScript/TypeScript backends other than NestJS, such as Express or plain Node, Rust web frameworks other than Axum, frontend UI, mobile, shell/CLI, etc.): clearly state that OOPforge **cannot be applied** to that stack. A Next.js app — pages, components, route handlers, server actions — belongs to Compforge.
 - If the user still insists on that stack: proceed only as a **plain (non-OOPforge) build** without OOPforge discipline (skeleton/hard rules), and state that it is outside OOPforge scope.
 
 ## Decision procedure
@@ -68,6 +71,7 @@ language undecided or implies another stack, handle it before code.
 
 - Every backend stack must expose OpenAPI/Swagger directly in the dev environment.
 - TypeScript NestJS: `@nestjs/swagger` reads the Zod boundary schemas (`lang/typescript-nestjs.md`).
+- Rust Axum: the references declare routes and schemas once with utoipa 6 and utoipa-axum 0.3 (`OpenApiRouter`) and serve the document at `/v3/api-docs`; they bundle no Swagger UI (`lang/rust-axum.md`).
 - Follow `skills/skeleton/backend-skeleton.md` for concrete tooling and folder structure.
 
 ## Prohibited

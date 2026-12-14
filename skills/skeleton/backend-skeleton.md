@@ -1,13 +1,13 @@
 ---
 name: backend-skeleton
 description: Skeleton rules for creating the standard package structure and empty types for the chosen backend stack.
-tags: [backend, skeleton, java, kotlin, python, typescript]
+tags: [backend, skeleton, java, kotlin, python, typescript, rust]
 stability: stable
 ---
 
 # Backend Skeleton
 
-Contents: When to use · Common rules · Java Spring · Kotlin Spring · Python FastAPI · TypeScript NestJS · Self-check (right after the skeleton, required) · Prohibited
+Contents: When to use · Common rules · Java Spring · Kotlin Spring · Python FastAPI · TypeScript NestJS · Rust Axum · Self-check (right after the skeleton, required) · Prohibited
 
 ## When to use
 
@@ -120,6 +120,36 @@ feature module. The skeleton leaves `throw new Error('not implemented')` bodies.
 Copy `.dependency-cruiser.json` and `.oxlintrc.json` from the matching
 reference (`skeleton/lint-enforcement-typescript.md`).
 
+## Rust Axum (experimental)
+
+Apply `skills/lang/rust-axum.md`; pin Rust 1.100 in `rust-toolchain.toml`.
+
+```text
+# rust-axum-layered: one crate, one folder per layer
+src/
+├── controller.rs + controller/  calculator_controller · router · request, response, api_error
+├── service.rs    + service/     calculator_service
+├── repository.rs + repository/  calculation_repository (trait) · in_memory_calculation_repository
+├── domain.rs     + domain/      calculation · operator · calculation_id · domain_error
+├── lib.rs                       composition root: app() -> Router
+└── main.rs                      tracing subscriber, listener, graceful shutdown
+tests/architecture.rs            layer scan
+
+# rust-axum-hexagonal: a workspace, members = ["crates/*"]
+crates/
+├── domain/       thiserror and uuid only
+├── application/  provided/ (inbound ports) · required/ (outbound ports) · service/
+├── adapters/     web/ · persistence/
+└── app/          src/lib.rs (composition) · src/main.rs · tests/boundaries.rs
+```
+
+CQRS replaces `provided/ required/ service/` with `command/` and `query/`.
+The skeleton leaves `todo!()` bodies. Verified: `cargo check` passes on them
+with unused-variable and dead-code warnings, and
+`cargo clippy --all-targets -- -D warnings` fails until Implement uses the
+parameters and fields. Copy the boundary or architecture test and the lint
+settings from the matching reference (`skeleton/lint-enforcement-rust.md`).
+
 ## Self-check (right after the skeleton, required)
 
 Right after creating the structure, print the directory tree and verify and report the following yourself. Do not move to the next stage until it passes.
@@ -128,6 +158,7 @@ Right after creating the structure, print the directory tree and verify and repo
 - [ ] **They are not split only by filename suffix (`*Controller`, `*Service`, `*Repository`) inside one folder.** — that is a violation.
 - [ ] Each file is inside its own layer folder (controller files in `controller/`).
 - [ ] The test folder mirrors the production structure.
+- [ ] Rust: `archlint.py layered src` passes (layered), or `cargo metadata --no-deps` shows `domain` with `thiserror` and `uuid` only and every member has `[lints] workspace = true` (hexagonal).
 
 To enforce the self-check via the build (import-linter/ArchUnit), follow `skills/skeleton/lint-enforcement.md`.
 
@@ -152,7 +183,7 @@ order/
 
 ## Prohibited
 
-- Do not write method bodies. Leave `UnsupportedOperationException`, `TODO()`, `NotImplementedError`, or `throw new Error('not implemented')`.
+- Do not write method bodies. Leave `UnsupportedOperationException`, `TODO()`, `NotImplementedError`, `throw new Error('not implemented')`, or `todo!()`.
 - Do not cram all business rules into the service just because you chose layered.
 - Do not create empty adapters or needless interfaces just because you chose hexagonal/clean.
 - Do not let the controller/router call the repository directly.

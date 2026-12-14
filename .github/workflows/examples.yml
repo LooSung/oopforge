@@ -127,8 +127,39 @@ jobs:
           npm ci
           npm run check
 
+  rust:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - examples/calculator-rust-layered
+          - examples/calculator-rust-hexagonal
+          - examples/calculator-rust-hexagonal-cqrs
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Rust 1.100
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.100'
+          components: clippy, rustfmt
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ matrix.dir }}
+
+      - name: Check format, lint, and test
+        working-directory: ${{ matrix.dir }}
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+
   notify-on-cron-failure:
-    needs: [java, kotlin, python, typescript]
+    needs: [java, kotlin, python, typescript, rust]
     # Scheduled runs have no PR/commit surface, so a failure would otherwise go unseen.
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest

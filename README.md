@@ -7,11 +7,11 @@
 > **AI ships the feature. OOPforge keeps the architecture.**
 
 OOPforge is a skill pack for coding agents working on **Java Spring** or
-**Python FastAPI** backends, with experimental support for Kotlin Spring and
-TypeScript NestJS. Before your agent writes business logic, it names
-the domain model, the use-case boundary, and the ports. Then it checks the result
-against measurable Hard Rules, which forbid God Services and framework code in
-the domain.
+**Python FastAPI** backends, with experimental support for Kotlin Spring,
+TypeScript NestJS, and Rust Axum. Before your agent writes business logic, it
+names the domain model, the use-case boundary, and the ports. Then it checks the
+result against measurable Hard Rules, which forbid God Services and framework
+code in the domain.
 
 Works with **Claude Code**, **Codex CLI**, and **Antigravity**.
 
@@ -22,7 +22,7 @@ Works with **Claude Code**, **Codex CLI**, and **Antigravity**.
 | Pack | For | Stack |
 |---|---|---|
 | [Compforge](https://github.com/LooSung/compforge) | Frontend | TypeScript + React |
-| **OOPforge** (this repo) | Backend | Java Spring · Python FastAPI · Kotlin Spring and TypeScript NestJS (experimental) |
+| **OOPforge** (this repo) | Backend | Java Spring · Python FastAPI · Kotlin Spring, TypeScript NestJS, and Rust Axum (experimental) |
 | [FuseForge](https://github.com/LooSung/fuseforge) | Frontend, backend, or both | Start here: one set of commands that picks the right pack (experimental) |
 
 Each pack works on its own. In Claude Code, the `forge` marketplace offers all three.
@@ -104,9 +104,11 @@ Not sure which one? Use `craft`. It picks the smallest path.
 
 Stacks: `java-spring-layered`, `java-spring-hexagonal`, `python-fastapi-layered`,
 and `python-fastapi-clean`; experimental `kotlin-spring-layered`,
-`kotlin-spring-hexagonal`, `typescript-nestjs-layered`, and
-`typescript-nestjs-hexagonal`. Skeletons include OpenAPI/Swagger UI. Domain Events
-and the outbox are core; Production Readiness is opt-in for deployment requests.
+`kotlin-spring-hexagonal`, `typescript-nestjs-layered`,
+`typescript-nestjs-hexagonal`, `rust-axum-layered`, and `rust-axum-hexagonal`.
+Skeletons include OpenAPI/Swagger UI; the Rust references serve the OpenAPI
+document without Swagger UI. Domain Events and the outbox are core; Production
+Readiness is opt-in for deployment requests.
 
 ### Before → after
 
@@ -147,7 +149,7 @@ Blocking gates are opt-in; see the
 ## Learn more
 
 - [Library loan walkthrough](docs/guides/library-loan/README.md): Discovery → Test, step by step
-- [Examples](examples/README.md): twelve runnable calculators (Java, Python, and experimental Kotlin and TypeScript NestJS × layered, hexagonal, hexagonal-CQRS)
+- [Examples](examples/README.md): fifteen runnable calculators (Java, Python, and experimental Kotlin, TypeScript NestJS, and Rust Axum × layered, hexagonal, hexagonal-CQRS)
 - Setup: [Claude Code](docs/setup/claude-code.md) · [Codex](docs/setup/codex.md) ·
   [Antigravity](docs/setup/antigravity.md) · [Install, update, remove](docs/setup/install.md)
 - [Support scope](docs/reference/support-scope.md) ·

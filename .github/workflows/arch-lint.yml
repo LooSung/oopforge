@@ -37,6 +37,10 @@ jobs:
         run: |
           python3 scripts/ci/archlint.py layered examples/calculator-typescript-nestjs-layered/src
 
+      - name: Enforce layered layout on the layered Rust example
+        run: |
+          python3 scripts/ci/archlint.py layered examples/calculator-rust-layered/src
+
       - name: Enforce layered layout on the layered Python example
         run: |
           python3 scripts/ci/archlint.py layered \
@@ -51,6 +55,8 @@ jobs:
           python3 scripts/ci/archlint.py cqrs \
             examples/calculator-kotlin-hexagonal-cqrs/src/main/kotlin/com/oopforge/example/calculator
           python3 scripts/ci/archlint.py cqrs examples/calculator-typescript-nestjs-hexagonal-cqrs/src
+          python3 scripts/ci/archlint.py cqrs \
+            examples/calculator-rust-hexagonal-cqrs/crates/application/src
 
       # Second enforcement layer: the industry-standard import-linter on top of
       # the fast stdlib archlint, proving boundaries with a real off-the-shelf tool.

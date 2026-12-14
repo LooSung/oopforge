@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+실험적 Rust + Axum 백엔드를 넣었다.
+
+### Added
+
+- 실험적 스택 `rust-axum-layered`, `rust-axum-hexagonal`(+ CQRS)의 계산기 3종(`calculator-rust-*`). Axum 0.8, Rust 1.100(edition 2024) 기준이고 OpenAPI 문서를 `/v3/api-docs`로 낸다(Swagger UI 없음). Kotlin 계산기를 옮긴 것이고, 다르게 동작하는 부분은 각 README에 적었다. layered는 `controller`·`service`·`repository`·`domain` 모듈을 둔 crate 하나이고 `tests/architecture.rs`가 경계를 본다. hexagonal 두 종은 `domain`·`application`·`adapters`·`app` workspace이고, `domain`은 `thiserror`와 `uuid`에만 의존하며 crate 의존성과 `boundaries.rs`가 경계를 지킨다. 셋 다 Clippy에서 테스트 밖의 `unwrap`·`expect`를 막는다. 저장소는 in-memory뿐이라 DB 연동 예제는 없고, FuseForge는 Rust 백엔드를 지원하지 않는다.
+- `lang/rust-axum.md`는 Hard Rule의 Rust 형태, 레이어·crate 배치, 오류를 HTTP로 바꾸는 규칙, dyn 호환 포트, probe에서 확인한 Axum 함정을 정한다. `skeleton/lint-enforcement-rust.md`는 cargo 경계 테스트, Cargo의 Clippy 설정, archlint와 도메인 리뷰의 `.rs` 규칙을 정한다.
+
+### Changed
+
+- `archlint.py`가 Rust 구조를 읽는다. layered에서는 `controller.rs`처럼 폴더 옆에 둔 모듈 루트를 그 레이어로 보고, controller가 repository 모듈을 경로로 직접 부르면 위반이다. CQRS에서는 `*_query_service.rs`의 변경 호출과 `&mut self`, `*_command_service.rs`의 public 함수나 trait 구현 함수가 읽기 타입을 돌려주는 것을 잡는다. `target/`, `tests/`, `#[cfg(test)]` 모듈은 건너뛴다.
+- 도메인 리뷰가 `.rs`를 읽는다. `domain`의 프레임워크 경로(axum, tokio, serde, sqlx 등)와 `pub` 필드를 보고하고, 파일 300줄·함수 20줄 규칙도 적용한다. `.rs` 파일이 있는 대상 프로젝트는 고정된 ref를 올리면 지적을 새로 받을 수 있다. Java·Kotlin·Python·NestJS 결과는 그대로다.
+
 ## [1.18.0] - 2026-12-11
 
 지원 하니스가 바뀌었다. Cursor Agent가 빠지고 Antigravity가 들어왔다. Cursor 경로 제거는 1.x 호환 약속의 예외로, 메이저가 아니라 마이너로 낸다. Claude Code와 Codex CLI의 경로와 호출은 그대로다. FuseForge와 함께 쓰려면 FuseForge 0.14.0 이상이 필요하다.

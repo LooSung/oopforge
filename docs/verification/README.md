@@ -41,6 +41,10 @@ and answered the activation probe, and was not once the link was removed. The
 workspace-link runs gave the candidate's answers but are inconclusive about
 skill registration, and the first smoke wording failed.
 
+[`rust-axum-stack-2026-12-14.md`](rust-axum-stack-2026-12-14.md) records the
+scratch-project probes, the HTTP contract, and the reference checks behind the
+experimental Rust Axum stacks.
+
 [`evals-2026-11-16.md`](evals-2026-11-16.md) records `claude plugin eval` with and
 without the plugin, plus Haiku and Sonnet, for v1.8.0, including the plugin
 load-path defect it found.

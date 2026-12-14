@@ -19,6 +19,8 @@
         "python",
         "typescript",
         "nestjs",
+        "rust",
+        "axum",
         "korean",
         "methodology"
     ],

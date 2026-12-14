@@ -23,6 +23,13 @@ outside the 1.x compatibility promise until promoted:
 - TypeScript with NestJS (`lang/typescript-nestjs.md`), checked with
   dependency-cruiser and oxlint
   ([evidence](../verification/nestjs-stack-2026-11-25.md)).
+- Rust with Axum (`lang/rust-axum.md`), with Clippy as the second tool
+  (`unwrap_used` and `expect_used` denied outside tests). Boundaries are checked by a source scan
+  in the layered reference (`tests/architecture.rs`) and by crate dependencies
+  and `boundaries.rs` tests in the two hexagonal workspaces
+  ([evidence](../verification/rust-axum-stack-2026-12-14.md)). The references
+  keep data in memory; there is no database reference, and FuseForge does not
+  support a Rust backend.
 
 Other JavaScript and TypeScript backends (Express, plain Node) are not
 supported. A Next.js app — pages, components, route handlers, server

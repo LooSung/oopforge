@@ -16,6 +16,9 @@ One domain — a **calculator with history** — implemented across architecture
 | [calculator-typescript-nestjs-layered](calculator-typescript-nestjs-layered/) | NestJS (experimental) | 3-tier folders in the feature module |
 | [calculator-typescript-nestjs-hexagonal](calculator-typescript-nestjs-hexagonal/) | NestJS (experimental) | hexagonal (ports & adapters) |
 | [calculator-typescript-nestjs-hexagonal-cqrs](calculator-typescript-nestjs-hexagonal-cqrs/) | NestJS (experimental) | hexagonal **+ CQRS** overlay |
+| [calculator-rust-layered](calculator-rust-layered/) | Axum, Rust (experimental) | 3-tier modules in one crate |
+| [calculator-rust-hexagonal](calculator-rust-hexagonal/) | Axum, Rust (experimental) | hexagonal (ports & adapters), one crate per ring |
+| [calculator-rust-hexagonal-cqrs](calculator-rust-hexagonal-cqrs/) | Axum, Rust (experimental) | hexagonal **+ CQRS** overlay |
 
 ## How to read them
 
@@ -49,6 +52,9 @@ One domain — a **calculator with history** — implemented across architecture
 for r in layered hexagonal hexagonal-cqrs; do
   (cd examples/calculator-kotlin-$r && ./gradlew test --no-daemon)
   (cd examples/calculator-typescript-nestjs-$r && npm ci && npm run check)
+  (cd examples/calculator-rust-$r && cargo fmt --all --check &&
+    cargo clippy --workspace --all-targets --locked -- -D warnings &&
+    cargo test --workspace --locked)
 done
 ```
 
@@ -61,6 +67,10 @@ done
 - Gradle tests run ArchUnit for the Java and Kotlin examples; dependency-cruiser
   and oxlint play that role for the NestJS examples (`npm run check` = lint,
   tsc, Vitest unit and e2e, nest build).
+- The Rust examples run `cargo fmt --check`, Clippy with `-D warnings`, and
+  `cargo test`. A source scan (`tests/architecture.rs`) checks the layered
+  one; crate dependencies and `crates/app/tests/boundaries.rs` check the two
+  hexagonal workspaces.
 - Gradle tests run ArchUnit for both plain Java layered and hexagonal examples.
   The hexagonal checks keep the domain framework-free and the application
   independent of adapters.
