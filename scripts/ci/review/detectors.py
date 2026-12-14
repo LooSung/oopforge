@@ -4,7 +4,7 @@ Per-file detectors:
   - FILE_TOO_LONG                 code file > 300 lines
   - SKILL_FILE_TOO_LONG           skills/**/*.md > 200 lines
   - DOMAIN_FRAMEWORK_IMPORT       a file under a `domain/` folder imports a framework
-  - METHOD_TOO_LONG               Python/Java/Kotlin/TypeScript method > 20 lines
+  - METHOD_TOO_LONG               Python/Java/Kotlin/TypeScript/Rust method > 20 lines
   - PUBLIC_MUTABLE_DOMAIN_FIELD   public field on a mutable domain dataclass
   - ARCHLINT_CONTROLLER_REPOSITORY presentation imports a repository directly
 
@@ -16,7 +16,7 @@ from __future__ import annotations
 from types import ModuleType
 from typing import List, Optional
 
-from . import lang_java, lang_kotlin, lang_python, lang_typescript
+from . import lang_java, lang_kotlin, lang_python, lang_rust, lang_typescript
 from .method_length import scan_methods
 from .model import (
     ARCHLINT_CONTROLLER_REPOSITORY,
@@ -35,7 +35,7 @@ FILE_LIMIT = 300
 SKILL_LIMIT = 200
 METHOD_LIMIT = 20
 
-_LANGUAGES = (lang_java, lang_kotlin, lang_python, lang_typescript)
+_LANGUAGES = (lang_java, lang_kotlin, lang_python, lang_typescript, lang_rust)
 
 
 def _language(path: str) -> Optional[ModuleType]:
@@ -58,11 +58,23 @@ def _is_skill_file(path: str) -> bool:
 
 
 def _is_domain_file(path: str) -> bool:
-    return "/domain/" in _norm(path) and _is_code_file(path)
+    rust_module_root = _norm(path).endswith("/domain.rs")
+    return ("/domain/" in _norm(path) or rust_module_root) and _is_code_file(path)
 
 
 def _is_presentation_file(path: str) -> bool:
     return "/presentation/" in _norm(path) and _is_code_file(path)
+
+
+def _code(path: str, content: str) -> str:
+    """Languages with a `code_only` lexer hide comments, strings, and test modules."""
+    lexer = getattr(_language(path), "code_only", None)
+    return lexer(content) if lexer else content
+
+
+def _is_test_source(path: str, content: str) -> bool:
+    is_test = getattr(_language(path), "is_test_file", None)
+    return bool(is_test and is_test(path, content))
 
 
 def _line_count(content: str) -> int:
@@ -100,7 +112,7 @@ def _detect_skill_too_long(path: str, content: str) -> List[Violation]:
 def _detect_domain_framework_import(path: str, content: str) -> List[Violation]:
     pattern = _language(path).FRAMEWORK_IMPORT
     out: List[Violation] = []
-    for idx, line in enumerate(content.splitlines(), start=1):
+    for idx, line in enumerate(_code(path, content).splitlines(), start=1):
         match = pattern.match(line)
         if not match:
             continue
@@ -148,7 +160,7 @@ def _detect_public_mutable_domain(path: str, content: str) -> List[Violation]:
 def _detect_presentation_repository(path: str, content: str) -> List[Violation]:
     pattern = _language(path).REPOSITORY_IMPORT
     out: List[Violation] = []
-    for line, raw in enumerate(content.splitlines(), start=1):
+    for line, raw in enumerate(_code(path, content).splitlines(), start=1):
         match = pattern.match(raw)
         if match:
             out.append(Violation(
@@ -165,7 +177,7 @@ def scan(files: Dict[str, str], catalog: RuleCatalog) -> List[Violation]:
     """files maps path -> content at one ref. Absent files are simply omitted."""
     out: List[Violation] = []
     for path, content in files.items():
-        if catalog.excludes(path):
+        if catalog.excludes(path) or _is_test_source(path, content):
             continue
         if catalog.is_enabled(FILE_TOO_LONG) and _is_code_file(path):
             out.extend(_detect_file_too_long(path, content))

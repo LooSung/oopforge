@@ -58,6 +58,7 @@ def select_modes(root: str, catalog: RuleCatalog) -> List[str]:
     suffixes = (
         "CommandService.java", "CommandService.kt", "CommandService.ts", "command_service.py",
         "QueryService.java", "QueryService.kt", "QueryService.ts", "query_service.py",
+        "command_service.rs", "query_service.rs",
     )
     layered = cqrs = False
     for _, dirnames, filenames in _walk(root, catalog):

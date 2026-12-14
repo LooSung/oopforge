@@ -24,6 +24,15 @@ def expect(name, mode, root, want_violations):
         FAILURES.append(name)
 
 
+def expect_exact(name, mode, root, want):
+    got = sorted(archlint.lint(mode, root))
+    ok = got == sorted(want)
+    print(f"  [{'PASS' if ok else 'FAIL'}] {name}: {len(got)} violations, expected {len(want)}")
+    if not ok:
+        FAILURES.append(name)
+        print("    got:", got)
+
+
 def build_fixtures(base):
     for layer, cls in [("controller", "OrderController"), ("service", "OrderService"),
                        ("repository", "OrderRepository"), ("domain", "Order")]:
@@ -128,6 +137,103 @@ def build_typescript_cqrs_fixtures(base):
           "export class PlaceOrderCommandService {\n  async place(c: Cmd) {\n    return id;\n  }\n}\n")
 
 
+RS_TEST_MODULE = "\n#[cfg(test)]\nmod tests {\n    use crate::repository::InMemoryOrders;\n    fn fake() {}\n}\n"
+RS_NOISE = ("// crate::repository::OrderRepository is reached through the service\n"
+            "fn noise<'a>(x: &'a str, y: &'a str) -> char {\n"
+            "    let _s = r#\"crate::repository::X { ( \"#;\n    let _t = \"super::repository\";\n    '{'\n}\n")
+
+
+def build_rust_layered_fixtures(base):
+    good = f"{base}/rs_good/src"
+    write(f"{good}/controller.rs", "pub mod order_controller;\n")
+    write(f"{good}/controller/order_controller.rs",
+          "use crate::service::OrderService;\n" + RS_NOISE + RS_TEST_MODULE)
+    write(f"{good}/controller/tests.rs", "use crate::repository::InMemoryOrders;\n")
+    for layer in ("service", "repository", "domain"):
+        write(f"{good}/{layer}/mod.rs", f"pub mod order_{layer};\n")
+        write(f"{good}/{layer}/order_{layer}.rs", "use crate::repository::OrderRepository;\n")
+    write(f"{base}/rs_good/tests/api.rs", "use my_app::repository::OrderRepository;\n")
+    write(f"{base}/rs_good/target/debug/build/order_controller.rs", "use crate::repository::X;\n")
+
+
+def build_rust_violation_fixtures(base):
+    bad = f"{base}/rs_controller_repo/src/controller"
+    write(f"{bad}/mod.rs", "pub mod order_controller;\n")
+    write(f"{bad}/order_controller.rs",
+          "use crate::{\n    repository::OrderRepository,\n    service::OrderService,\n};\n")
+    write(f"{bad}/health_controller.rs", "use super::super::repository::Pool;\n")
+    write(f"{bad}/admin_controller.rs", "use my_app::repository::OrderRepository;\n")
+    write(f"{bad}/status_controller.rs", "fn f(r: &crate::repository::Orders) {}\n")
+    write(f"{bad}/clean_controller.rs", RS_NOISE + RS_TEST_MODULE)
+    write(f"{bad}/order_controller_test.rs", "use crate::repository::X;\n")
+    write(f"{bad}/fixtures.rs", "//! Test fixtures.\n#![cfg(test)]\nuse crate::repository::X;\n")
+    for layer in ("controller", "service", "repository", "domain"):
+        write(f"{base}/rs_flat/src/{layer}.rs", "pub struct X;\n")
+    write(f"{base}/rs_flat/src/order/order_controller.rs", "pub struct X;\n")
+    write(f"{base}/rs_flat/src/order/order_service.rs", "pub struct X;\n")
+
+
+RS_COMMAND = (
+    "pub trait OrderRepository: Send + Sync {\n    fn save(&self, o: &Order) -> Result<(), RepoError>;\n}\n\n"
+    "impl<R: OrderRepository> PlaceOrderCommandService<R> {\n"
+    "    pub async fn place(\n        &self,\n        c: PlaceOrder,\n    ) -> Result<OrderId, PlaceOrderError> {\n"
+    "        self.repo.save(&order)?;\n        Ok(id)\n    }\n\n    pub fn reset(&self) {}\n\n"
+    "    fn summary(&self) -> OrderSummary {\n        todo!()\n    }\n}\n\n"
+    "impl PlaceOrderUseCase for PlaceOrderCommandService<Repo> {\n"
+    "    async fn execute(&self, c: PlaceOrder) -> Result<OrderId, PlaceOrderError> {\n        todo!()\n    }\n}\n"
+    "\n#[cfg(test)]\nmod tests {\n    pub fn view() -> OrderView {\n        todo!()\n    }\n}\n"
+)
+RS_QUERY = (
+    "// Never call save( here.\nimpl OrderQueryService {\n"
+    "    pub async fn get(&self, id: OrderId) -> Result<OrderView, QueryError> {\n        self.reader.find(id)\n    }\n}\n"
+    "\n#[cfg(test)]\nmod tests {\n    fn fake(&mut self) {\n        repo.save(x);\n    }\n}\n"
+)
+
+
+def build_rust_cqrs_fixtures(base):
+    write(f"{base}/rs_cqrs_good/src/command/place_order_command_service.rs", RS_COMMAND)
+    write(f"{base}/rs_cqrs_good/src/query/order_query_service.rs", RS_QUERY)
+    bad = f"{base}/rs_cqrs_bad/src"
+    write(f"{bad}/query/order_query_service.rs",
+          "impl OrderQueryService {\n    pub fn get(&mut self) -> OrderView {\n        self.cache.get()\n    }\n}\n")
+    write(f"{bad}/query/stats_query_service.rs",
+          "impl StatsQueryService {\n    pub fn hit(&self) {\n        self.seen.insert(1);\n    }\n}\n")
+    write(f"{bad}/command/place_order_command_service.rs",
+          "fn noise() -> char {\n    let _s = r#\"((\"#;\n    '('\n}\n\n"
+          "impl PlaceOrderCommandService {\n    pub async fn place(\n        &self,\n        c: PlaceOrder,\n"
+          "    ) -> Result<OrderResponse, PlaceOrderError> {\n        todo!()\n    }\n\n"
+          "    pub fn latest(&self) -> Option<OrderSummary> {\n        None\n    }\n\n"
+          "    pub(crate) fn view(&self) -> OrderView {\n        todo!()\n    }\n}\n\n"
+          "impl PlaceOrderUseCase for PlaceOrderCommandService {\n"
+          "    async fn execute(&self, c: PlaceOrder) -> Result<OrderView, PlaceOrderError> {\n        todo!()\n    }\n}\n")
+
+
+RS_EXPECTED = [
+    ("rs-layered-good clean (module roots, tests, target, cfg(test), strings skipped)", "layered", "rs_good", []),
+    ("rs-controller-repository paths (grouped, super, crate name, inline)", "layered", "rs_controller_repo", [
+        f"L2 controller->repository: src/controller/{n}_controller.rs references the repository module directly"
+        for n in ("order", "health", "admin", "status")]),
+    ("rs-flat layers by file name", "layered", "rs_flat", [
+        "L1 flat-package: src mixes layers ['controller', 'repository', 'service'] in one folder",
+        "L1 flat-package: src/order mixes layers ['controller', 'service'] in one folder",
+        "L1 misplaced: src/controller.rs should be under controller/",
+        "L1 misplaced: src/service.rs should be under service/",
+        "L1 misplaced: src/repository.rs should be under repository/",
+        "L1 misplaced: src/order/order_controller.rs should be under controller/",
+        "L1 misplaced: src/order/order_service.rs should be under service/"]),
+    ("rs-cqrs-good clean (private fn, trait decl, cfg(test), comment skipped)", "cqrs", "rs_cqrs_good", []),
+    ("rs-cqrs query &mut self, query insert, command returns read (inherent pub, trait impl)", "cqrs", "rs_cqrs_bad", [
+        "C1 query-mutation: src/query/order_query_service.rs contains a mutating operation",
+        "C1 query-mutation: src/query/stats_query_service.rs contains a mutating operation",
+        "C2 command-returns-read: src/command/place_order_command_service.rs::place returns read-shaped "
+        "'Result<OrderResponse, PlaceOrderError>'",
+        "C2 command-returns-read: src/command/place_order_command_service.rs::latest returns read-shaped "
+        "'Option<OrderSummary>'",
+        "C2 command-returns-read: src/command/place_order_command_service.rs::execute returns read-shaped "
+        "'Result<OrderView, PlaceOrderError>'"]),
+]
+
+
 CASES = [
     ("layered-good clean", "layered", "good", False),
     ("flat-package violation", "layered", "flat", True),
@@ -162,10 +268,14 @@ def main():
     with tempfile.TemporaryDirectory() as base:
         for build in (build_fixtures, build_kotlin_layered_fixtures,
                       build_kotlin_cqrs_fixtures, build_mixed_fixtures,
-                      build_typescript_layered_fixtures, build_typescript_cqrs_fixtures):
+                      build_typescript_layered_fixtures, build_typescript_cqrs_fixtures,
+                      build_rust_layered_fixtures, build_rust_violation_fixtures,
+                      build_rust_cqrs_fixtures):
             build(base)
         for name, mode, folder, want in CASES:
             expect(name, mode, f"{base}/{folder}", want)
+        for name, mode, folder, want in RS_EXPECTED:
+            expect_exact(name, mode, f"{base}/{folder}", want)
 
     print("RESULT:", "PASS" if not FAILURES else f"FAIL ({FAILURES})")
     return 1 if FAILURES else 0

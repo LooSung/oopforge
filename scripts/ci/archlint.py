@@ -7,10 +7,11 @@ does not depend on the agent (or model size) remembering them.
 Modes:
   layered  Each layer is its own package/folder; inbound adapter must not
            reference a repository directly (Java/Kotlin *Controller, Python
-           router/, TypeScript controller/).
+           router/, TypeScript and Rust controller/).
   cqrs     Query side has no side effects; command methods do not return
            read-shaped types (Response/Summary/Dto/View/ReadModel); a public
            Kotlin or TypeScript command function declares its return type.
+           Rust rules and conventions live in archlint_rust.py.
 
 Usage:
   archlint.py <layered|cqrs> <root> [<root> ...]
@@ -21,6 +22,8 @@ Pure stdlib (no runtime dependencies).
 import os
 import re
 import sys
+
+import archlint_rust
 
 JVM_LAYER_SUFFIX = {"Controller": "controller", "Service": "service", "Repository": "repository"}
 JVM_EXTENSIONS = (".java", ".kt")
@@ -240,6 +243,9 @@ def lint(mode, root):
         violations += check_layered_ts(root) if mode == "layered" else check_cqrs_ts(root)
     if any(True for _ in python_files(root)):
         violations += check_layered_python(root) if mode == "layered" else check_cqrs_python(root)
+    if any(True for _ in archlint_rust.rust_files(root)):
+        violations += (archlint_rust.check_layered(root) if mode == "layered"
+                       else archlint_rust.check_cqrs(root, MUTATING, READ_SHAPED))
     return violations
 
 

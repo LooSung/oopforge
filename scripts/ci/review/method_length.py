@@ -1,9 +1,11 @@
-"""Shared stdlib-only Python, Java, Kotlin, and TypeScript method span scanner."""
+"""Shared stdlib-only Python, Java, Kotlin, TypeScript, and Rust method span scanner."""
 from __future__ import annotations
 
 import ast
 import re
 from dataclasses import dataclass
+
+from .lang_rust import code_only as _rust_code
 
 
 @dataclass(frozen=True)
@@ -67,6 +69,11 @@ _TS_FUNCTION = re.compile(
 )
 _TS_BODY = re.compile(r"[ \t]*(?::[ \t]*[^{;=\n]+?)?[ \t]*(?:=>)?[ \t]*\{")
 _TS_CONTROL = {"if", "for", "while", "switch", "catch", "return", "await", "typeof", "new"}
+_RUST_FN = re.compile(
+    r"(?m)^[ \t]*(?:pub(?:\([^)]*\))?\s+)?(?:(?:const|async|unsafe|extern)\s+)*"
+    r"fn\s+(?P<name>\w+)\s*(?:<[^{;]*?>)?\s*\("
+)
+_RUST_BODY = re.compile(r"[^{;]*\{")
 _JAVA_NOISE = re.compile(
     r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'",
     re.DOTALL,
@@ -194,6 +201,24 @@ def _typescript_methods(content: str) -> list[MethodSpan]:
     return methods
 
 
+def _rust_methods(content: str) -> list[MethodSpan]:
+    """Fns with a body; a trait fn that ends in `;` is not measured."""
+    clean = _rust_code(content)
+    methods: list[MethodSpan] = []
+    for match in _RUST_FN.finditer(clean):
+        closing = _matching_paren(clean, match.end() - 1)
+        body = None if closing is None else _RUST_BODY.match(clean, closing + 1)
+        brace = None if body is None else _matching_brace(clean, body.end() - 1)
+        if brace is None:
+            continue
+        params = clean[match.end():closing]
+        arity = len([part for part in params.split(",") if part.strip()])
+        start = clean.count("\n", 0, match.start()) + 1
+        end = clean.count("\n", 0, brace) + 1
+        methods.append(MethodSpan(f"{match.group('name')}/{arity}", start, end))
+    return methods
+
+
 def scan_methods(path: str, content: str) -> list[MethodSpan]:
     if path.endswith(".py"):
         return _python_methods(content)
@@ -203,4 +228,6 @@ def scan_methods(path: str, content: str) -> list[MethodSpan]:
         return _kotlin_methods(content)
     if path.endswith(".ts"):
         return _typescript_methods(content)
+    if path.endswith(".rs"):
+        return _rust_methods(content)
     return []

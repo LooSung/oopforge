@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from review import delivery  # noqa: E402
 from review.archlint_adapter import parse_messages, select_modes  # noqa: E402
 from review.detectors import scan  # noqa: E402
+from review.method_length import scan_methods  # noqa: E402
 from review.model import (  # noqa: E402
     ARCHLINT_CONTROLLER_REPOSITORY,
     ARCHLINT_FLAT_PACKAGE,
@@ -190,6 +191,71 @@ def test_typescript_detectors():
     check("ts long function reported", "src/x/run.ts::run/1" in keys)
 
 
+RS_DOMAIN = (
+    "//! Order aggregate; never use axum::Router here.\n"
+    "use std::fmt;\nuse crate::domain::money::Money;\nuse thiserror::Error;\nuse uuid::Uuid;\n"
+    "use serde::{Deserialize, Serialize};\nuse tokio::sync::Mutex;\nuse tracing::info;\n\n"
+    "#[derive(Debug, Clone, utoipa::ToSchema)]\npub struct Order {\n    pub total: i64,\n"
+    "    pub(crate) status: Status,\n    id: OrderId,\n    pub r#type: Kind,\n}\n\n"
+    "pub struct Money(pub i64, String);\npub struct OrderId(Uuid);\npub struct Marker;\n"
+    "pub struct Pair { pub left: i32, right: i32 }\n\n"
+    "impl Order {\n    pub fn total(&self) -> i64 {\n        let _label = \"pub fake: i32, use hyper::Body;\";\n"
+    "        let _brace = '{';\n        self.total\n    }\n}\n\n"
+    "#[cfg(test)]\nmod tests {\n    use sqlx::PgPool;\n    struct Fake { pub seen: i32 }\n}\n"
+)
+RS_SERVICE = (
+    "pub trait Repo {\n    fn save(&self, o: &Order) -> Result<(), E>;\n}\n\n"
+    "impl Service {\n    pub async fn run<'a>(\n        &self,\n        name: &'a str,\n    ) -> Result<OrderId, E> {\n"
+    "        let _open = '{';\n        let _raw = r#\"}}\"#;\n" + "        x += 1;\n" * 25 + "        Ok(id)\n    }\n\n"
+    "    fn short(&self) -> char {\n        '}'\n    }\n}\n\n"
+    "#[cfg(test)]\nmod tests {\n    fn long_test() {\n" + "        x;\n" * 25 + "    }\n}\n"
+)
+
+
+def test_rust_detectors():
+    found = _rules({"src/domain/order.rs": RS_DOMAIN})
+    fields = {name for rule, name in found if rule == PUBLIC_MUTABLE_DOMAIN_FIELD}
+    check("rs pub named, raw-identifier, and tuple fields are reported", {"total", "type", "Money.0", "left"} <= fields)
+    check("rs pub(crate) / private / test-module / string fields are not reported",
+          not fields & {"status", "id", "right", "Money.1", "OrderId.0", "seen", "fake"})
+    imports = {name for rule, name in found if rule == "DOMAIN_FRAMEWORK_IMPORT"}
+    check("rs domain serde, tokio, tracing, and derive-path utoipa reported",
+          {"serde", "tokio", "tracing", "utoipa"} <= imports)
+    check("rs std, crate, thiserror, uuid, comment, string, and test module not reported",
+          not imports & {"std", "crate", "thiserror", "uuid", "axum", "hyper", "sqlx"})
+
+
+def test_rust_paths():
+    other = _rules({"domain/src/money.rs": "use async_trait::async_trait;\n",
+                    "src/domain.rs": "pub struct Id(pub u64);\n", "src/service/a.rs": "use axum::Json;\n"})
+    check("rs domain crate and domain.rs module root are domain files",
+          ("DOMAIN_FRAMEWORK_IMPORT", "async_trait") in other and (PUBLIC_MUTABLE_DOMAIN_FIELD, "Id.0") in other)
+    check("rs framework import outside domain is ignored", ("DOMAIN_FRAMEWORK_IMPORT", "axum") not in other)
+    tests = _rules({"src/domain/tests.rs": "use tokio::runtime::Runtime;\n",
+                    "src/domain/fixtures.rs": "//! Fixtures.\n#![cfg(test)]\nuse sqlx::PgPool;\n",
+                    "src/service/order_tests.rs": "fn long() {\n" + "    x;\n" * 25 + "}\n"})
+    check("rs tests.rs, *_tests.rs, and #![cfg(test)] files are not scanned", tests == set())
+    presentation = _rules({"adapters/src/presentation/orders.rs": "use crate::repository::OrderRepository;\n"})
+    check("rs presentation repository import reported",
+          any(rule == ARCHLINT_CONTROLLER_REPOSITORY for rule, _ in presentation))
+
+
+def test_rust_method_length():
+    spans = {m.name: (m.start, m.end) for m in scan_methods("src/service/s.rs", RS_SERVICE)}
+    lines = RS_SERVICE.splitlines()
+    run_end = lines.index("        Ok(id)") + 2
+    check("rs fn span skips lifetimes, braces in chars and raw strings", spans.get("run/2") == (6, run_end))
+    check("rs bodiless trait fn and test-module fn are not measured",
+          "save/2" not in spans and "long_test/0" not in spans and "short/1" in spans)
+    keys = {v.subject_key for v in scan({"src/service/s.rs": RS_SERVICE}, RuleCatalog.defaults())}
+    check("rs long fn reported, short fn not", "src/service/s.rs::run/2" in keys
+          and "src/service/s.rs::short/1" not in keys)
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "application", "src"))
+        open(os.path.join(tmp, "application", "src", "place_order_command_service.rs"), "w").write("\n")
+        check("rs command service enables cqrs review", select_modes(tmp, RuleCatalog.defaults()) == ["cqrs"])
+
+
 def main():
     print("extended domain-review self-test:")
     test_public_mutable_python()
@@ -199,6 +265,9 @@ def main():
     test_correction_delivery()
     test_kotlin_detectors()
     test_typescript_detectors()
+    test_rust_detectors()
+    test_rust_paths()
+    test_rust_method_length()
     print("RESULT:", "PASS" if not FAILURES else f"FAIL ({FAILURES})")
     return 1 if FAILURES else 0
 
