@@ -12,6 +12,7 @@
 
 - 실험적 스택 `rust-axum-layered`, `rust-axum-hexagonal`(+ CQRS)의 계산기 3종(`calculator-rust-*`). Axum 0.8, Rust 1.100(edition 2024) 기준이고 OpenAPI 문서를 `/v3/api-docs`로 낸다(Swagger UI 없음). Kotlin 계산기를 옮긴 것이고, 다르게 동작하는 부분은 각 README에 적었다. layered는 `controller`·`service`·`repository`·`domain` 모듈을 둔 crate 하나이고 `tests/architecture.rs`가 경계를 본다. hexagonal 두 종은 `domain`·`application`·`adapters`·`app` workspace이고, `domain`은 `thiserror`와 `uuid`에만 의존하며 crate 의존성과 `boundaries.rs`가 경계를 지킨다. 셋 다 Clippy에서 테스트 밖의 `unwrap`·`expect`를 막는다. 저장소는 in-memory뿐이라 DB 연동 예제는 없고, FuseForge는 Rust 백엔드를 지원하지 않는다.
 - `lang/rust-axum.md`는 Hard Rule의 Rust 형태, 레이어·crate 배치, 오류를 HTTP로 바꾸는 규칙, dyn 호환 포트, probe에서 확인한 Axum 함정을 정한다. `skeleton/lint-enforcement-rust.md`는 cargo 경계 테스트, Cargo의 Clippy 설정, archlint와 도메인 리뷰의 `.rs` 규칙을 정한다.
+- **Evals** — Rust Axum diff를 리뷰하는 `review-rust-pasted-diff` 케이스를 더했다.
 
 ### Changed
 
