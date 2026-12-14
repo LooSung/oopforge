@@ -47,6 +47,8 @@ experimental Rust Axum stacks.
 
 [`rust-review-eval-2026-12-14.md`](rust-review-eval-2026-12-14.md) records the two runs of the Rust review eval case, both of which failed.
 
+[`review-eval-format-2026-12-14.md`](review-eval-format-2026-12-14.md) records the runs behind the review finding format and grader edits: the LLM `format` grader passed none and was replaced by seven regex graders, which 12 of 16 fresh runs passed along with `findings`.
+
 [`evals-2026-11-16.md`](evals-2026-11-16.md) records `claude plugin eval` with and
 without the plugin, plus Haiku and Sonnet, for v1.8.0, including the plugin
 load-path defect it found.

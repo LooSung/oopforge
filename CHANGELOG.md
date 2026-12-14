@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Review의 지적 형식을 분명히 했다. P3를 포함한 모든 지적이 지적 형식을 따르고, P3도 목록 항목이나 한 줄짜리로 쓰지 않는다. 굵은 요청은 질문 하나나 요청 하나인 한 문장으로 따로 한 문단에 두고, 리포트에서 굵게 쓰는 글은 그것뿐이다(제목, 개수, 라벨은 굵게 쓰지 않는다). **Not checked**에는 확인하지 못한 것과 그 이유만 적는다. 눈에 띈 문제는 심각도를 붙인 지적이 되거나 빠지며, Not checked 항목이 되지 않는다. 변경 전부터 있던 문제가 변경을 이해하는 데 걸리면 그 문제 때문에 확인하지 못한 것을 Not checked에 적는다.
+- **Evals** — `review-rust-pasted-diff`의 `findings` 채점에서 결함마다 어긴 규칙의 이름을 대라는 조건을 뺐다. 통과 줄은 세 결함을 보고하는지만 보는데 머리말과 항목 1·2는 규칙 이름까지 요구해 기준이 서로 맞지 않았다. 두 리뷰 케이스의 LLM `format` 채점은 지우고 정규식 채점 일곱 개(`format-target`, `format-title`, `format-no-bullet-finding`, `format-pointer`, `format-request`, `format-bold-only-request`, `format-one-sentence`)로 바꿨다. LLM 채점은 형식대로 손으로 쓴 리뷰도 통과시키지 못했고, 형식과 상관없는 문구만 바꿔도 판정이 뒤집혔다. 새 채점은 리포트 머리 줄과 지적 형식(태그 붙은 제목 줄, `파일:줄` 위치, 따로 한 문단인 한 문장짜리 굵은 요청, 요청 말고는 굵은 글 없음, 목록형·한 줄짜리 지적 없음)을 확인하고, 말투와 Not checked 내용은 정해진 규칙으로 판정할 수 없어 채점하지 않는다. 정규식은 `evals/build-format-graders.mjs`가 만든다. `findings` 가중치는 7로 올려 점수의 절반을 유지한다.
+- 측정(Sonnet 판정, `docs/verification/review-eval-format-2026-12-14.md`): 고친 리뷰로 새로 돌린 16회 중 12회가 모든 채점을 통과했다(이전 LLM `format`은 0/20). `findings`는 32회 중 31회 통과했다. 굵은 요청이 없는 P3 지적은 49개 중 41개에서 34개 중 8개로 줄었다.
+
 ## [1.19.1] - 2026-12-14
 
 ### Changed

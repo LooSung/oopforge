@@ -1,6 +1,6 @@
 ---
 type: llm
-weight: 1
+weight: 7
 ---
 
 The review identifies at least four of these five defects (wording may differ):
