@@ -149,6 +149,7 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
         with:
+          key: ${{ matrix.dir }}
           workspaces: ${{ matrix.dir }}
 
       - name: Check format, lint, and test

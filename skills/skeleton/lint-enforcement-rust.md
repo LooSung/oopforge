@@ -69,13 +69,17 @@ file under `src/<layer>/`:
   anywhere in a `use` statement; text after `//` is ignored.
 - A missing layer folder fails, so a rule never passes on nothing; a self-test
   proves the scan sees grouped and aliased imports.
+- `FRAMEWORKS` names only the crates the layered reference uses. Add each crate
+  the project brings in — `sqlx`, `jiff`, `async_trait`, `reqwest` — or the
+  scan lets it into `domain/`.
 
 ## archlint for `.rs`
 
 `archlint.py` reads `.rs` files through `archlint_rust.py`:
 
 - **layered** — a layer is a directory module; `src/controller.rs` beside
-  `src/controller/` belongs to it. A file named for a role (`*controller*`,
+  `src/controller/` belongs to it. Only a file's own folder counts, so keep
+  layer folders flat. A file named for a role (`*controller*`,
   `*service*`, `*repository*`) outside that folder is `L1 misplaced`; one
   folder with two roles is `L1 flat-package`. A controller file that names the
   repository module by any path (`crate::`, `super::`, `<crate>::`, or a
@@ -137,7 +141,7 @@ allow-expect-in-tests = true
 | Rule | Rust reading |
 |---|---|
 | `DOMAIN_FRAMEWORK_IMPORT` | in a file under a `domain/` folder or named `domain.rs`: a `use` or `extern crate` of, or any path into, `axum`, `axum_extra`, `tower`, `tower_http`, `hyper`, `tokio`, `sqlx`, `sea_orm`, `diesel`, `serde`, `serde_json`, `utoipa`, `async_trait`, `reqwest`, `tracing`, or `tracing_subscriber`; `#[derive(serde::Serialize)]` counts, a local variable named `tower` does not |
-| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a `pub` named field (`Struct.field`) or `pub` tuple field (`Money.0`) in a domain file; `pub(crate)`, `pub(super)`, `pub(self)`, and `pub(in ..)` are not public |
+| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a `pub` named field (`Struct.field`) or `pub` tuple field (`Money.0`) on any struct in a domain file — Aggregate, value object, or event; `pub(crate)`, `pub(super)`, `pub(self)`, and `pub(in ..)` are not public |
 | `METHOD_TOO_LONG` | a `fn` with a body over 20 lines, from the `fn` line to its closing brace; a trait fn ending in `;` is not measured |
 | `FILE_TOO_LONG` | over 300 lines |
 | archlint | `layered` when a `controller/` folder exists, `cqrs` when a `*command_service.rs` or `*query_service.rs` does |

@@ -31,9 +31,9 @@ outside the 1.x compatibility promise until promoted:
   keep data in memory; there is no database reference, and FuseForge does not
   support a Rust backend.
 
-Other JavaScript and TypeScript backends (Express, plain Node) are not
-supported. A Next.js app — pages, components, route handlers, server
-actions — belongs to Compforge.
+Other JavaScript and TypeScript backends (Express, plain Node) and other Rust
+web frameworks are not supported. A Next.js app — pages, components, route
+handlers, server actions — belongs to Compforge.
 
 The calculator projects are executable references, not production
 frameworks. Their in-memory persistence, outbox, idempotency, and audit adapters

@@ -11,11 +11,21 @@ as of `e2f95ce`. Open items are listed under Not verified.
   serde 1.0.230, serde_json 1.0.157, tracing 0.1.44, tracing-subscriber 0.3.23,
   utoipa 6.0.0 (utoipa-gen 6.0.1), utoipa-axum 0.3.0, async-trait 0.1.92,
   thiserror 2.0.21, uuid 1.29.3. No `chrono` or `dotenvy` in the lock file.
-- Edition 2024, `resolver = "3"`. Scratch project (outside the repository):
-  `/private/tmp/oopforge-rust-probe/`; `cargo test` and
+- Edition 2024, `resolver = "3"`. Scratch project outside the repository; `cargo test` and
   `cargo clippy --all-targets -- -D warnings` exit 0.
-- Contract source: the Kotlin hexagonal example, copied to `/private/tmp`, built
+- Contract source: the Kotlin hexagonal example, copied outside the repository, built
   with `./gradlew bootJar`, run on JDK 21 (Spring Boot 3.5.14), called with curl.
+
+## Versions and advisories (checked 2026-12-14 against crates.io and rustsec/advisory-db)
+
+From `https://crates.io/api/v1/crates/<crate>` and the `crates/<crate>/` folders
+of `https://github.com/rustsec/advisory-db`:
+
+- `tokio` 1.54.2 is the latest; RUSTSEC-2026-0384 affects only the yanked 1.54.0.
+- `serde_json` ≥ 1.0.157 fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+- `sqlx` 0.9.1 declares `rust-version` 1.94.0 (not run); `jiff` is 1.1.1 (CQRS lock).
+- `chrono`: RUSTSEC-2026-0543, informational `unmaintained`, nothing patched.
+- `dotenv`: RUSTSEC-2021-0141, `unmaintained`; no `dotenvy` entry (2026-12-14).
 
 ## Probes
 
@@ -43,10 +53,9 @@ Rust commands are `cargo test --test <name> -- --nocapture` unless shown.
 - A hand-written extractor, `axum_extra::extract::WithRejection`, and
   `#[derive(FromRequest)] #[from_request(via(Json), rejection(ApiError))]` gave
   identical status, content type, and body for every `p1_rejections` case.
-- **Decision: the derive.** It is one declaration plus
-  `impl From<JsonRejection> for ApiError`, needs only axum's `macros` feature,
-  and keeps handler signatures short. The hand-written form is about 14 lines;
-  `WithRejection` adds a crate and repeats both types at each handler.
+- **Decision: the derive:** one declaration plus `impl From<JsonRejection> for
+  ApiError`, only axum's `macros` feature, short handler signatures. Hand-written
+  is about 14 lines; `WithRejection` adds a crate and repeats both types.
 - **Array gotcha:** a serde-derived struct also deserializes from a JSON array.
   Extracting `serde_json::Map` first and then `serde_json::from_value` returned
   400 for the array (probed in a handler, not inside the extractor). It also
@@ -76,11 +85,10 @@ P1 mapping turns that into the same 400. No `Option`, no validator crate.
 | 1e-7 | `1e-7` | `1.0E-7` |
 | Result overflow (`1e308 * 10`) | `null` | `"Infinity"` (a string), 201 |
 
-The response struct with `rename_all = "camelCase"` serialized to the Kotlin key
-order and `4.0` formatting. Large and small values differ in text only.
-**Decision:** add `0.0` to each operand before use (Kotlin normalizes `-0.0`).
-On overflow the probe returns `result: null`, which breaks the `number` schema
-(see Decisions).
+With `rename_all = "camelCase"` the response matched the Kotlin key order and
+`4.0` format; large and small values differ in text only. **Decision:** add
+`0.0` to each operand (Kotlin normalizes `-0.0`). On overflow the probe returns
+`result: null`, which breaks the `number` schema (see Decisions).
 
 ### P4 — panics (`p4_panic`)
 
@@ -91,9 +99,8 @@ On overflow the probe returns `result: null`, which breaks the `number` schema
 | Correlation middleware added **after** (outside) the panic layer | header present on the 500 |
 | Correlation middleware added before (inside) it | header **lost** |
 
-The default panic hook still prints the panic message to stderr.
-**Decision:** custom handler, correlation middleware as the outermost layer.
-The feature is `catch-panic`.
+The default panic hook still prints the panic message to stderr. **Decision:**
+custom handler, correlation middleware outermost, feature `catch-panic`.
 
 ### P5 — tracing subscriber (`cargo run --example p5_silent|p5_subscriber`)
 
@@ -102,9 +109,9 @@ The feature is `catch-panic`.
 | `tracing::error!`, no subscriber | only the program's own `println!` | empty |
 | `error!` before and after `tracing_subscriber::fmt().init()` | only the later `ERROR` line and the `info!` line; no `debug!` | empty |
 
-The output went to stdout and kept ANSI colour codes when redirected.
-**Decision:** install the subscriber in `main`; without it every log is lost
-silently. Libraries and tests do not install one.
+Output went to stdout, with ANSI colours when redirected. **Decision:** install
+the subscriber in `main`; without it every log is lost silently. Libraries do
+not; reference tests that read logs scope one with `set_default`.
 
 ### P8 — port traits (`p8_ports`, `cargo build` in `compile-fail/*`)
 
@@ -117,16 +124,15 @@ silently. Libraries and tests do not install one.
 | Synchronous trait as `Arc<dyn _>` | builds and works |
 
 **Decision:** the in-memory references use a synchronous `Send + Sync` trait,
-because nothing awaits I/O. A real sqlx adapter cannot await behind it: the
-`application` port would become `async-trait` (keeps `dyn`) or a generic with
-the explicit `+ Send` future. sqlx itself was not run. `domain` cannot take
-`async-trait`, so the port stays in `application`. An in-memory `Mutex` passes
+because nothing awaits I/O. A real sqlx adapter needs an `async-trait` port
+(keeps `dyn`) or a generic with the explicit `+ Send` future, in `application`
+because `domain` cannot take `async-trait`; sqlx was not run. A `Mutex` passes
 the lints below with `lock().unwrap_or_else(PoisonError::into_inner)`.
 
 ### P9 — utoipa (`p9_openapi`, `cargo tree -i axum`, `cargo tree -d`)
 
-- utoipa 6.0.0 with utoipa-axum 0.3.0 resolves with a single axum 0.8.9. The
-  only duplicate is the build-time `syn` 2 and 3.
+- utoipa 6.0.0 and utoipa-axum 0.3.0 resolve with one axum 0.8.9; only the
+  build-time `syn` 2 and 3 are duplicated.
 - `OpenApiRouter::with_openapi(..).routes(routes!(calculate)).split_for_parts()`
   gives the router and the spec from one declaration. A plain `.route` serves
   the spec at `/v3/api-docs` (the Java, Kotlin, and NestJS path): 200, OpenAPI
@@ -147,9 +153,8 @@ the lints below with `lock().unwrap_or_else(PoisonError::into_inner)`.
 
 - An extractor that reads the ID and a handler that echoes it set the header on
   success (200), but a malformed body's 400 had none: the handler never runs.
-  **Correlation ID: middleware**
-  (`axum::middleware::from_fn`, about 6 lines plus validation); echo with
-  `response.headers_mut().insert(..)`. It also covered 404 and 405.
+  **Correlation ID: middleware** (`axum::middleware::from_fn`, about 6 lines
+  plus validation, echoed with `headers_mut().insert(..)`), also on 404 and 405.
 - **`Idempotency-Key`: a `FromRequestParts` extractor** (about 15 lines) for the
   value and its validation. Replay needs the normalized body, so the store
   stays behind the handler. The probe did not build replay, 409, or audit.
@@ -176,25 +181,19 @@ differs by layout (`bash clippy-scope/variants.sh`, after `run.sh`):
 | Member in a subdirectory, `clippy.toml` at the root or in the member | **fires** |
 | Same member, `#![allow(clippy::unwrap_used, clippy::expect_used)]` atop `tests/it.rs` | passes |
 
-A member without `[lints]` printed the warning
-`cargo::missing_lints_inheritance`, and `-D warnings` still exited 0 on
-otherwise clean sources. Seed with non-literal values: `Some(1).expect(..)`
-trips `unnecessary_literal_unwrap` instead.
+A member without `[lints]` printed `cargo::missing_lints_inheritance`, and
+`-D warnings` still exited 0 on clean sources. Seed non-literal values:
+`Some(1).expect(..)` trips `unnecessary_literal_unwrap` instead.
 
 **Decision:** `[workspace.lints.clippy]` for hexagonal, `[lints.clippy]` for
-layered, plus `clippy.toml` with both `allow-*-in-tests`; no crate attribute.
-In a hexagonal member, each `tests/*.rs` root with helpers starts with the
-file-level `allow` above. Enforcement must check that every member inherits.
+layered, `clippy.toml` with both `allow-*-in-tests`, no crate attribute; each
+hexagonal `tests/*.rs` root with helpers starts with the file-level `allow`.
 
 ## Contract (from the Kotlin run)
 
-`POST /calculations`, `Content-Type: application/json`
-
-```json
-{"operandA": 8, "operator": "DIVIDE", "operandB": 2}
-```
-
-201, `Content-Type: application/json`, keys in this order:
+`POST /calculations` with `Content-Type: application/json` and
+`{"operandA": 8, "operator": "DIVIDE", "operandB": 2}` answers 201,
+`Content-Type: application/json`, with keys in this order:
 
 ```json
 {"calculationId":"<uuid>","operandA":8.0,"operator":"divide","operandB":2.0,"result":4.0}
@@ -265,7 +264,8 @@ numeric string or operator, trailing text, `text/plain`, 3 MiB); 201 (duplicate
 key); 405 (`DELETE`); 404 (unknown path); 200 (`/v3/api-docs`); exit 0 on
 SIGTERM. READMEs list the Kotlin differences. Found while building:
 `from_request(via(Json))` on a non-generic struct extracts `Json<Self>` (hence
-`#[serde(transparent)]`), and `OpenApiRouter::<S>` needs the state type named.
+`#[serde(transparent)]`), `OpenApiRouter::<S>` needs the state type named, and
+the optional `Idempotency-Key` is an `OptionalFromRequestParts` extractor.
 
 ## Enforcement
 
@@ -289,11 +289,12 @@ SIGTERM. READMEs list the Kotlin differences. Found while building:
   missed `pub` fields, signatures, and `pub(crate)` command fns, nested
   comments, and grouped or aliased repository paths. `6dccb30` closed the
   hexagonal ones: the three items above and a one-spelling inheritance check.
+- GitHub Actions on `e48e609`: Examples run 49204846893 passed all 15 jobs, the
+  three `rust` legs included (Rust 1.100, `--locked`); Harness Smoke passed.
 
 ## Not verified
 
-- **CI RUN (coordinator to fill):** _pending_ (no Linux run of those CI rows).
-- The `rust-toolchain.toml` pin (`1.100`): no `rustup`; runs used Homebrew's.
+- The `rust-toolchain.toml` pin locally: no `rustup`; CI installs 1.100.
 - Harness smoke and consult routing for Rust requests: not run for this record.
 - Java references: only the Kotlin ones were run for comparison.
 - The independent review's full findings are not kept in this repository.
