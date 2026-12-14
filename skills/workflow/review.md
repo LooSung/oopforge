@@ -30,8 +30,8 @@ Record the **base commit**: the short SHA of the reviewed head. Every finding
 refers to that commit. If the target has no diff, say so and stop.
 
 Review the changed lines and the code they call or are called by. A problem
-that existed before this change is not a finding; mention at most one under
-**Not checked** when it blocks understanding the change.
+that existed before this change is not a finding. When one blocks understanding
+the change, name under **Not checked** what it kept you from checking, and why.
 
 Frontend files in the diff are outside OOPforge. Name them in one line and
 point to Compforge review; do not judge them. OOPforge covers the stacks listed
@@ -65,13 +65,11 @@ A pack file you could not open goes under **Not checked**: its rules were not ap
    that changes state; no framework types in the domain.
 3. **Boundaries** — layer and dependency direction, ports and adapters, no
    business logic in controllers or repositories.
-4. **Consistency** — transaction boundaries, one aggregate per transaction
-   unless stated, idempotency of retried or repeated requests, ordering of
-   side effects.
+4. **Consistency** — transaction boundaries, one aggregate per transaction unless
+   stated, idempotency of retried or repeated requests, ordering of side effects.
 5. **API contract** — status codes, error shape, validation, backward
    compatibility of existing fields and routes.
-6. **Persistence** — migrations, rollback path, indexes, data that existing
-   rows already hold.
+6. **Persistence** — migrations, rollback path, indexes, data existing rows hold.
 7. **Security** — authentication, authorization scope, data exposed in
    responses and logs.
 8. **Tests** — new behavior and each fixed defect has a test at the right level.
@@ -120,11 +118,14 @@ linter owns is not a finding. Praise is not a finding.
 Next: `/oopforge:<craft|test|refactor> <one-line request naming the file>`
 ```
 
-Keep the blank lines in chat and inline PR comments. Describe what the code or
-tests do, using natural spacing and the author's terminology. Distinguish an
-observed failure from a risk. Phrase suggestions as collegial questions and
-merge blockers as polite, explicit requests. Bold only the request in the
-finding. Include a supporting reference when it adds new information.
+Every finding, P3 included, uses this format; a P3 is never a bullet or a one-liner.
+Keep the blank lines in chat and inline PR comments. Describe what the code or tests
+do, using natural spacing and the author's terminology. Distinguish an observed
+failure from a risk. Phrase suggestions as collegial questions and merge blockers as
+polite, explicit requests. Include a supporting reference when it adds new information.
+
+The bold request is one sentence, one question or one request, in its own paragraph.
+It is the only bold text in the report: titles, counts, and labels are plain.
 
 Pick the `Next` command by what the fix changes:
 
@@ -154,7 +155,7 @@ Read: <each pack file opened under Read before judging>
 ### P3
 
 ### Not checked
-- <check that was not run> — <why>
+- <check not run or file not opened> — <why>
 
 ### Scope drift
 none | <file — change outside the stated purpose>
@@ -165,9 +166,10 @@ none | <file — change outside the stated purpose>
 3. `/oopforge:refactor …` — structure, after the tests above pin behavior
 ```
 
-Omit an empty level heading or an empty `Next` step. With no findings, say so
-and list what was checked. Merge `Next` lines that touch the same file into one
-request.
+Omit an empty level heading or an empty `Next` step. With no findings, say so and
+list what was checked. Merge `Next` lines that touch the same file into one request.
+**Not checked** holds only what was not checked, and why. A problem you noticed is a
+finding with a severity, or is left out; it is never a Not checked item.
 
 ## Posting
 
@@ -178,10 +180,9 @@ Never approve or request changes on the user's behalf unless asked.
 
 ## After the review
 
-Fixes are Craft, Test, or Refactor work, in the order of the `Next` section.
-When the author answers a review, the PR can carry a response table — commit |
-finding | what changed. A follow-up Review re-checks those findings and the new
-diff only.
+Fixes are Craft, Test, or Refactor work, in the order of the `Next` section. When
+the author answers a review, the PR can carry a response table — commit | finding |
+what changed. A follow-up Review re-checks those findings and the new diff only.
 
 ## Prohibited
 
