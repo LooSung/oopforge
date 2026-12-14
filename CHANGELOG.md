@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Review가 붙여 넣은 diff를 포함해 모든 대상에서 판정 전에 Hard Rules(`AGENTS.md`), `oop-discipline.md`, 리뷰어 체크리스트, 그리고 `lang/backend-stack.md`가 그 diff의 스택에 지정한 언어 스킬을 파일로 연다. 리포트에는 연 팩 파일을 적는 `Read:` 줄이 생겼고, 열지 못한 파일은 **Not checked**에 적는다. Sonnet으로 `review-rust-pasted-diff`를 문구 두 판으로 2회씩 돌린 4회 모두 Hard Rules와 `lang/rust-axum.md`를 열었다(이전 2회는 둘 다 열지 않았다). `findings` 채점은 첫 문구에서 2/2, 최종 문구에서 0/2로 4회 중 2회 통과했고(이전 0/2), `format`은 4회 모두 실패했다. Python 대조 케이스는 4회 모두 `findings`가 통과했고 `format`은 1회 통과했다(`docs/verification/rust-review-eval-2026-12-14.md`).
+
 ## [1.19.0] - 2026-12-14
 
 실험적 Rust + Axum 백엔드를 넣었다. FuseForge는 Rust 백엔드를 지원하지 않으며, 0.14.1부터 선택 단계에서 Rust 백엔드를 내놓지 않고 OOPforge만 쓰도록 안내한다.

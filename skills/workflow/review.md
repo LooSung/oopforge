@@ -39,6 +39,10 @@ in `lang/backend-stack.md`, experimental ones included.
 
 ## Read before judging
 
+Read these for every target, a pasted diff included. Open each pack file with a
+file-read tool. `{pack}` is the pack root (`skills/SKILL.md`, Project vs pack):
+the plugin root when loaded as a plugin, else `$OOPFORGE_HOME` or `~/.oopforge`.
+
 1. The PR description, when there is one. A risk-first section ("look here
    first") sets the reading order. Its test section and its "not verified"
    list tell you which evidence exists. A DRY · YAGNI · KISS self-check is a
@@ -48,7 +52,11 @@ in `lang/backend-stack.md`, experimental ones included.
 3. The target project's `AGENTS.md` / `CLAUDE.md` rules, then the OOPforge
    Hard Rules in `{pack}/AGENTS.md`, `skills/principles/oop-discipline.md`,
    and the relevant sections of `{pack}/docs/reference/reviewer-checklist.md`.
-4. Only the `skills/antipatterns/` files the diff touches.
+4. The language skill that `skills/lang/backend-stack.md` names for the diff's
+   stack, when it names one.
+5. Only the `skills/antipatterns/` files the diff touches.
+
+A pack file you could not open goes under **Not checked**: its rules were not applied.
 
 ## Checks
 
@@ -139,6 +147,7 @@ Write the report in the user's language.
 ## Review — <target> @ <base commit>
 
 Before merge: <N> (P1 <a> · P2 <b>). Optional: <c> (P3).
+Read: <each pack file opened under Read before judging>
 
 ### P1
 ### P2
@@ -180,11 +189,11 @@ diff only.
 - Never run a reviewer in a mode that applies fixes.
 - Never post to a pull request without an explicit request in this turn.
 - Never report a finding without the line that proves it.
-- Never present an unrun check as passed.
+- Never present an unrun check as passed, or an unopened rule file as applied.
 - Never widen OOPforge beyond the stacks in `skills/lang/backend-stack.md`.
 
 ## Completion
 
-Report the target and base commit, the counts per level, what was not checked,
-and the `Next` commands when fixes are needed (`/oopforge:craft`,
-`/oopforge:test`, then `/oopforge:refactor`).
+Report the target and base commit, the pack files read, the counts per level,
+what was not checked, and the `Next` commands when fixes are needed
+(`/oopforge:craft`, `/oopforge:test`, then `/oopforge:refactor`).
