@@ -49,9 +49,6 @@ impl ApiError {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        if self == Self::Internal {
-            tracing::error!("Unexpected calculation request failure");
-        }
         (self.status(), Json(self.body())).into_response()
     }
 }
@@ -64,11 +61,15 @@ impl From<JsonRejection> for ApiError {
     }
 }
 
+/// The port's cause is logged here, the last place it exists; the body never carries it.
 impl From<CalculateError> for ApiError {
     fn from(error: CalculateError) -> Self {
         match error {
             CalculateError::Rejected(_) => Self::CalculationRejected,
-            CalculateError::Failed(_) => Self::Internal,
+            CalculateError::Failed(cause) => {
+                tracing::error!(%cause, "Unexpected calculation request failure");
+                Self::Internal
+            }
         }
     }
 }

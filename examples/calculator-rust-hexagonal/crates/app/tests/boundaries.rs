@@ -35,12 +35,32 @@ fn only_the_app_depends_on_adapters() {
 fn every_member_inherits_the_workspace_lints() {
     for package in packages() {
         let manifest = fs::read_to_string(package["manifest_path"].as_str().unwrap()).unwrap();
-        assert!(
-            manifest.contains("[lints]\nworkspace = true"),
-            "{}",
-            package["name"]
-        );
+        assert!(inherits_workspace_lints(&manifest), "{}", package["name"]);
     }
+}
+
+#[test]
+fn recognizes_both_spellings_of_the_lints_inheritance() {
+    assert!(inherits_workspace_lints("[lints]\nworkspace = true\n"));
+    assert!(inherits_workspace_lints("[lints]\r\nworkspace=true\r\n"));
+    assert!(inherits_workspace_lints(
+        "[lints]\n\n# shared\nworkspace = true\n"
+    ));
+    assert!(inherits_workspace_lints("lints.workspace = true\n"));
+    assert!(!inherits_workspace_lints("[lints]\nworkspace = false\n"));
+    assert!(!inherits_workspace_lints("[features]\nworkspace = true\n"));
+}
+
+fn inherits_workspace_lints(manifest: &str) -> bool {
+    let lines: Vec<String> = manifest
+        .lines()
+        .map(|line| line.split_whitespace().collect::<String>())
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .collect();
+    lines.iter().any(|line| line == "lints.workspace=true")
+        || lines
+            .windows(2)
+            .any(|pair| pair[0] == "[lints]" && pair[1] == "workspace=true")
 }
 
 fn assert_within(name: &str, allowed: &[&str]) {

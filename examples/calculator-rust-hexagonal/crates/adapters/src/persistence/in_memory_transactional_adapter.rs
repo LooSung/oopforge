@@ -37,25 +37,27 @@ struct OutboxRow {
     published_at: Option<SystemTime>,
 }
 
-/// Discards the pending writes when dropped uncommitted, so an `Err` or a panic in `work`
-/// leaves nothing behind and the thread can open its next transaction.
+/// Closes in `drop`, under one lock, on every path: committed writes are applied, and an
+/// `Err` or a panic in `work` discards them, so the thread can open its next transaction.
 struct OpenTransaction<'a> {
     store: &'a InMemoryTransactionalAdapter,
     thread: ThreadId,
+    committed: bool,
 }
 
 impl OpenTransaction<'_> {
-    fn commit(self) {
-        let mut state = self.store.lock();
-        if let Some(pending) = state.open.remove(&self.thread) {
-            state.apply(pending);
-        }
+    fn commit(mut self) {
+        self.committed = true;
     }
 }
 
 impl Drop for OpenTransaction<'_> {
     fn drop(&mut self) {
-        self.store.lock().open.remove(&self.thread);
+        let mut state = self.store.lock();
+        let pending = state.open.remove(&self.thread);
+        if let Some(pending) = pending.filter(|_| self.committed) {
+            state.apply(pending);
+        }
     }
 }
 
@@ -90,6 +92,7 @@ impl InMemoryTransactionalAdapter {
                 Ok(OpenTransaction {
                     store: self,
                     thread,
+                    committed: false,
                 })
             }
         }

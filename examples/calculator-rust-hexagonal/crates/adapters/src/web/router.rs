@@ -38,5 +38,6 @@ pub fn router(calculate: Arc<dyn Calculate>, audit: Arc<InMemoryAuditAdapter>) -
 }
 
 fn internal_error(_panic: Box<dyn Any + Send + 'static>) -> Response {
+    tracing::error!("Unexpected calculation request failure");
     ApiError::Internal.into_response()
 }

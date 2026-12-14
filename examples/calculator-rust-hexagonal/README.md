@@ -62,6 +62,8 @@ without `rustup` ignores it.
 - **Aggregate with private fields.** `Calculation` has no public constructor
   and no `Default`; `Calculation::perform(...)` is the only way in and returns
   `Result<Self, DomainError>`. Getters are by value; there are no setters.
+  It rejects a non-finite operand or result, so no caller can build one that
+  JSON would print as `null`.
 - **Events are taken once.** `take_events(&mut self)` uses `std::mem::take`, so a
   second call returns an empty `Vec`. The service takes them before `save`
   moves the Aggregate into the repository, so the stored Aggregate never carries
@@ -72,7 +74,9 @@ without `rustup` ignores it.
 - **Errors are values.** `DomainError` (`thiserror`) becomes
   `CalculateError::Rejected` → `422 calculation_rejected`; any `PortError`
   becomes `CalculateError::Failed` → `500 internal_error`. Kotlin's
-  `require`/`check` split becomes these two variants.
+  `require`/`check` split becomes these two variants. The `PortError` cause is
+  logged at `error`, inside the request's correlation span; the body never
+  carries it. Kotlin logs a fixed message only.
 - **Synchronous `Send + Sync` ports held as `Arc<dyn _>`.** The in-memory
   adapters never await, and an `async fn` in a trait is not dyn-compatible
   (probe P8 in `docs/verification/rust-axum-stack-2026-12-14.md`). A database
@@ -82,7 +86,8 @@ without `rustup` ignores it.
   `Box<dyn FnOnce() -> Result<(), PortError>>`, so the trait stays
   dyn-compatible. The pure domain call runs before the transaction opens.
   The in-memory adapter keys open transactions by thread, as Kotlin's
-  `ThreadLocal` does, and a drop guard discards them on `Err` or panic.
+  `ThreadLocal` does. A guard closes each one in `drop`, under one lock:
+  `commit` marks it to be applied, and an `Err` or panic discards it.
 - **The integration event version is part of the type.**
   `CalculationPerformedV1::new` takes no version, so Kotlin's
   `init { require(...) }` has nothing to check.

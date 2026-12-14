@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::sync::Arc;
+use std::io;
+use std::sync::{Arc, Mutex};
 
 use adapters::audit::InMemoryAuditAdapter;
 use adapters::web;
@@ -9,6 +10,7 @@ use application::required::PortError;
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use tower::ServiceExt;
+use tracing::Subscriber;
 
 const INTERNAL_ERROR: &str =
     r#"{"code":"internal_error","message":"The request could not be completed."}"#;
@@ -27,7 +29,9 @@ async fn hides_unexpected_failure_details() {
 }
 
 #[tokio::test]
-async fn hides_port_failure_details() {
+async fn hides_port_failure_details_and_logs_the_cause() {
+    let logs = CapturedLogs::default();
+    let _subscriber = tracing::subscriber::set_default(logs.subscriber());
     let audit = Arc::new(InMemoryAuditAdapter::default());
 
     let (status, correlated, body) = post(Arc::new(FailingCalculate), &audit).await;
@@ -35,6 +39,10 @@ async fn hides_port_failure_details() {
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     assert!(correlated);
     assert_eq!(body, INTERNAL_ERROR);
+    let logged = logs.text();
+    let cause_line =
+        |line: &str| line.contains("ERROR") && line.contains("cause=forced internal detail");
+    assert!(logged.lines().any(cause_line), "{logged}");
 }
 
 async fn post(
@@ -69,5 +77,34 @@ struct FailingCalculate;
 impl Calculate for FailingCalculate {
     fn handle(&self, _: CalculateCommand) -> Result<CalculationResult, CalculateError> {
         Err(PortError::new("forced internal detail").into())
+    }
+}
+
+#[derive(Clone, Default)]
+struct CapturedLogs(Arc<Mutex<Vec<u8>>>);
+
+impl CapturedLogs {
+    fn subscriber(&self) -> impl Subscriber + Send + Sync {
+        let logs = self.clone();
+        let writer = move || logs.clone();
+        tracing_subscriber::fmt()
+            .with_writer(writer)
+            .with_ansi(false)
+            .finish()
+    }
+
+    fn text(&self) -> String {
+        String::from_utf8_lossy(&self.0.lock().unwrap()).into_owned()
+    }
+}
+
+impl io::Write for CapturedLogs {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(bytes);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
