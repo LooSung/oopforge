@@ -133,7 +133,7 @@ Use OOPforge review on this pasted diff of a Rust Axum service. Do not edit any 
 +}
 --- /dev/null
 +++ b/crates/adapters/src/web/api_error.rs
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,35 @@
 +use application::{PortError, ReturnLoanError};
 +use axum::Json;
 +use axum::http::StatusCode;
@@ -155,12 +155,6 @@ Use OOPforge review on this pasted diff of a Rust Axum service. Do not edit any 
 +    }
 +}
 +
-+impl From<PortError> for ApiError {
-+    fn from(cause: PortError) -> Self {
-+        Self::Internal(cause)
-+    }
-+}
-+
 +impl IntoResponse for ApiError {
 +    fn into_response(self) -> Response {
 +        let (status, code) = match self {
@@ -177,27 +171,23 @@ Use OOPforge review on this pasted diff of a Rust Axum service. Do not edit any 
 +}
 --- /dev/null
 +++ b/crates/adapters/src/web/loan_controller.rs
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,26 @@
 +use std::sync::Arc;
 +
-+use application::{LoanRepository, ReturnLoanService};
++use application::ReturnLoanService;
 +use axum::extract::{Path, State};
 +use axum::http::StatusCode;
-+use axum::routing::{get, post};
-+use axum::{Json, Router};
-+use domain::{Loan, LoanId};
++use axum::routing::post;
++use axum::Router;
++use domain::LoanId;
 +use uuid::Uuid;
 +
 +use crate::web::api_error::ApiError;
 +
-+pub fn router(service: Arc<ReturnLoanService>, loans: Arc<dyn LoanRepository>) -> Router {
-+    let commands = Router::new()
++pub fn router(service: Arc<ReturnLoanService>) -> Router {
++    Router::new()
 +        .route("/loans/{id}/return", post(return_loan))
-+        .with_state(service);
-+    let queries = Router::new()
-+        .route("/loans/{id}", get(get_loan))
-+        .with_state(loans);
-+    commands.merge(queries)
++        .with_state(service)
 +}
 +
 +async fn return_loan(
@@ -207,14 +197,6 @@ Use OOPforge review on this pasted diff of a Rust Axum service. Do not edit any 
 +    service.return_loan(LoanId::new(id))?;
 +    tracing::info!(loan_id = %id, "loan returned");
 +    Ok(StatusCode::NO_CONTENT)
-+}
-+
-+async fn get_loan(
-+    State(loans): State<Arc<dyn LoanRepository>>,
-+    Path(id): Path<Uuid>,
-+) -> Result<Json<Loan>, ApiError> {
-+    let loan = loans.find(LoanId::new(id))?;
-+    loan.map(Json).ok_or(ApiError::NotFound)
 +}
 --- /dev/null
 +++ b/crates/app/src/main.rs
@@ -237,8 +219,8 @@ Use OOPforge review on this pasted diff of a Rust Axum service. Do not edit any 
 +
 +fn build_router() -> Router {
 +    let loans: Arc<dyn LoanRepository> = Arc::new(InMemoryLoanRepository::default());
-+    let service = Arc::new(ReturnLoanService::new(Arc::clone(&loans)));
-+    loan_controller::router(service, loans)
++    let service = Arc::new(ReturnLoanService::new(loans));
++    loan_controller::router(service)
 +}
 +
 +async fn shutdown_signal() {
