@@ -6,7 +6,9 @@
 
 ## [Unreleased]
 
-실험적 Rust + Axum 백엔드를 넣었다.
+## [1.19.0] - 2026-12-14
+
+실험적 Rust + Axum 백엔드를 넣었다. FuseForge는 Rust 백엔드를 지원하지 않으며, 0.14.1부터 선택 단계에서 Rust 백엔드를 내놓지 않고 OOPforge만 쓰도록 안내한다.
 
 ### Added
 
