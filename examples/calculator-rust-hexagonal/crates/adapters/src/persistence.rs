@@ -1,0 +1,3 @@
+mod in_memory_transactional_adapter;
+
+pub use in_memory_transactional_adapter::InMemoryTransactionalAdapter;
