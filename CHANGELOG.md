@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-16
+
 ### Changed
 
 - Design은 outbound port를 후보로만 적고, Implement 2단계에서 use case와 port fake를 쓴 use-case test를 함께 쓰며 그 use case가 부르는 메서드만 port에 더한다. 뒤의 use case가 부를 수 있는 후보는 남기고, 아무 use case도 부르지 않는 후보는 마지막 cycle에서 버린다. Design이 놓친 port는 이때 더한다. 더하거나 버린 것은 완료 보고의 Design Decisions에 적는다. use case 시그니처는 그대로 Design에서, 외부 계약은 그대로 Delivery Plan에서 정한다. 구현 순서(domain → use case → outbound adapter → inbound adapter → integration test)는 바뀌지 않았다. Skeleton은 port를 메서드 없는 빈 타입으로 만든다.
