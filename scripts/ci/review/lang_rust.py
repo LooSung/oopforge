@@ -21,7 +21,11 @@ under a `src/` is layered; a feature-nested `src/orders/domain/` is not read as
 one, and in a hexagonal `domain/src/` crate every restricted `pub(..)` stays
 inside the domain. A path that is not an ancestor module (`pub(in crate::service)`,
 which rustc rejects) is not reported. Plain `pub` ranks above crate-wide in
-the violation magnitude, so widening a field is a new finding.
+the violation magnitude, so widening a field is a new finding. A struct inside
+an inline mod is keyed by its path (`a::S.n`). Visibility counts only at a
+field's start, after attributes, so `ty!(pub(crate))` in a type is not a field.
+The path rule assumes standard module files (no `#[path]`), and macro expansion
+is not seen.
 """
 from __future__ import annotations
 
@@ -54,9 +58,12 @@ REPOSITORY_IMPORT = re.compile(
 
 _STRUCT = re.compile(r"\bstruct\s+(\w+)\s*")
 _BODY = re.compile(r"\s*(?:\(|\{|where\b[^;]*?\{)")
-_VISIBILITY = r"(?<![\w])pub\b\s*(?:\(\s*(crate|self|super|in\s+[^)]*?)\s*\))?"
+_VISIBILITY = r"(?<![\w])pub\b(?:\s*\(\s*(crate|self|super|in\s+[^)]*?)\s*\)|(?!\s*\(\s*in\b))"
 _PUB_NAMED = re.compile(_VISIBILITY + r"\s*(?:r#)?([A-Za-z_]\w*)\s*:(?!:)")
 _PUB_TUPLE = re.compile(_VISIBILITY)
+_ATTRIBUTE = re.compile(r"\s*#\s*\[")
+_SPACE = re.compile(r"\s*")
+_DEPTH = {"(": 1, "<": 1, "[": 1, "{": 1, ")": -1, ">": -1, "]": -1, "}": -1}
 _INLINE_MOD = re.compile(r"\bmod\s+(?:r#)?(\w+)\s*\{")
 _LAYERED_DOMAIN = re.compile(r"(?<!/domain)/src/(?=domain(?:/|\.rs$))")
 _KEYWORDS = ("crate", "self", "super", "")
@@ -101,32 +108,43 @@ def _inline_modules(text: str, index: int) -> List[str]:
     return [mod.group(1) for mod in _INLINE_MOD.finditer(text, 0, index) if matching(text, mod.end() - 1) > index]
 
 
-def _top_level_commas(text: str) -> int:
-    depth, commas = 0, 0
-    for index, char in enumerate(text):
-        if char == ">" and text[index - 1:index] == "-":
-            continue
-        depth += {"(": 1, "<": 1, "[": 1, ")": -1, ">": -1, "]": -1}.get(char, 0)
-        commas += char == "," and depth == 0
-    return commas
+def _after_attributes(text: str, index: int) -> int:
+    attribute = _ATTRIBUTE.match(text, index)
+    while attribute:
+        index = matching(text, attribute.end() - 1, "[]") + 1
+        attribute = _ATTRIBUTE.match(text, index)
+    return _SPACE.match(text, index).end()
+
+
+def _field_starts(text: str, opening: int, closing: int) -> List[int]:
+    """First token of each field, split at top-level commas (the `>` of `->` does not close)."""
+    starts, depth = [opening + 1], 0
+    for index in range(opening + 1, closing):
+        char = text[index]
+        if not (char == ">" and text[index - 1] == "-"):
+            depth += _DEPTH.get(char, 0)
+        if char == "," and depth == 0:
+            starts.append(index + 1)
+    return [_after_attributes(text, start) for start in starts]
 
 
 def _tuple_fields(text: str, opening: int, closing: int, name: str, module) -> Dict[str, Tuple[int, int, int]]:
-    body, fields = text[opening + 1:closing], {}
-    for match in _PUB_TUPLE.finditer(body):
-        reach, line = _reach(match.group(1), module), line_of(text, opening + 1 + match.start())
+    fields = {}
+    for position, start in enumerate(_field_starts(text, opening, closing)):
+        match = _PUB_TUPLE.match(text, start, closing)
+        reach = match and _reach(match.group(1), module)
         if reach:
-            fields[f"{name}.{_top_level_commas(body[:match.start()])}"] = (line, line, reach)
+            fields[f"{name}.{position}"] = (line_of(text, start), line_of(text, match.end() - 1), reach)
     return fields
 
 
 def _named_fields(text: str, opening: int, closing: int, name: str, module) -> Dict[str, Tuple[int, int, int]]:
-    body, fields = text[opening + 1:closing], {}
-    for match in _PUB_NAMED.finditer(body):
-        reach = _reach(match.group(1), module)
+    fields = {}
+    for start in _field_starts(text, opening, closing):
+        match = _PUB_NAMED.match(text, start, closing)
+        reach = match and _reach(match.group(1), module)
         if reach:
-            start, end = (line_of(text, opening + 1 + match.start(group)) for group in (0, 2))
-            fields[f"{name}.{match.group(2)}"] = (start, end, reach)
+            fields[f"{name}.{match.group(2)}"] = (line_of(text, start), line_of(text, match.start(2)), reach)
     return fields
 
 
@@ -142,8 +160,9 @@ def _fields(content: str, module: Optional[List[str]]) -> Dict[str, Tuple[int, i
     text = code_only(content)
     fields: Dict[str, Tuple[int, int, int]] = {}
     for header in _STRUCT.finditer(text):
-        opening, name = _body_opening(text, header.end()), header.group(1)
-        scope = None if module is None else module + _inline_modules(text, header.start())
+        opening, inline = _body_opening(text, header.end()), _inline_modules(text, header.start())
+        name = "::".join(inline + [header.group(1)])
+        scope = None if module is None else module + inline
         if opening is not None and text[opening] == "{":
             fields.update(_named_fields(text, opening, matching(text, opening), name, scope))
         elif opening is not None:

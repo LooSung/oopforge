@@ -126,16 +126,16 @@ def test_java_method_noise():
 
 RS_SCOPED = (
     "pub struct Calculation {\n    pub(crate) result: f64,\n    pub(in crate) total: f64,\n    pub(in crate::domain) operand: f64,\n"
-    "    pub(in crate::r#domain) label: u8,\n    pub(self) seen: bool,\n    pub(super) note: u8,\n    pub(in self::super) tag: u8,\n"
-    "    pub(in super::super) up: u8,\n    pub(in crate::service) malformed: u8,\n}\n"
+    "    pub(in crate::r#domain) label: u8,\n    pub(self) seen: bool,\n    pub(super) note: u8,\n    pub(in self::super) tag: u8,\n}\n"
     "pub struct CalculationId(pub(crate) fn() -> u8, pub(super) u8);\n"
     "mod inner {\n    pub struct Inner { pub(super) n: u8 }\n}\n"
 )
 RS_CRATE_WIDE = {"Calculation.result", "Calculation.total", "CalculationId.0"}
+RS_MALFORMED = "pub struct Bad { pub(in crate::service) sibling: u8, pub(in super::super) above_root: u8 }\npub struct Cut(pub(in) u8);\n"
 
 
-def _rust_fields(path):
-    found = detectors.scan({path: RS_SCOPED}, RuleCatalog.defaults())
+def _rust_fields(path, text=RS_SCOPED):
+    found = detectors.scan({path: text}, RuleCatalog.defaults())
     return {v.subject_key.split("field:")[1] for v in found if v.rule_id == PUBLIC_MUTABLE_DOMAIN_FIELD}
 
 
@@ -143,10 +143,14 @@ def test_rust_crate_visibility():
     root = RS_CRATE_WIDE | {"Calculation.note", "Calculation.tag", "CalculationId.1"}
     check("rs layered domain.rs / domain/mod.rs: pub(crate), pub(in crate), pub(super), pub(in self::super) reported",
           _rust_fields("calc/src/domain.rs") == root and _rust_fields("calc/src/domain/mod.rs") == root)
-    check("rs layered domain/x.rs: pub(in super::super) reported; pub(super), crate::domain, crate::r#domain not",
-          _rust_fields("calc/src/domain/calculation.rs") == RS_CRATE_WIDE | {"Calculation.up"})
-    check("rs inline mod and malformed pub(in crate::service) are not reported", not _rust_fields("calc/src/domain.rs")
-          & {"Inner.n", "Calculation.malformed"})
+    check("rs layered domain/x.rs: pub(super), pub(in self::super), crate::domain, crate::r#domain, inline mod not reported",
+          _rust_fields("calc/src/domain/calculation.rs") == RS_CRATE_WIDE)
+    check("rs layered domain/x.rs: pub(in super::super) reaches the crate root",
+          _rust_fields("calc/src/domain/x.rs", "pub struct S { pub(in super::super) up: u8 }\n") == {"S.up"})
+    check("rs malformed input (non-ancestor path, parent above the root, bare `in`) is not reported",
+          _rust_fields("calc/src/domain.rs", RS_MALFORMED) == set() == _rust_fields("crates/domain/src/x.rs", RS_MALFORMED))
+    check("rs macro token tree in a field type is not a visibility", _rust_fields(
+        "calc/src/domain.rs", "macro_rules! ty { ($v:vis) => { u8 } }\npub struct S(ty!(pub(crate)));\n") == set())
     check("rs hexagonal domain crate keeps pub(crate) inside the domain",
           _rust_fields("crates/domain/src/domain.rs") == set() == _rust_fields("crates/domain/src/domain/x.rs"))
 
@@ -167,6 +171,17 @@ def test_rust_visibility_diff():
     added = parse_unified_diff("+++ b/src/domain.rs\n@@ -1,0 +2 @@\n")
     check("rs visibility-only line added above the field is admitted at its line",
           _rust_admitted("pub struct A {\n    x: u8,\n}\n", "pub struct A {\n    pub(crate)\n    x: u8,\n}\n", added) == [2])
+    middle = parse_unified_diff("+++ b/src/domain.rs\n@@ -2 +2 @@\n")
+    check("rs tuple restriction changed only on its middle line is admitted",
+          _rust_admitted("pub struct S(pub(\n    self\n) u8);\n", "pub struct S(pub(\n    crate\n) u8);\n", middle) == [1])
+
+
+def test_rust_sibling_inline_modules():
+    mods = "pub mod {0} {{ pub struct S {{ pub{1} n: u8 }} pub struct T(pub{1} u8); }}\n"
+    crate = mods.format("a", "(crate)") + mods.format("b", "(crate)")
+    widened = mods.format("a", "") + mods.format("b", "(crate)")
+    check("rs widening only the first of two same-named sibling structs is new, named and tuple",
+          _rust_admitted(crate, widened, Changeset({"src/domain.rs": [LineRange(1, 2)]})) == [1, 1])
 
 
 def _violation(rule=FILE_TOO_LONG, path="app/big.py", start=1, end=350,
@@ -239,6 +254,7 @@ def main():
     test_java_method_noise()
     test_rust_crate_visibility()
     test_rust_visibility_diff()
+    test_rust_sibling_inline_modules()
     test_new_only_and_line_level()
     test_line_shift_and_worsening()
     test_delivery()

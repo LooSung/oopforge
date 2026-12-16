@@ -126,8 +126,8 @@ write it.
 
 - Domain struct fields are private. `pub(super)` in a file under `domain/`
   and `pub(in crate::domain)` stay inside the domain module
-  (`Operator::apply` in the reference). In `domain.rs` itself `super` is the
-  crate root, so `pub(super)` there is crate-wide.
+  (`Operator::apply` in the reference). In `domain.rs` or `domain/mod.rs`
+  itself `super` is the crate root, so `pub(super)` there is crate-wide.
 - Domain submodules stay private, and `domain.rs` re-exports the types with
   `pub use` (`examples/calculator-rust-layered/src/domain.rs`).
 - The domain review reports such a field in a layered domain as
