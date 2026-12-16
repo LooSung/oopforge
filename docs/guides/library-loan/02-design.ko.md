@@ -33,7 +33,7 @@
 - `BookBorrowed(loanId, memberId, bookId, borrowedAt)`
 - `BookReturned(loanId, returnedAt)`
 
-## Ports (인터페이스만)
+## Port 후보 (Implement에서 확정)
 - `LoanRepository.findById(id): Loan?`
 - `LoanRepository.findActiveLoanByBookId(bookId): Loan?`
 - `LoanRepository.save(loan): void`

@@ -20,7 +20,7 @@ Follow `skills/workflow/craft.md` for the OOP Contract format and `skills/workfl
 - [ ] Read the relevant Aggregate, application service, port, and adapter. → verify: owners and call path named
 - [ ] Review the existing domain rules and tests. → verify: invariants that the feature must preserve listed
 - [ ] Decide which domain object will own the new behavior. → verify: owner is a domain type, not the application service
-- [ ] Minimize the scope of port and adapter changes. → verify: only ports the use case needs
+- [ ] Minimize the scope of port and adapter changes. → verify: only port methods the use case calls, each exercised by a use-case test with a fake
 - [ ] Follow the single-use-case procedure in `skills/workflow/implement.md`. → verify: one use case + tests green
 - [ ] Follow the verification and completion report in `skills/workflow/gates.md`. → verify: Scope drift is `none` (or justified)
 

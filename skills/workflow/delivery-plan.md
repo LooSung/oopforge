@@ -85,10 +85,10 @@ Save to `docs/delivery-plan.md` or `docs/<domain>/delivery-plan.md`:
 
 ## Implementation Order
 1. Domain model / value objects
-2. Application use case
-3. Ports and adapters
-4. Interface layer
-5. Tests and E2E checks
+2. Application use case + use-case test with port fakes (confirms port methods)
+3. Outbound adapters
+4. Inbound adapter / interface layer
+5. Integration and E2E checks
 
 ## Test Plan
 - Unit:

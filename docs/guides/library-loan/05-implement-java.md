@@ -127,6 +127,9 @@ public class Loan {
 
 ## Application
 
+Write the use-case test in [Step 6](./06-test.md) together with this service;
+the in-memory adapter below is its fake.
+
 **`BorrowBook.java`** — inbound port
 ```java
 package com.example.lending.application.provided;
@@ -145,7 +148,6 @@ import com.example.lending.domain.*;
 import java.util.Optional;
 
 public interface LoanRepository {
-    Optional<Loan> findById(LoanId id);
     Optional<Loan> findActiveLoanByBookId(BookId bookId);
     void save(Loan loan);
 }
@@ -219,11 +221,6 @@ import java.util.*;
 public class InMemoryLoanRepository implements LoanRepository {
 
     private final Map<LoanId, Loan> store = new HashMap<>();
-
-    @Override
-    public Optional<Loan> findById(LoanId id) {
-        return Optional.ofNullable(store.get(id));
-    }
 
     @Override
     public Optional<Loan> findActiveLoanByBookId(BookId bookId) {

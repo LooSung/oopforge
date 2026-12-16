@@ -11,6 +11,8 @@ stability: stable
 
 Use this when implementing a use case or wiring an external dependency.
 Read it first when filling Use Case, Required Ports, and Transaction Boundary in Craft's OOP Contract.
+Required Ports names the ports before code; their methods are confirmed while
+writing the use case and its fake-backed test (`skills/workflow/implement.md`, step 2).
 
 ## Application Service
 
@@ -26,7 +28,7 @@ Read it first when filling Use Case, Required Ports, and Transaction Boundary in
 ## Repository Port
 
 - [ ] Define the port per Aggregate.
-- [ ] Keep only the methods you need. Do not mechanically create a full CRUD set.
+- [ ] Keep only the methods a use case calls. Do not mechanically create a full CRUD set or keep a Design candidate no use case calls.
 - [ ] Reveal query intent in domain language. e.g., `findActiveByCustomer`, `findOverdueOrders`.
 - [ ] Use domain objects and domain IDs as input/output.
 - [ ] Do not expose framework types like JPA, SQLAlchemy, Pageable, or HTTP DTOs.

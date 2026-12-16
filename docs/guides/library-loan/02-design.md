@@ -33,7 +33,7 @@ Save output to: `docs/library/design.md`
 - `BookBorrowed(loanId, memberId, bookId, borrowedAt)`
 - `BookReturned(loanId, returnedAt)`
 
-## Ports (interfaces only)
+## Port candidates (confirmed in Implement)
 - `LoanRepository.findById(id): Loan?`
 - `LoanRepository.findActiveLoanByBookId(bookId): Loan?`
 - `LoanRepository.save(loan): void`

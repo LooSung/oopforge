@@ -105,11 +105,10 @@ class Loan:
 from typing import Protocol
 
 from app.domain.lending.model import Loan
-from app.domain.lending.value import BookId, LoanId
+from app.domain.lending.value import BookId
 
 
 class LoanRepository(Protocol):
-    def find_by_id(self, loan_id: LoanId) -> Loan | None: ...
     def find_active_loan_by_book_id(self, book_id: BookId) -> Loan | None: ...
     def save(self, loan: Loan) -> None: ...
 ```
@@ -117,6 +116,9 @@ class LoanRepository(Protocol):
 ---
 
 ## Application
+
+이 service와 함께 [6단계](./06-test.ko.md)의 use case 테스트를 쓴다. 아래 in-memory
+adapter가 그 fake다.
 
 **`domain_events.py`**
 ```python
@@ -181,9 +183,6 @@ from app.domain.lending.value import BookId, LoanId
 class InMemoryLoanRepository(LoanRepository):
     def __init__(self) -> None:
         self._store: dict[LoanId, Loan] = {}
-
-    def find_by_id(self, loan_id: LoanId) -> Loan | None:
-        return self._store.get(loan_id)
 
     def find_active_loan_by_book_id(self, book_id: BookId) -> Loan | None:
         return next(

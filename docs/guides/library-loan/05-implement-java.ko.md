@@ -127,6 +127,9 @@ public class Loan {
 
 ## Application
 
+이 service와 함께 [6단계](./06-test.ko.md)의 use case 테스트를 쓴다. 아래 in-memory
+adapter가 그 fake다.
+
 **`BorrowBook.java`** — 인바운드 포트
 ```java
 package com.example.lending.application.provided;
@@ -145,7 +148,6 @@ import com.example.lending.domain.*;
 import java.util.Optional;
 
 public interface LoanRepository {
-    Optional<Loan> findById(LoanId id);
     Optional<Loan> findActiveLoanByBookId(BookId bookId);
     void save(Loan loan);
 }
@@ -219,11 +221,6 @@ import java.util.*;
 public class InMemoryLoanRepository implements LoanRepository {
 
     private final Map<LoanId, Loan> store = new HashMap<>();
-
-    @Override
-    public Optional<Loan> findById(LoanId id) {
-        return Optional.ofNullable(store.get(id));
-    }
 
     @Override
     public Optional<Loan> findActiveLoanByBookId(BookId bookId) {

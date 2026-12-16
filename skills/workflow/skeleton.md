@@ -17,7 +17,7 @@ Create **only the package structure + empty classes/interfaces**.
 - [ ] Create layer folders (3-tier or hexagonal/clean)
 - [ ] Create aggregate/entity class skeletons (fields + empty methods)
 - [ ] Value object class skeletons
-- [ ] Define port interfaces / Repository interfaces (no implementations)
+- [ ] Create port / Repository interfaces as empty types named from the Design candidates (methods arrive in Implement step 2)
 - [ ] Use-case/Service class skeletons (empty execute methods)
 - [ ] Build-tool files (Gradle, pyproject.toml, etc.) with dependencies only
 - [ ] Mirror the test folder

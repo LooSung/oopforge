@@ -36,7 +36,7 @@ Discovery → Design → Delivery Plan → Skeleton → Implement → Test
 | 단계 | 산출물 | 하지 말 것 |
 |---|---|---|
 | Discovery | 용어집, 바운디드 컨텍스트, 액터, 열린 질문 | 코드 |
-| Design | 유스케이스 시그니처, 애그리거트 윤곽, 포트 | 구현 |
+| Design | 유스케이스 시그니처, 애그리거트 윤곽, 포트 후보 | 구현 |
 | Delivery Plan | 범위, 계약, 구현 순서, 테스트/릴리스 계획, Review Focus | 코딩 |
 | Skeleton | 패키지, 인터페이스, 빈 클래스 | 비즈니스 로직 |
 | Implement | 한 번에 유스케이스 하나 | 여러 개 동시 |
