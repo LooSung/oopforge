@@ -8,7 +8,7 @@
 
 ### Changed
 
-- `AGENTS.md` Checks: `lint-skills.sh` 주석을 스크립트가 실제로 하는 일에 맞췄다. `AGENTS.md`에서는 `skills/` 아래 경로만 존재를 확인하고(`docs/`, `scripts/` 경로는 보지 않는다), 플러그인 매니페스트 JSON과 버전 일치도 검사한다.
+- `AGENTS.md` Checks: `lint-skills.sh` 주석을 스크립트가 실제로 하는 일에 맞췄다. `AGENTS.md`에서는 `skills/` 아래 `.md` 경로만 존재를 확인하고(`docs/`, `scripts/` 경로는 보지 않는다), 두 `plugin.json`의 JSON 문법·버전 일치와 `.claude-plugin/plugin.json`의 경로도 검사한다.
 - `CLAUDE.md`에서 `.claude-plugin/`과 `commands/`를 설명하던 문장을 뺐다. `CLAUDE.md`가 불러오는 `AGENTS.md` Layout 표에 같은 내용이 있다.
 
 ## [1.24.0] - 2026-12-16

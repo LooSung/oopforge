@@ -40,7 +40,7 @@ Sister packs: [Compforge](https://github.com/LooSung/compforge) (frontend) and
 CI runs these; all must pass before a change is done:
 
 ```bash
-./scripts/ci/lint-skills.sh             # skills, manifests, links, AGENTS.md skills/ paths, command freshness
+./scripts/ci/lint-skills.sh             # skills, plugin.json (JSON, versions, paths), links, AGENTS.md skill .md paths, command freshness
 python3 scripts/ci/test-doc-links.py
 python3 scripts/ci/test-run-with-timeout.py
 python3 scripts/ci/test-harness-smoke.py
