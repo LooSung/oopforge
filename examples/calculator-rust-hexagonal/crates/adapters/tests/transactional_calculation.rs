@@ -1,23 +1,26 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::panic::{self, AssertUnwindSafe};
+use std::slice;
 use std::sync::{Arc, Mutex};
+use std::time::SystemTime;
 
 use adapters::persistence::InMemoryTransactionalAdapter;
-use application::required::{CalculationRepository, OutboxPort, PortError, TransactionRunner};
+use application::integration::CalculationPerformedV1;
+use application::required::{CalculationRepository, OutboxMessage, OutboxPort, PortError};
 use application::service::{
     CalculateCommand, CalculateError, CalculateService, CalculationPerformedHandler,
     DomainEventHandler, SynchronousDomainEventDispatcher,
 };
 use domain::{Calculation, CalculationId, CalculationPerformed, Operator};
+use uuid::Uuid;
 
 type Handler = Arc<dyn DomainEventHandler<CalculationPerformed>>;
 
 #[test]
 fn appends_the_drained_event_to_the_outbox() {
     let store = Arc::new(InMemoryTransactionalAdapter::default());
-    let outbox: Handler = Arc::new(CalculationPerformedHandler::new(store.clone()));
-    let service = service(&store, vec![outbox]);
+    let service = service_with_outbox(&store);
 
     let result = service.handle(command(Operator::Multiply)).unwrap();
 
@@ -27,11 +30,13 @@ fn appends_the_drained_event_to_the_outbox() {
 }
 
 #[test]
-fn rolls_back_calculation_and_outbox_when_a_handler_fails() {
+fn stores_neither_calculation_nor_outbox_when_a_handler_fails() {
     let store = Arc::new(InMemoryTransactionalAdapter::default());
     let failing = Arc::new(FailingHandler::default());
-    let outbox: Handler = Arc::new(CalculationPerformedHandler::new(store.clone()));
-    let service = service(&store, vec![outbox, failing.clone()]);
+    let service = service(
+        &store,
+        vec![Arc::new(CalculationPerformedHandler), failing.clone()],
+    );
 
     let error = service.handle(command(Operator::Divide)).unwrap_err();
 
@@ -42,36 +47,44 @@ fn rolls_back_calculation_and_outbox_when_a_handler_fails() {
 }
 
 #[test]
-fn a_panic_inside_a_transaction_leaves_nothing_behind() {
-    let store = InMemoryTransactionalAdapter::default();
-    let calculation = calculation();
-    let id = calculation.id();
+fn a_panicking_handler_leaves_nothing_behind() {
+    let store = Arc::new(InMemoryTransactionalAdapter::default());
+    let service = service(
+        &store,
+        vec![
+            Arc::new(CalculationPerformedHandler),
+            Arc::new(PanickingHandler),
+        ],
+    );
 
-    let panicked = panic::catch_unwind(AssertUnwindSafe(|| {
-        store.run(Box::new(|| {
-            store.save(calculation)?;
-            panic!("work failed after a write")
-        }))
-    }));
+    let panicked = panic::catch_unwind(AssertUnwindSafe(|| service.handle(command(Operator::Add))));
 
     assert!(panicked.is_err());
-    assert!(store.find_by_id(id).unwrap().is_none());
-    assert!(store.run(Box::new(|| Ok(()))).is_ok());
+    assert!(store.unpublished().unwrap().is_empty());
+    let next = service_with_outbox(&store).handle(command(Operator::Add));
+    assert!(next.is_ok());
 }
 
 #[test]
-fn rejects_a_nested_transaction_and_a_write_outside_one() {
+fn saves_a_calculation_and_its_outbox_rows_together() {
     let store = InMemoryTransactionalAdapter::default();
+    let calculation = calculation();
+    let id = calculation.id();
+    let message = message(id);
 
-    let nested = store.run(Box::new(|| store.run(Box::new(|| Ok(())))));
+    store.save(calculation, vec![message.clone()]).unwrap();
 
-    assert!(nested.is_err());
-    assert!(store.save(calculation()).is_err());
+    assert!(store.find_by_id(id).unwrap().is_some());
+    assert_eq!(store.unpublished().unwrap(), slice::from_ref(&message));
 }
 
 fn service(store: &Arc<InMemoryTransactionalAdapter>, handlers: Vec<Handler>) -> CalculateService {
     let dispatcher = Arc::new(SynchronousDomainEventDispatcher::new(handlers));
-    CalculateService::new(store.clone(), store.clone(), dispatcher)
+    CalculateService::new(store.clone(), dispatcher)
+}
+
+fn service_with_outbox(store: &Arc<InMemoryTransactionalAdapter>) -> CalculateService {
+    service(store, vec![Arc::new(CalculationPerformedHandler)])
 }
 
 fn command(operator: Operator) -> CalculateCommand {
@@ -84,6 +97,11 @@ fn command(operator: Operator) -> CalculateCommand {
 
 fn calculation() -> Calculation {
     Calculation::perform(CalculationId::generate(), 2.0, Operator::Add, 3.0).unwrap()
+}
+
+fn message(id: CalculationId) -> OutboxMessage {
+    let payload = CalculationPerformedV1::new(id.to_string(), 5.0, SystemTime::now());
+    OutboxMessage::new(Uuid::now_v7(), payload)
 }
 
 #[derive(Default)]
@@ -102,8 +120,16 @@ impl FailingHandler {
 }
 
 impl DomainEventHandler<CalculationPerformed> for FailingHandler {
-    fn handle(&self, event: &CalculationPerformed) -> Result<(), PortError> {
+    fn handle(&self, event: &CalculationPerformed) -> Result<Vec<OutboxMessage>, PortError> {
         *self.event.lock().unwrap() = Some(event.clone());
         Err(PortError::new("handler failed"))
+    }
+}
+
+struct PanickingHandler;
+
+impl DomainEventHandler<CalculationPerformed> for PanickingHandler {
+    fn handle(&self, _: &CalculationPerformed) -> Result<Vec<OutboxMessage>, PortError> {
+        panic!("handler failed after another handler mapped the event")
     }
 }

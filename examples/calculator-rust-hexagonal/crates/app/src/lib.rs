@@ -60,11 +60,7 @@ impl CalculatorApp {
 
 fn calculate(store: &Arc<InMemoryTransactionalAdapter>) -> Arc<CalculateService> {
     let handler: Arc<dyn DomainEventHandler<CalculationPerformed>> =
-        Arc::new(CalculationPerformedHandler::new(store.clone()));
+        Arc::new(CalculationPerformedHandler);
     let dispatcher = Arc::new(SynchronousDomainEventDispatcher::new(vec![handler]));
-    Arc::new(CalculateService::new(
-        store.clone(),
-        store.clone(),
-        dispatcher,
-    ))
+    Arc::new(CalculateService::new(store.clone(), dispatcher))
 }

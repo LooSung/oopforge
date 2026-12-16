@@ -74,7 +74,8 @@ done
 - Gradle tests run ArchUnit for both plain Java layered and hexagonal examples.
   The hexagonal checks keep the domain framework-free and the application
   independent of adapters.
-- The plain hexagonal test suites prove save → pop → dispatch ordering, atomic
+- The plain hexagonal test suites prove save → pop → dispatch ordering (Rust:
+  pop → dispatch → one save, because its adapter owns the transaction), atomic
   state/outbox rollback, versioned integration payloads, and message-ID
   idempotency. Simpler layered/CQRS examples do not record unused events.
 - Their HTTP adapters also provide executable production-boundary examples:

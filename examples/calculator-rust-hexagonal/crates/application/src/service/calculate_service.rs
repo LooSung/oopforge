@@ -1,25 +1,22 @@
 use std::sync::Arc;
 
-use domain::{Calculation, CalculationId, DomainEvent};
+use domain::{Calculation, CalculationId};
 
 use super::{CalculateCommand, CalculateError, CalculationResult};
-use crate::required::{CalculationRepository, DomainEventDispatcher, PortError, TransactionRunner};
+use crate::required::{CalculationRepository, DomainEventDispatcher};
 
 pub struct CalculateService {
     repository: Arc<dyn CalculationRepository>,
-    transactions: Arc<dyn TransactionRunner>,
     dispatcher: Arc<dyn DomainEventDispatcher>,
 }
 
 impl CalculateService {
     pub fn new(
         repository: Arc<dyn CalculationRepository>,
-        transactions: Arc<dyn TransactionRunner>,
         dispatcher: Arc<dyn DomainEventDispatcher>,
     ) -> Self {
         Self {
             repository,
-            transactions,
             dispatcher,
         }
     }
@@ -33,14 +30,8 @@ impl CalculateService {
         let id = CalculationId::generate();
         let mut calculation = Calculation::perform(id, operand_a, operator, operand_b)?;
         let result = CalculationResult::from(&calculation);
-        let events = calculation.take_events();
-        self.transactions
-            .run(Box::new(|| self.store(calculation, events)))?;
+        let outbox = self.dispatcher.dispatch(calculation.take_events())?;
+        self.repository.save(calculation, outbox)?;
         Ok(result)
-    }
-
-    fn store(&self, calculation: Calculation, events: Vec<DomainEvent>) -> Result<(), PortError> {
-        self.repository.save(calculation)?;
-        self.dispatcher.dispatch(events)
     }
 }

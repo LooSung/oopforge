@@ -1,7 +1,7 @@
 ---
 name: rust-axum-ports
-description: Shape ports and wiring in a Rust Axum backend — dyn-compatible outbound ports, async ports for real I/O without blocking the runtime, no inbound port for a single-implementation use case, and a library composition root.
-tags: [rust, axum, ports, async]
+description: Shape ports and wiring in a Rust Axum backend — dyn-compatible outbound ports, async ports for real I/O without blocking the runtime, an adapter-owned transaction, no inbound port for a single-implementation use case, and a library composition root.
+tags: [rust, axum, ports, async, transaction]
 stability: experimental
 ---
 
@@ -18,13 +18,37 @@ The stack is experimental, as `lang/rust-axum.md` says.
 - A port is a `Send + Sync` trait in `application` (layered: `repository/`),
   held as `Arc<dyn Port>`. The in-memory references use synchronous ports,
   because nothing awaits.
-- Real async I/O behind `dyn` needs `#[async_trait]` on the port, in
-  `application`, never `domain`. A generic port that declares
-  `-> impl Future<Output = _> + Send` also works, by static dispatch only.
-- Keep a port dyn-compatible: no generic methods. The in-memory references'
-  transaction port takes `Box<dyn FnOnce() -> Result<(), PortError> + 'a>`,
-  not a generic `run<T>`. That closure is synchronous: it fits the
-  in-memory stores, not an async database as it stands.
+- A port that does real async I/O stays `Arc<dyn Port>`, with
+  `#[async_trait]` on the trait and on every impl, in `application`, never
+  `domain`. The generic form (`-> impl Future<Output = _> + Send`, static
+  dispatch) was as correct in the probe, but each added port grew a type
+  parameter on the service, the router state, and the handlers; with `dyn`
+  they did not change. Take generics only when static dispatch is worth that
+  (`docs/verification/rust-axum-async-ports-2026-12-16.md`).
+- `#[async_trait]` makes `async-trait` a normal dependency of `application`:
+  add it to `APPLICATION_ALLOWED` in `crates/app/tests/boundaries.rs`. Async
+  use case tests need `tokio` as a dev-dependency, and that check counts
+  dev-dependencies: skip `kind == "dev"` in it.
+- Keep a port dyn-compatible: no generic methods.
+
+## Transactions
+
+- The adapter owns the transaction. One port call stores the Aggregate and
+  its outbox messages — `save(calculation, outbox)` in the hexagonal
+  reference — and opens, writes, and commits inside the adapter. The use case
+  never holds a transaction.
+- The use case takes the Aggregate's events and dispatches them first; each
+  handler returns the outbox messages its event maps to, and the use case
+  passes them to `save`. A handler's `Err` or panic then stores nothing.
+- Never key an open transaction by thread (`ThreadId`, a thread-local): a
+  Tokio task can resume on another worker thread after an `.await`. In the
+  probe, a `ThreadId`-keyed runner saved 0 or 1 of 20 concurrent orders.
+- When one use case needs several store calls in one transaction, pass an
+  explicit transaction value: a `UnitOfWork` port with `type Tx: Send`,
+  `begin` and `commit`, and port methods that take `&mut U::Tx`. The probe
+  verified it with generic ports only, and a Skeleton's empty `UnitOfWork`
+  must already declare `type Tx`. `oop/transaction-boundary.md` still allows
+  one Aggregate per transaction.
 
 ## Async I/O
 

@@ -56,7 +56,9 @@ relay publishes outbox rows after commit
 
 The application service saves before it pops and dispatches events. If
 synchronous dispatch fails before commit, the state change and any outbox rows
-roll back together.
+roll back together. Rust Axum is the exception: its adapter owns the
+transaction, so the use case pops and dispatches first, handlers return outbox
+messages, and one `save` stores both (`lang/rust-axum-ports.md`).
 
 ## Handler boundary
 

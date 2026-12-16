@@ -49,7 +49,8 @@ ports and wiring are in `lang/rust-axum-ports.md`.
 - **Hexagonal** (`rust-axum-hexagonal`): a workspace with
   `members = ["crates/*"]` and the crates `domain`, `application`, `adapters`,
   `app`. `domain` depends on `thiserror` and `uuid` only, `application` on
-  `domain` plus those two, and only `app` on `adapters`.
+  `domain` plus those two (and `async-trait` once a port is async,
+  `lang/rust-axum-ports.md`), and only `app` on `adapters`.
 - **CQRS**: `application/src/command/` and `query/`, with `PortError` beside
   them, owned by neither.
 - Snake-case role names: `calculator_controller.rs`,
@@ -87,8 +88,8 @@ that implements `IntoResponse`.
 
 ## Ports and wiring
 
-Ports, async I/O, the inbound port, and the composition root are in
-`lang/rust-axum-ports.md`.
+Ports, async I/O, transactions, the inbound port, and the composition root
+are in `lang/rust-axum-ports.md`.
 
 ## Boundaries
 

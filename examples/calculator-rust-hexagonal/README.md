@@ -28,8 +28,9 @@ The `domain` crate depends on `thiserror` and `uuid` only, and `application` on
 `domain` plus those two; `boundaries.rs` fails otherwise, and an import of a
 crate that is not a dependency does not compile.
 
-The calculate transaction saves the Aggregate and dispatches its event to a
-handler that appends `CalculationPerformedV1` to the same in-memory transaction.
+The calculate use case takes the Aggregate's events and dispatches them; the
+handler maps `CalculationPerformed` to a `CalculationPerformedV1` outbox message.
+The repository's `save(calculation, messages)` then stores both in one commit.
 The relay runs after commit; its consumer deduplicates by outbox message ID.
 
 The web adapter validates requests, maps failures to safe JSON, replays matching
@@ -65,9 +66,11 @@ without `rustup` ignores it.
   It rejects a non-finite operand or result, so no caller can build one that
   JSON would print as `null`.
 - **Events are taken once.** `take_events(&mut self)` uses `std::mem::take`, so a
-  second call returns an empty `Vec`. The service takes them before `save`
-  moves the Aggregate into the repository, so the stored Aggregate never carries
-  events that were not dispatched.
+  second call returns an empty `Vec`. The service takes and dispatches them
+  before `save` moves the Aggregate into the repository, so the stored
+  Aggregate never carries events that were not dispatched. Kotlin saves first,
+  then dispatches inside its transaction; here dispatch comes first, because
+  the transaction lives only inside `save`.
 - **An event enum replaces `eventType()`.** `DomainEvent` is an enum; the
   dispatcher `match`es it and routes each variant to its typed handlers, so a
   new event does not compile until it is routed.
@@ -81,18 +84,21 @@ without `rustup` ignores it.
   implementation, so the web adapter holds `Arc<CalculateService>` and calls
   its `handle` directly. The 500 tests in
   `crates/adapters/tests/unexpected_failure_web.rs` wire the real service to
-  a `TransactionRunner` that fails or panics, instead of a stand-in service.
+  a repository that fails or panics, instead of a stand-in service.
 - **Synchronous `Send + Sync` ports held as `Arc<dyn _>`.** The in-memory
   adapters never await, and an `async fn` in a trait is not dyn-compatible
   (probe P8 in `docs/verification/rust-axum-stack-2026-12-14.md`). A database
   adapter needs async ports, through `async-trait` or a generic with an
   explicit `Send` future.
-- **The transaction is a boxed closure.** `TransactionRunner::run` takes a
-  `Box<dyn FnOnce() -> Result<(), PortError>>`, so the trait stays
-  dyn-compatible. The pure domain call runs before the transaction opens.
-  The in-memory adapter keys open transactions by thread, as Kotlin's
-  `ThreadLocal` does. A guard closes each one in `drop`, under one lock:
-  `commit` marks it to be applied, and an `Err` or panic discards it.
+- **The adapter owns the transaction.** Kotlin's `TransactionRunner` keeps
+  the open transaction in a `ThreadLocal`. An async task can resume on another
+  thread after an `.await`, so a thread-keyed transaction fails there (the
+  probe in `docs/verification/rust-axum-async-ports-2026-12-16.md`). Here one
+  port call, `CalculationRepository::save(calculation, outbox)`, writes the
+  Aggregate and its outbox messages under one lock; a database adapter opens
+  and commits its transaction inside that call. Handlers return messages
+  instead of appending them, so a handler's `Err` or panic leaves nothing
+  stored.
 - **The integration event version is part of the type.**
   `CalculationPerformedV1::new` takes no version, so Kotlin's
   `init { require(...) }` has nothing to check.
@@ -134,8 +140,8 @@ Large and small numbers differ in text only: `1e10` is `10000000000.0`, not
 `1.0E10`. The response is otherwise byte-for-byte the Kotlin key order and
 format (`8` is `8.0`).
 
-Two of Kotlin's `CalculateServiceTest` cases use the real in-memory adapter.
-The `application` crate cannot depend on `adapters`, so those two live in
-`crates/adapters/tests/transactional_calculation.rs`.
+The service tests that use the real in-memory adapter live in
+`crates/adapters/tests/transactional_calculation.rs`, because the `application`
+crate cannot depend on `adapters`.
 
 See [examples/README.md](../README.md) for the calculator family.

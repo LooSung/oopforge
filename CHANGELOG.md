@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Rust Axum(experimental): DB 같은 async I/O port의 기본형을 `Arc<dyn Port>` + `#[async_trait]`로 정했다. port를 하나 더 붙여도 router state와 handler가 그대로이기 때문이다. 이 경우 `application`의 경계 검사에 `async-trait`을 허용하고, async 테스트용 `tokio` dev-dependency는 검사에서 뺀다(`lang/rust-axum-ports.md`).
+- Rust Axum: transaction은 adapter가 연다. port 호출 하나(`save(calculation, outbox)`)가 Aggregate와 outbox 메시지를 한 commit으로 저장한다. TX를 thread(`ThreadId`, thread-local)로 찾지 않는다. async task는 `.await` 뒤에 다른 thread에서 이어질 수 있다. 한 use case가 여러 번 저장해야 하면 명시적 `Tx` 값을 넘긴다.
+- `calculator-rust-hexagonal`: `TransactionRunner`와 thread별 TX를 뺐다. handler는 outbox 메시지를 돌려주고, service가 이벤트를 dispatch한 다음 한 번에 `save`한다. 테스트는 39개 그대로 통과한다. 다른 언어 예제는 그대로이고, `oop/domain-events.md`에 Rust 예외를 한 줄 적었다.
+- 근거: `docs/verification/rust-axum-async-ports-2026-12-16.md`. sqlx 0.8 + SQLite로 네 변형을 만들어 비교했다. 기존 방식(thread로 TX 찾기)은 동시 20건 중 0~1건만 저장했다.
+
 ## [1.21.1] - 2026-12-16
 
 ### Fixed

@@ -1,29 +1,18 @@
-use std::sync::Arc;
-
 use domain::CalculationPerformed;
 
 use super::DomainEventHandler;
 use crate::integration::CalculationPerformedV1;
-use crate::required::{OutboxMessage, OutboxPort, PortError};
+use crate::required::{OutboxMessage, PortError};
 
-pub struct CalculationPerformedHandler {
-    outbox: Arc<dyn OutboxPort>,
-}
-
-impl CalculationPerformedHandler {
-    pub fn new(outbox: Arc<dyn OutboxPort>) -> Self {
-        Self { outbox }
-    }
-}
+pub struct CalculationPerformedHandler;
 
 impl DomainEventHandler<CalculationPerformed> for CalculationPerformedHandler {
-    fn handle(&self, event: &CalculationPerformed) -> Result<(), PortError> {
+    fn handle(&self, event: &CalculationPerformed) -> Result<Vec<OutboxMessage>, PortError> {
         let payload = CalculationPerformedV1::new(
             event.calculation_id().to_string(),
             event.result(),
             event.occurred_at(),
         );
-        self.outbox
-            .append(OutboxMessage::new(event.event_id(), payload))
+        Ok(vec![OutboxMessage::new(event.event_id(), payload)])
     }
 }
