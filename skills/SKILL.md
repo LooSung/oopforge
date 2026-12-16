@@ -99,6 +99,7 @@ Backend stack and skeleton:
 - TypeScript NestJS Hard Rule forms (experimental): `lang/typescript-nestjs.md`
 - Rust Axum Hard Rule forms (experimental): `lang/rust-axum.md`
 - Rust Axum ports, async I/O, transactions, and wiring (experimental): `lang/rust-axum-ports.md`
+- Rust Axum traps and what the checks cannot see (experimental): `lang/rust-axum-traps.md`
 - Package structure / skeleton: `skeleton/backend-skeleton.md`
 - Lint enforcement (architecture tests): `skeleton/lint-enforcement.md`
 - TypeScript NestJS lint enforcement (experimental): `skeleton/lint-enforcement-typescript.md`

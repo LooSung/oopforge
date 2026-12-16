@@ -1,6 +1,6 @@
 ---
 name: rust-axum
-description: Express the OOPforge Hard Rules in a Rust Axum backend — crate or module boundaries, private fields behind a Result factory, newtype IDs, enums with behaviour, one error-to-HTTP contract, and the Axum traps the probes found. Ports and wiring are in lang/rust-axum-ports.md.
+description: Express the OOPforge Hard Rules in a Rust Axum backend — layered by default, crate or module boundaries, Java/OOP terms in their Rust form, private domain fields behind a Result factory, newtype IDs, enums with behaviour, and one error-to-HTTP contract. Ports and wiring are in lang/rust-axum-ports.md; the Axum traps and check blind spots are in lang/rust-axum-traps.md.
 tags: [rust, axum, domain, validation]
 stability: experimental
 ---
@@ -13,7 +13,8 @@ Use this with `skeleton/backend-skeleton.md` for a `rust-axum-*` stack. The
 stack is **experimental**: the references, `archlint.py`, the domain review,
 the cargo boundary tests, and Clippy cover it, but it sits outside the 1.x
 compatibility promise. Enforcement is in `skeleton/lint-enforcement-rust.md`;
-ports and wiring are in `lang/rust-axum-ports.md`.
+ports and wiring are in `lang/rust-axum-ports.md`; the Axum traps and what the
+checks cannot see are in `lang/rust-axum-traps.md`.
 
 ## Toolchain
 
@@ -39,6 +40,27 @@ ports and wiring are in `lang/rust-axum-ports.md`.
 - These advisory and MSRV facts were checked on 2026-12-14 against crates.io
   and rustsec/advisory-db; the stack's verification record lists them.
 
+## Default structure
+
+Once the user has chosen Rust Axum, recommend `rust-axum-layered`, and
+recommend `rust-axum-hexagonal` only when one of these holds; the user
+confirms the stack before Skeleton:
+
+- A port has two or more outbound adapters that both ship, such as a `sqlx`
+  store and an in-memory store both selectable in the composition root. A
+  test fake alone does not count: layered already takes fakes through
+  `Arc<dyn Port>`.
+- The compiler must enforce the dependency direction: in a workspace the
+  `domain` crate cannot name the adapters, because its manifest does not list
+  them — for example a larger team, or a domain that must stay framework-free
+  under review pressure.
+
+The CQRS variant stays the CQRS choice on top of hexagonal (`oop/cqrs.md`).
+In Rust the cost is in async ports and transactions, not in structure: one
+crate keeps the build and the wiring simple; the workspace buys
+compiler-enforced boundaries. This default is for choosing a new project's
+stack; a review does not report an existing hexagonal workspace for it.
+
 ## Layout
 
 - **Layered** (`rust-axum-layered`): one crate, one folder per layer —
@@ -59,12 +81,32 @@ ports and wiring are in `lang/rust-axum-ports.md`.
 - HTTP tests in `tests/` send requests to the composed `Router` with
   `tower::ServiceExt::oneshot`; no port is bound.
 
+## OOP terms in Rust
+
+"OOP" here means encapsulation and invariants — private fields, a factory
+that guards the invariants, behaviour on the type — not inheritance or class
+hierarchies.
+
+| Java/OOP term | Rust form |
+|---|---|
+| class | `struct` + `impl` |
+| interface | `trait`, only at a port or for a real second implementation |
+| abstract class, inheritance | composition; a trait with default methods only when real implementations share them |
+| `@Transactional` | the adapter owns the transaction, or an explicit `Tx` value (`lang/rust-axum-ports.md`) |
+| polymorphism over a closed set | `enum` + exhaustive `match` |
+| polymorphism over an open set | trait object (`Arc<dyn Trait>`, a dyn-compatible trait) |
+| `private` field + getter | private field; a getter returns a `Copy` value, or lends `&T`, `&str`, `&[T]` |
+| static factory | associated `fn` returning `Result<Self, DomainError>` |
+| `null` | `Option<T>` |
+| checked exception | `Result` + a `thiserror` enum |
+| package-private | `pub(super)` from a child module, or `pub(in crate::<module>)`; a `pub use` re-export is deliberate API exposure |
+
 ## Hard Rules in Rust
 
 | Hard Rule | Rust form | Checked by |
 |---|---|---|
 | Domain framework imports: 0 | hexagonal: `domain` lists `thiserror` and `uuid` only, so another crate does not compile; layered: no `axum`, `serde`, `tokio`, `tower`, `tracing`, `utoipa` path in `domain/` | boundary test (hexagonal), `tests/architecture.rs` (layered), domain review |
-| No public setters | private fields on every domain struct — Aggregate, value object, event — getters by value; a state change is a `&mut self` method with a domain name | domain review (`pub` fields on any struct in `domain/`) |
+| No public setters | private fields on every domain struct — Aggregate, value object, event — getters by value; a state change is a `&mut self` method with a domain name | domain review (`pub` fields on any struct in `domain/`; `pub(crate)` too in layered) |
 | Factory guards invariants | no public constructor and no `Default`: `Calculation::perform(..) -> Result<Self, DomainError>` | code review |
 | Boundary collections are copied | lend `&[T]`, hand over once with `std::mem::take` (`take_events`, `#[must_use]`), or return an owned clone; never a `pub` `Vec` or `&mut Vec` | code review |
 | Other Aggregates by ID | `pub struct CalculationId(Uuid)` with a private field; `Display` out, `FromStr` in, `Uuid::now_v7()` | domain review (`pub` tuple field) |
@@ -73,6 +115,25 @@ ports and wiring are in `lang/rust-axum-ports.md`.
 The 20-line rule covers every Rust `fn` body. `unwrap` and `expect` are denied
 outside tests by Cargo `[lints.clippy]` (layered) or `[workspace.lints.clippy]`
 (hexagonal); read a `Mutex` with `lock().unwrap_or_else(PoisonError::into_inner)`.
+
+## Layered encapsulation
+
+In `rust-axum-layered` the domain is one module in the same crate as
+`controller/`, `service/`, and `repository/`, so a field whose visibility
+reaches the crate root — `pub(crate)`, `pub(in crate)`, or a `super` path
+that climbs out of `domain` — lets the service and the controller read and
+write it.
+
+- Domain struct fields are private. `pub(super)` in a file under `domain/`
+  and `pub(in crate::domain)` stay inside the domain module
+  (`Operator::apply` in the reference). In `domain.rs` itself `super` is the
+  crate root, so `pub(super)` there is crate-wide.
+- Domain submodules stay private, and `domain.rs` re-exports the types with
+  `pub use` (`examples/calculator-rust-layered/src/domain.rs`).
+- The domain review reports such a field in a layered domain as
+  `PUBLIC_MUTABLE_DOMAIN_FIELD` (`skeleton/lint-enforcement-rust.md`).
+
+In hexagonal the domain is its own crate, so `pub(crate)` stays inside it.
 
 ## Errors to HTTP
 
@@ -117,61 +178,15 @@ are in `lang/rust-axum-ports.md`.
 
 ## Traps
 
-- **`Json<T>` rejections are not one 400.** Verified: axum 0.8.9 answers 400
-  for malformed JSON, 422 for a missing, `null`, or mistyped field, 415 for a
-  missing or wrong `Content-Type`, and 413 for a 3 MiB body (the default limit
-  is 2 MiB), each as `text/plain` quoting serde's detail. Map every
-  `JsonRejection`.
-- **A derived struct accepts an array.** Verified: `[2,"ADD",3]` deserializes
-  into the request struct; the object-first read answers 400 and keeps the
-  last of two duplicate keys.
-- **`/:id` panics.** Verified: axum 0.8 refuses `/:id` and `/*rest` at
-  registration; write `/{id}` and `/{*rest}`.
-- **Native `async fn` ports are not `dyn`.** Verified: on Rust 1.100 an
-  `async fn` in a trait held as `Arc<dyn _>` fails with `E0038`; the same
-  port with `#[async_trait]` builds and answers 200 in a handler.
-- **A member without `lints.workspace = true` is silent.** Verified: Clippy
-  reports nothing in it, prints only `cargo::missing_lints_inheritance`, and
-  `-D warnings` still exits 0. `#![deny(..)]` in `lib.rs` is silent in
-  `tests/`.
-- **`tests/` helpers in a workspace member trip the lints.** Verified: with
-  `clippy.toml`'s `allow-unwrap-in-tests`, a non-`#[test]` helper in a
-  member's `tests/` still fails `unwrap_used`; start that file with
-  `#![allow(clippy::unwrap_used, clippy::expect_used)]`.
-- **`tracing` without a subscriber prints nothing.** Verified: an `error!`
-  before `tracing_subscriber::fmt().init()` is lost. Call `init()` in `main`
-  only; a test that reads logs scopes one with
-  `tracing::subscriber::set_default`.
-- **The panic layer's place decides the headers.** Verified: middleware added
-  before `CatchPanicLayer` (inside it) loses its header on the 500. The last
-  `.layer` is the outermost.
-- **A non-finite `f64` is `null`.** Verified: serde_json writes an
-  overflowing result as `null`; the references' domain rejects a non-finite
-  operand or result instead.
-
-## What the checks cannot see
-
-- archlint reads a layer from a file's own folder: a role-named file in a
-  subfolder (`controller/http/order_controller.rs`) is `L1 misplaced`, and a
-  file without a role name there escapes `L2`. `tests/architecture.rs` still
-  reads subfolders.
-- The layered framework lists are deny-lists. `tests/architecture.rs` names
-  only the crates the layered reference uses, and the review does not know
-  `jiff`: add every crate the project brings in. The hexagonal allow-list has
-  no such gap.
-- `tests/architecture.rs` drops only text after `//`; the CQRS
-  `boundaries.rs` looks for the bare word `command` or `query`, so a local
-  variable named `query` on the command side fails it.
-- archlint `C1` matches names: `HashMap::insert` in a query service is
-  reported; a mutation under another name is not.
-- Collection copies, factories without `Default`, and where `#[async_trait]`
-  sits are code-review items.
+The Axum traps the probes found and what the checks cannot see are in
+`lang/rust-axum-traps.md`.
 
 ## Prohibited
 
 - `axum`, `serde`, `tokio`, `tower`, `tracing`, `utoipa`, `sqlx`, or
   `async-trait` in the domain, as a dependency or a path.
-- `pub` fields on any domain struct; a public constructor or `Default` on an
+- `pub` fields on any domain struct, and crate-wide fields (`pub(crate)`)
+  in a layered domain; a public constructor or `Default` on an
   Aggregate; setters.
 - `unwrap` or `expect` outside tests; lints as crate attributes instead of
   Cargo `[lints]`.

@@ -122,8 +122,8 @@ reference (`skeleton/lint-enforcement-typescript.md`).
 
 ## Rust Axum (experimental)
 
-Apply `skills/lang/rust-axum.md` and `skills/lang/rust-axum-ports.md`; pin Rust
-1.100 in `rust-toolchain.toml`.
+Apply `skills/lang/rust-axum.md`, `skills/lang/rust-axum-ports.md`, and
+`skills/lang/rust-axum-traps.md`; pin Rust 1.100 in `rust-toolchain.toml`.
 
 ```text
 # rust-axum-layered: one crate, one folder per layer

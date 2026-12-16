@@ -23,7 +23,8 @@ outside the 1.x compatibility promise until promoted:
 - TypeScript with NestJS (`lang/typescript-nestjs.md`), checked with
   dependency-cruiser and oxlint
   ([evidence](../verification/nestjs-stack-2026-11-25.md)).
-- Rust with Axum (`lang/rust-axum.md`, `lang/rust-axum-ports.md`), with Clippy as the second tool
+- Rust with Axum (`lang/rust-axum.md`, `lang/rust-axum-ports.md`,
+  `lang/rust-axum-traps.md`), layered by default, with Clippy as the second tool
   (`unwrap_used` and `expect_used` denied outside tests). Boundaries are checked by a source scan
   in the layered reference (`tests/architecture.rs`) and by crate dependencies
   and `boundaries.rs` tests in the two hexagonal workspaces

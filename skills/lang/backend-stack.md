@@ -31,7 +31,8 @@ Structure creation is handled by `skills/skeleton/backend-skeleton.md`.
 Experimental stacks are outside the 1.x compatibility promise: say so when
 offering one, and never pick one for the user. Language rules live in
 `lang/kotlin-spring.md`, `lang/typescript-nestjs.md`, `lang/rust-axum.md` (with
-`lang/rust-axum-ports.md`), and `lang/python-pydantic.md`.
+`lang/rust-axum-ports.md` and `lang/rust-axum-traps.md`), and
+`lang/python-pydantic.md`.
 
 ## Selection criteria
 
@@ -43,6 +44,8 @@ offering one, and never pick one for the user. Language rules live in
 | Team still learning the architecture | start layered, keep the boundary rules |
 
 Default recommendation: 2 domains or fewer + few adapters -> layered. Otherwise -> hexagonal/clean.
+
+Rust Axum has its own default and criteria in `lang/rust-axum.md`.
 
 ## Stack scope gate (pass first)
 
