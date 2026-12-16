@@ -1,4 +1,4 @@
-use application::provided::CalculateError;
+use application::service::CalculateError;
 use axum::Json;
 use axum::extract::rejection::JsonRejection;
 use axum::http::StatusCode;

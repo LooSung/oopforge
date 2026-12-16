@@ -122,7 +122,8 @@ reference (`skeleton/lint-enforcement-typescript.md`).
 
 ## Rust Axum (experimental)
 
-Apply `skills/lang/rust-axum.md`; pin Rust 1.100 in `rust-toolchain.toml`.
+Apply `skills/lang/rust-axum.md` and `skills/lang/rust-axum-ports.md`; pin Rust
+1.100 in `rust-toolchain.toml`.
 
 ```text
 # rust-axum-layered: one crate, one folder per layer
@@ -138,12 +139,14 @@ tests/architecture.rs            layer scan
 # rust-axum-hexagonal: a workspace, members = ["crates/*"]
 crates/
 ├── domain/       thiserror and uuid only
-├── application/  provided/ (inbound ports) · required/ (outbound ports) · service/
+├── application/  required/ (outbound ports) · service/ (use case, its command and result)
 ├── adapters/     web/ · persistence/
 └── app/          src/lib.rs (composition) · src/main.rs · tests/boundaries.rs
 ```
 
-CQRS replaces `provided/ required/ service/` with `command/` and `query/`.
+The Rust hexagonal skeleton has no `provided/`: a use case with one
+implementation is called directly (`lang/rust-axum-ports.md`). CQRS replaces
+`required/ service/` with `command/` and `query/`.
 The skeleton leaves `todo!()` bodies. Verified: `cargo check` passes on them
 with unused-variable and dead-code warnings, and
 `cargo clippy --all-targets -- -D warnings` fails until Implement uses the

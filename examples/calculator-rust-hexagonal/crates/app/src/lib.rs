@@ -7,7 +7,7 @@ use adapters::audit::InMemoryAuditAdapter;
 use adapters::messaging::{CalculationPerformedConsumer, OutboxRelay};
 use adapters::persistence::InMemoryTransactionalAdapter;
 use adapters::web;
-use application::provided::Calculate;
+
 use application::required::OutboxPort;
 use application::service::{
     CalculateService, CalculationPerformedHandler, DomainEventHandler,
@@ -59,7 +59,7 @@ impl CalculatorApp {
     }
 }
 
-fn calculate(store: &Arc<InMemoryTransactionalAdapter>) -> Arc<dyn Calculate> {
+fn calculate(store: &Arc<InMemoryTransactionalAdapter>) -> Arc<CalculateService> {
     let handler: Arc<dyn DomainEventHandler<CalculationPerformed>> =
         Arc::new(CalculationPerformedHandler::new(store.clone()));
     let dispatcher = Arc::new(SynchronousDomainEventDispatcher::new(vec![handler]));

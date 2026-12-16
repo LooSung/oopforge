@@ -30,8 +30,8 @@ Structure creation is handled by `skills/skeleton/backend-skeleton.md`.
 
 Experimental stacks are outside the 1.x compatibility promise: say so when
 offering one, and never pick one for the user. Language rules live in
-`lang/kotlin-spring.md`, `lang/typescript-nestjs.md`, `lang/rust-axum.md`,
-and `lang/python-pydantic.md`.
+`lang/kotlin-spring.md`, `lang/typescript-nestjs.md`, `lang/rust-axum.md` (with
+`lang/rust-axum-ports.md`), and `lang/python-pydantic.md`.
 
 ## Selection criteria
 

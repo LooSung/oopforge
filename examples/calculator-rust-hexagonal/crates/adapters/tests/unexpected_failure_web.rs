@@ -4,9 +4,10 @@ use std::io;
 use std::sync::{Arc, Mutex};
 
 use adapters::audit::InMemoryAuditAdapter;
+use adapters::persistence::InMemoryTransactionalAdapter;
 use adapters::web;
-use application::provided::{Calculate, CalculateCommand, CalculateError, CalculationResult};
-use application::required::PortError;
+use application::required::{PortError, TransactionRunner, TransactionWork};
+use application::service::{CalculateService, SynchronousDomainEventDispatcher};
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use tower::ServiceExt;
@@ -19,7 +20,7 @@ const INTERNAL_ERROR: &str =
 async fn hides_unexpected_failure_details() {
     let audit = Arc::new(InMemoryAuditAdapter::default());
 
-    let (status, correlated, body) = post(Arc::new(PanickingCalculate), &audit).await;
+    let (status, correlated, body) = post(PanickingTransactions, &audit).await;
 
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     assert!(correlated);
@@ -34,7 +35,7 @@ async fn hides_port_failure_details_and_logs_the_cause() {
     let _subscriber = tracing::subscriber::set_default(logs.subscriber());
     let audit = Arc::new(InMemoryAuditAdapter::default());
 
-    let (status, correlated, body) = post(Arc::new(FailingCalculate), &audit).await;
+    let (status, correlated, body) = post(FailingTransactions, &audit).await;
 
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     assert!(correlated);
@@ -46,10 +47,10 @@ async fn hides_port_failure_details_and_logs_the_cause() {
 }
 
 async fn post(
-    calculate: Arc<dyn Calculate>,
+    transactions: impl TransactionRunner + 'static,
     audit: &Arc<InMemoryAuditAdapter>,
 ) -> (StatusCode, bool, String) {
-    let router = web::router(calculate, audit.clone());
+    let router = web::router(service(transactions), audit.clone());
     let response = router.oneshot(valid_calculation()).await.unwrap();
     let status = response.status();
     let correlated = response.headers().contains_key("x-correlation-id");
@@ -64,19 +65,29 @@ fn valid_calculation() -> Request<Body> {
     request.body(body).unwrap()
 }
 
-struct PanickingCalculate;
+fn service(transactions: impl TransactionRunner + 'static) -> Arc<CalculateService> {
+    let repository = Arc::new(InMemoryTransactionalAdapter::default());
+    let dispatcher = Arc::new(SynchronousDomainEventDispatcher::new(Vec::new()));
+    Arc::new(CalculateService::new(
+        repository,
+        Arc::new(transactions),
+        dispatcher,
+    ))
+}
 
-impl Calculate for PanickingCalculate {
-    fn handle(&self, _: CalculateCommand) -> Result<CalculationResult, CalculateError> {
+struct PanickingTransactions;
+
+impl TransactionRunner for PanickingTransactions {
+    fn run(&self, _: TransactionWork<'_>) -> Result<(), PortError> {
         panic!("forced internal detail")
     }
 }
 
-struct FailingCalculate;
+struct FailingTransactions;
 
-impl Calculate for FailingCalculate {
-    fn handle(&self, _: CalculateCommand) -> Result<CalculationResult, CalculateError> {
-        Err(PortError::new("forced internal detail").into())
+impl TransactionRunner for FailingTransactions {
+    fn run(&self, _: TransactionWork<'_>) -> Result<(), PortError> {
+        Err(PortError::new("forced internal detail"))
     }
 }
 

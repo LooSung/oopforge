@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use application::provided::Calculate;
+use application::service::CalculateService;
 
 use super::api_error::ApiError;
 use super::calculate_request::CalculateRequest;
@@ -10,12 +10,12 @@ use super::idempotency_store::IdempotencyStore;
 use super::normalized_request::NormalizedRequest;
 
 pub(crate) struct IdempotentCalculationHandler {
-    calculate: Arc<dyn Calculate>,
+    calculate: Arc<CalculateService>,
     idempotency_store: IdempotencyStore,
 }
 
 impl IdempotentCalculationHandler {
-    pub(crate) fn new(calculate: Arc<dyn Calculate>) -> Self {
+    pub(crate) fn new(calculate: Arc<CalculateService>) -> Self {
         Self {
             calculate,
             idempotency_store: IdempotencyStore::default(),

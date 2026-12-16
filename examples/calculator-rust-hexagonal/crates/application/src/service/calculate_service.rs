@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use domain::{Calculation, CalculationId, DomainEvent};
 
-use crate::provided::{Calculate, CalculateCommand, CalculateError, CalculationResult};
+use super::{CalculateCommand, CalculateError, CalculationResult};
 use crate::required::{CalculationRepository, DomainEventDispatcher, PortError, TransactionRunner};
 
 pub struct CalculateService {
@@ -24,14 +24,7 @@ impl CalculateService {
         }
     }
 
-    fn store(&self, calculation: Calculation, events: Vec<DomainEvent>) -> Result<(), PortError> {
-        self.repository.save(calculation)?;
-        self.dispatcher.dispatch(events)
-    }
-}
-
-impl Calculate for CalculateService {
-    fn handle(&self, command: CalculateCommand) -> Result<CalculationResult, CalculateError> {
+    pub fn handle(&self, command: CalculateCommand) -> Result<CalculationResult, CalculateError> {
         let CalculateCommand {
             operand_a,
             operator,
@@ -44,5 +37,10 @@ impl Calculate for CalculateService {
         self.transactions
             .run(Box::new(|| self.store(calculation, events)))?;
         Ok(result)
+    }
+
+    fn store(&self, calculation: Calculation, events: Vec<DomainEvent>) -> Result<(), PortError> {
+        self.repository.save(calculation)?;
+        self.dispatcher.dispatch(events)
     }
 }

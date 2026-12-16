@@ -4,11 +4,10 @@ use std::panic::{self, AssertUnwindSafe};
 use std::sync::{Arc, Mutex};
 
 use adapters::persistence::InMemoryTransactionalAdapter;
-use application::provided::{Calculate, CalculateCommand, CalculateError};
 use application::required::{CalculationRepository, OutboxPort, PortError, TransactionRunner};
 use application::service::{
-    CalculateService, CalculationPerformedHandler, DomainEventHandler,
-    SynchronousDomainEventDispatcher,
+    CalculateCommand, CalculateError, CalculateService, CalculationPerformedHandler,
+    DomainEventHandler, SynchronousDomainEventDispatcher,
 };
 use domain::{Calculation, CalculationId, CalculationPerformed, Operator};
 

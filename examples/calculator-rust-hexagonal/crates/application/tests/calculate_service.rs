@@ -2,11 +2,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use application::provided::{Calculate, CalculateCommand};
 use application::required::{
     CalculationRepository, DomainEventDispatcher, PortError, TransactionRunner, TransactionWork,
 };
-use application::service::CalculateService;
+use application::service::{CalculateCommand, CalculateService};
 use domain::{Calculation, CalculationId, DomainEvent, Operator};
 
 type Calls = Arc<Mutex<Vec<&'static str>>>;

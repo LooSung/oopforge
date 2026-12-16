@@ -3,6 +3,5 @@
 //! `docs/verification/rust-axum-stack-2026-12-14.md`).
 
 pub mod integration;
-pub mod provided;
 pub mod required;
 pub mod service;

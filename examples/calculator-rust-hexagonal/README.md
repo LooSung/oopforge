@@ -16,9 +16,9 @@ workspace with one crate per hexagon ring, so the compiler and
 | Domain | `crates/domain/src/calculation.rs` | Aggregate root: `Calculation::perform(...)` |
 | Domain | `crates/domain/src/operator.rs` | Enum whose `apply` matches on itself |
 | Domain | `crates/domain/src/calculation_performed.rs` | Domain event |
-| Application | `crates/application/src/provided/calculate.rs` | Inbound port |
 | Application | `crates/application/src/required/calculation_repository.rs` | Outbound port |
-| Application | `crates/application/src/service/calculate_service.rs` | Use case |
+| Application | `crates/application/src/service/calculate_service.rs` | Use case, called by the web adapter directly |
+| Application | `crates/application/src/service/calculate_command.rs` | Use case input, result, and error |
 | Adapter | `crates/adapters/src/web/calculator_controller.rs` | REST → use case |
 | Adapter | `crates/adapters/src/persistence/in_memory_transactional_adapter.rs` | Atomic repository + outbox |
 | Adapter | `crates/adapters/src/messaging/outbox_relay.rs` | At-least-once external delivery |
@@ -77,6 +77,11 @@ without `rustup` ignores it.
   `require`/`check` split becomes these two variants. The `PortError` cause is
   logged at `error`, inside the request's correlation span; the body never
   carries it. Kotlin logs a fixed message only.
+- **No inbound port.** Kotlin's `provided/Calculate` interface has one
+  implementation, so the web adapter holds `Arc<CalculateService>` and calls
+  its `handle` directly. The 500 tests in
+  `crates/adapters/tests/unexpected_failure_web.rs` wire the real service to
+  a `TransactionRunner` that fails or panics, instead of a stand-in service.
 - **Synchronous `Send + Sync` ports held as `Arc<dyn _>`.** The in-memory
   adapters never await, and an `async fn` in a trait is not dyn-compatible
   (probe P8 in `docs/verification/rust-axum-stack-2026-12-14.md`). A database

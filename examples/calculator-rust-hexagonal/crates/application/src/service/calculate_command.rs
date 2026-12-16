@@ -2,10 +2,6 @@ use domain::{Calculation, CalculationId, DomainError, Operator};
 
 use crate::required::PortError;
 
-pub trait Calculate: Send + Sync {
-    fn handle(&self, command: CalculateCommand) -> Result<CalculationResult, CalculateError>;
-}
-
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CalculateCommand {
     pub operand_a: f64,

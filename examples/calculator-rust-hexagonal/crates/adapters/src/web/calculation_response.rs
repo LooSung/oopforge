@@ -1,4 +1,4 @@
-use application::provided::CalculationResult;
+use application::service::CalculationResult;
 use domain::Operator;
 use serde::Serialize;
 use utoipa::ToSchema;

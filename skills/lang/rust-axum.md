@@ -1,6 +1,6 @@
 ---
 name: rust-axum
-description: Express the OOPforge Hard Rules in a Rust Axum backend — crate or module boundaries, private fields behind a Result factory, newtype IDs, enums with behaviour, one error-to-HTTP contract, dyn-compatible ports, and the Axum traps the probes found.
+description: Express the OOPforge Hard Rules in a Rust Axum backend — crate or module boundaries, private fields behind a Result factory, newtype IDs, enums with behaviour, one error-to-HTTP contract, and the Axum traps the probes found. Ports and wiring are in lang/rust-axum-ports.md.
 tags: [rust, axum, domain, validation]
 stability: experimental
 ---
@@ -12,7 +12,8 @@ stability: experimental
 Use this with `skeleton/backend-skeleton.md` for a `rust-axum-*` stack. The
 stack is **experimental**: the references, `archlint.py`, the domain review,
 the cargo boundary tests, and Clippy cover it, but it sits outside the 1.x
-compatibility promise. Enforcement is in `skeleton/lint-enforcement-rust.md`.
+compatibility promise. Enforcement is in `skeleton/lint-enforcement-rust.md`;
+ports and wiring are in `lang/rust-axum-ports.md`.
 
 ## Toolchain
 
@@ -86,23 +87,8 @@ that implements `IntoResponse`.
 
 ## Ports and wiring
 
-- A port is a `Send + Sync` trait in `application` (layered: `repository/`),
-  held as `Arc<dyn Port>`. The in-memory references use synchronous ports,
-  because nothing awaits.
-- Real async I/O behind `dyn` needs `#[async_trait]` on the port, in
-  `application`, never `domain`. A generic port that declares
-  `-> impl Future<Output = _> + Send` also works, by static dispatch only.
-- Keep a port dyn-compatible: no generic methods. A transaction takes
-  `Box<dyn FnOnce() -> Result<(), PortError> + 'a>`, not a generic `run<T>`.
-- The composition root is a library function — `app()`,
-  `CalculatorApp::compose()`, `compose()` — so `tests/` build the wiring that
-  `main` serves. `main` installs the subscriber, binds, and runs
-  `axum::serve(..).with_graceful_shutdown(..)`.
-- Router state is the `Arc` the handlers need. With two ports, give each
-  sub-router its own `with_state` and `merge` them (the CQRS reference).
-- axum 0.8 extractors implement `FromRequestParts` with a plain `async fn`.
-  `Option<E>` needs `OptionalFromRequestParts` (the `Idempotency-Key`
-  extractor).
+Ports, async I/O, the inbound port, and the composition root are in
+`lang/rust-axum-ports.md`.
 
 ## Boundaries
 

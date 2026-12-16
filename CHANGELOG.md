@@ -6,6 +6,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Rust Axum(experimental): port와 wiring 규칙을 `lang/rust-axum.md`에서 새 skill `lang/rust-axum-ports.md`로 옮겼다. 새 skill에는 두 규칙을 더했다. 데이터베이스, 네트워크, 파일에 닿는 port는 async로 두고 use case가 `.await`한다. async 경로에서는 blocking I/O나 긴 CPU 작업을 `spawn_blocking`으로 보내고, `std::sync::Mutex` guard를 `.await` 너머로 쥐지 않는다.
+- `rust-axum-hexagonal`의 규칙, skeleton, 예제에서 구현이 하나뿐인 inbound port(`provided/Calculate`)를 뺐다. web adapter가 `Arc<CalculateService>`를 쥐고 `handle`을 직접 부르며, command·result·error 타입은 `application/src/service/`의 service 옆에 둔다. 500 테스트는 대역 service 대신 실패하거나 panic하는 `TransactionRunner`를 진짜 service에 붙여 확인한다. 테스트 수는 39개 그대로다. CQRS 예제는 `oop/cqrs.md`대로 `command/`·`query/` port를 유지한다. 옛 skeleton으로 만든 프로젝트는 그대로 동작한다.
+
 ## [1.20.0] - 2026-12-16
 
 ### Changed

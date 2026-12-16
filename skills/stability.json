@@ -36,6 +36,7 @@
     "skills/lang/kotlin-spring.md",
     "skills/lang/typescript-nestjs.md",
     "skills/lang/rust-axum.md",
+    "skills/lang/rust-axum-ports.md",
     "skills/skeleton/lint-enforcement-typescript.md",
     "skills/skeleton/lint-enforcement-rust.md",
     "skills/workflow/consult.md",

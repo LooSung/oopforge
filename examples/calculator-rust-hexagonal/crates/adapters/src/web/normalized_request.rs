@@ -1,4 +1,4 @@
-use application::provided::CalculateCommand;
+use application::service::CalculateCommand;
 use domain::Operator;
 
 use super::calculate_request::CalculateRequest;

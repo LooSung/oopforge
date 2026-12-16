@@ -1,7 +1,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use application::provided::Calculate;
+use application::service::CalculateService;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
@@ -21,7 +21,7 @@ struct ApiDoc;
 
 /// The last `layer` is the outermost: the correlation and audit middleware must see the 500
 /// that the panic layer makes.
-pub fn router(calculate: Arc<dyn Calculate>, audit: Arc<InMemoryAuditAdapter>) -> Router {
+pub fn router(calculate: Arc<CalculateService>, audit: Arc<InMemoryAuditAdapter>) -> Router {
     let handler = Arc::new(IdempotentCalculationHandler::new(calculate));
     let (routes, api) =
         OpenApiRouter::<Arc<IdempotentCalculationHandler>>::with_openapi(ApiDoc::openapi())
