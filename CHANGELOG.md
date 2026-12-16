@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `AGENTS.md` Checks: `lint-skills.sh` 주석을 스크립트가 실제로 하는 일에 맞췄다. `AGENTS.md`에서는 `skills/` 아래 경로만 존재를 확인하고(`docs/`, `scripts/` 경로는 보지 않는다), 플러그인 매니페스트 JSON과 버전 일치도 검사한다.
+
 ## [1.24.0] - 2026-12-16
 
 ### Changed
