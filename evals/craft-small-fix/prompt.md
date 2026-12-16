@@ -3,7 +3,7 @@ max_turns: 10
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-Use OOPforge craft: members can borrow at most 3 books, but the check lets a 4th loan through. Fix it. This session cannot edit files, so reply with the change.
+Use DomainForge craft: members can borrow at most 3 books, but the check lets a 4th loan through. Fix it. This session cannot edit files, so reply with the change.
 
 `app/domain/loan/member.py`:
 

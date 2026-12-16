@@ -115,7 +115,7 @@ class RuleCatalog:
         "/build/", "/dist/", "/target/", "/node_modules/",
         "/.venv/", "/__pycache__/", "/vendor/",
         "/examples/",  # runnable references, deliberately illustrate patterns
-        "/.oopforge-reviewer/",
+        "/.domainforge-reviewer/",
     )
 
     @staticmethod

@@ -25,7 +25,7 @@ code changes.
 ## Startup
 
 1. Confirm the target project and resolve user paths against it.
-2. Read the request and only the code, project rules, and OOPforge skills needed
+2. Read the request and only the code, project rules, and DomainForge skills needed
    to support the answer.
 3. Select one mode using the priority below.
 4. Begin with `Mode: <mode> | Write permission: <scope>` using the exact
@@ -85,10 +85,10 @@ Write permission: none.
 Input: a target and optional review scope.
 
 Consult Review covers a design, a code area, or a question about existing code.
-For one finished diff, branch, or pull request, recommend `/oopforge:review`
+For one finished diff, branch, or pull request, recommend `/domainforge:review`
 (`workflow/review.md`) instead and stop.
 
-Read the target project's rules first. Load only relevant OOPforge Hard Rules,
+Read the target project's rules first. Load only relevant DomainForge Hard Rules,
 anti-patterns, and `docs/reference/reviewer-checklist.md` sections.
 
 Output:
@@ -107,7 +107,7 @@ Choose the destination in this order:
 
 1. the user's explicit path;
 2. an existing project technical spec or template;
-3. the current approved OOPforge workflow artifact;
+3. the current approved DomainForge workflow artifact;
 4. `docs/<feature>/tech-spec.md` when the user explicitly requested a new tech
    spec and the project has no convention.
 
@@ -134,7 +134,7 @@ ordinary validation, risks, and review on the normal Consult path.
 - Never write a document without explicit document wording.
 - Never manufacture evidence or present inference as observed fact.
 - Never collapse required workflow stages or their human checkpoints.
-- Never widen OOPforge beyond its supported backend scope.
+- Never widen DomainForge beyond its supported backend scope.
 
 ## Completion
 

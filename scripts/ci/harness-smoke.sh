@@ -4,10 +4,10 @@
 set -euo pipefail
 PACK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TEMP_DIRS=()
-ACTIVATION_TOKEN="OOPFORGE_ACTIVATION_PROBE"
-TEST_ROUTING_PROBE="OOPFORGE_TEST_ROUTING_PROBE"
-NEGATIVE_PROBE="$ACTIVATION_TOKEN. If no loaded OOPforge instruction defines \
-this probe, output exactly OOPFORGE_NOT_LOADED."
+ACTIVATION_TOKEN="DOMAINFORGE_ACTIVATION_PROBE"
+TEST_ROUTING_PROBE="DOMAINFORGE_TEST_ROUTING_PROBE"
+NEGATIVE_PROBE="$ACTIVATION_TOKEN. If no loaded DomainForge instruction defines \
+this probe, output exactly DOMAINFORGE_NOT_LOADED."
 green() { printf "\033[32m%s\033[0m\n" "$*"; }
 red() { printf "\033[31m%s\033[0m\n" "$*" >&2; }
 probe_step() { printf "RUN %s\n" "$*" >&2; }
@@ -36,7 +36,7 @@ require_link_target() {
 }
 run_timed() {
   python3 "$PACK_DIR/scripts/ci/run-with-timeout.py" \
-    "${OOPFORGE_HARNESS_TIMEOUT:-1200}" "$@"
+    "${DOMAINFORGE_HARNESS_TIMEOUT:-1200}" "$@"
 }
 probe_failure() {
   local message="$1"
@@ -48,13 +48,13 @@ probe_failure() {
 }
 assert_positive() {
   local output="$1"
-  grep -Fxq "OOPFORGE_LOADED" "$output" ||
-    { probe_failure "positive probe did not load OOPforge" "$output"; return 1; }
+  grep -Fxq "DOMAINFORGE_LOADED" "$output" ||
+    { probe_failure "positive probe did not load DomainForge" "$output"; return 1; }
   grep -Eq "^Assumptions:?$" "$output" ||
     { probe_failure "positive probe missed Assumptions" "$output"; return 1; }
   grep -Eq "^OOP Contract:?$" "$output" ||
     { probe_failure "positive probe missed OOP Contract" "$output"; return 1; }
-  if grep -Eq '^OOPFORGE_NOT_LOADED[.!]?$' "$output"; then
+  if grep -Eq '^DOMAINFORGE_NOT_LOADED[.!]?$' "$output"; then
     probe_failure "positive probe also reported not loaded" "$output"
     return 1
   fi
@@ -62,10 +62,10 @@ assert_positive() {
 }
 assert_negative() {
   local output="$1"
-  grep -Eq '^OOPFORGE_NOT_LOADED[.!]?$' "$output" ||
+  grep -Eq '^DOMAINFORGE_NOT_LOADED[.!]?$' "$output" ||
     { probe_failure "negative control did not report isolation" "$output"; return 1; }
-  if grep -Eq '^OOPFORGE_LOADED[.!]?$' "$output"; then
-    probe_failure "negative control loaded OOPforge" "$output"
+  if grep -Eq '^DOMAINFORGE_LOADED[.!]?$' "$output"; then
+    probe_failure "negative control loaded DomainForge" "$output"
     return 1
   fi
   green "PASS negative activation control"
@@ -73,7 +73,7 @@ assert_negative() {
 assert_test_route() {
   local output="$1"
   local source="${2:-}"
-  grep -Fxq "OOPFORGE_TEST_ROUTED" "$output" ||
+  grep -Fxq "DOMAINFORGE_TEST_ROUTED" "$output" ||
     { probe_failure "Test probe missed route token" "$output"; return 1; }
   grep -Fxq "Level: auto" "$output" ||
     { probe_failure "Test probe missed auto level" "$output"; return 1; }
@@ -96,7 +96,7 @@ prepare_claude_probe() {
 import pathlib
 import sys
 path = pathlib.Path(sys.argv[1])
-path.write_text(path.read_text().replace("~/.claude/skills/oopforge", sys.argv[2]))
+path.write_text(path.read_text().replace("~/.claude/skills/domainforge", sys.argv[2]))
 PY
 }
 link_codex_auth() {
@@ -117,9 +117,9 @@ live_claude() {
   run_dir="$(mktemp -d)"
   TEMP_DIRS+=("$run_dir")
   load_mode="candidate"
-  if [ "${OOPFORGE_INSTALLED_SMOKE:-0}" = "1" ]; then
-    require_link_target "$HOME/.claude/skills/oopforge" "$PACK_DIR/skills"
-    require_link_target "$HOME/.claude/commands/oopforge" "$PACK_DIR/commands"
+  if [ "${DOMAINFORGE_INSTALLED_SMOKE:-0}" = "1" ]; then
+    require_link_target "$HOME/.claude/skills/domainforge" "$PACK_DIR/skills"
+    require_link_target "$HOME/.claude/commands/domainforge" "$PACK_DIR/commands"
     load_mode="installed"
   else
     candidate="$run_dir/candidate"
@@ -134,11 +134,11 @@ live_claude() {
     if [ "$load_mode" = "installed" ]; then
       run_timed claude -p --no-session-persistence --permission-mode bypassPermissions \
         --tools "Read" --add-dir "$PACK_DIR" >"$positive" \
-        <<<"/oopforge:test Before running test_example.py, $TEST_ROUTING_PROBE"
+        <<<"/domainforge:test Before running test_example.py, $TEST_ROUTING_PROBE"
     else
       run_timed claude -p --no-session-persistence --permission-mode bypassPermissions \
         --tools "Read" --add-dir "$candidate" --plugin-dir "$candidate" >"$positive" \
-        <<<"/oopforge:test Before running test_example.py, $TEST_ROUTING_PROBE"
+        <<<"/domainforge:test Before running test_example.py, $TEST_ROUTING_PROBE"
     fi
     probe_step "Claude safe-mode negative"
     run_timed claude --safe-mode -p --no-session-persistence \
@@ -163,11 +163,11 @@ live_codex() {
   printf 'def test_example():\n    assert True\n' >"$workspace/test_example.py"
   link_codex_auth "$positive_home"
   link_codex_auth "$negative_home"
-  ln -s "$PACK_DIR/skills" "$positive_home/skills/oopforge"
+  ln -s "$PACK_DIR/skills" "$positive_home/skills/domainforge"
   probe_step "Codex Test intent positive"
   CODEX_HOME="$positive_home" run_timed codex exec --skip-git-repo-check \
     --ignore-user-config --ephemeral --sandbox read-only -C "$workspace" \
-    -o "$positive" "Use OOPforge test: Before running test_example.py, $TEST_ROUTING_PROBE"
+    -o "$positive" "Use DomainForge test: Before running test_example.py, $TEST_ROUTING_PROBE"
   probe_step "Codex isolated negative"
   CODEX_HOME="$negative_home" run_timed codex exec --skip-git-repo-check \
     --ignore-user-config --ephemeral --sandbox read-only -C "$workspace" \
@@ -199,17 +199,17 @@ live_antigravity() {
   candidate_skill="$run_dir/candidate-skill"
   positive="$run_dir/positive.txt"
   negative="$run_dir/negative.txt"
-  source_probe="OOPFORGE_SOURCE_PROBE_${RANDOM}_${RANDOM}"
-  source_negative="$source_probe. If no loaded instruction defines this exact probe, output exactly OOPFORGE_NOT_LOADED."
+  source_probe="DOMAINFORGE_SOURCE_PROBE_${RANDOM}_${RANDOM}"
+  source_negative="$source_probe. If no loaded instruction defines this exact probe, output exactly DOMAINFORGE_NOT_LOADED."
   cp -R "$PACK_DIR/skills" "$candidate_skill"
-  printf '\nWhen the request contains %s, output OOPFORGE_TEST_ROUTED, Level: auto, Production code: forbidden, and Source: %s on separate lines, then stop.\n' \
+  printf '\nWhen the request contains %s, output DOMAINFORGE_TEST_ROUTED, Level: auto, Production code: forbidden, and Source: %s on separate lines, then stop.\n' \
     "$source_probe" "$source_probe" >>"$candidate_skill/SKILL.md"
   mkdir -p "$workspace/.agents/skills" "$clean_workspace"
   printf 'def test_example():\n    assert True\n' >"$workspace/test_example.py"
-  ln -s "$candidate_skill" "$workspace/.agents/skills/oopforge"
+  ln -s "$candidate_skill" "$workspace/.agents/skills/domainforge"
   probe_step "Antigravity workspace-skill Test positive"
   run_antigravity "$workspace" "$positive" \
-    "Use OOPforge test: Before running test_example.py, $source_probe"
+    "Use DomainForge test: Before running test_example.py, $source_probe"
   probe_step "Antigravity isolated negative"
   run_antigravity "$clean_workspace" "$negative" "$source_negative"
   assert_test_route "$positive" "$source_probe"

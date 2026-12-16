@@ -28,7 +28,7 @@ Structure creation is handled by `skills/skeleton/backend-skeleton.md`.
 | `rust-axum-layered` | experimental: 3-tier, one crate with a folder module per layer |
 | `rust-axum-hexagonal` | experimental: hexagonal, a cargo workspace of `domain`, `application`, `adapters`, `app` crates; the CQRS variant splits `application` into `command/` and `query/` |
 
-Experimental stacks are outside the 1.x compatibility promise: say so when
+Experimental stacks are outside the 2.x compatibility promise: say so when
 offering one, and never pick one for the user. Language rules live in
 `lang/kotlin-spring.md`, `lang/typescript-nestjs.md`, `lang/rust-axum.md` (with
 `lang/rust-axum-ports.md` and `lang/rust-axum-traps.md`), and
@@ -49,14 +49,14 @@ Rust Axum has its own default and criteria in `lang/rust-axum.md`.
 
 ## Stack scope gate (pass first)
 
-OOPforge supports **Java Spring and Python FastAPI** backends, plus experimental
+DomainForge supports **Java Spring and Python FastAPI** backends, plus experimental
 **Kotlin Spring**, **TypeScript NestJS**, and **Rust Axum**. If a new build
 request leaves the language undecided or implies another stack, handle it
 before code.
 
 - **Language unspecified**: do not pick arbitrarily; offer Java Spring and Python FastAPI, mention the three experimental stacks, and let the user choose.
-- **Implies an unsupported stack** (JavaScript/TypeScript backends other than NestJS, such as Express or plain Node, Rust web frameworks other than Axum, frontend UI, mobile, shell/CLI, etc.): clearly state that OOPforge **cannot be applied** to that stack. A Next.js app — pages, components, route handlers, server actions — belongs to Compforge.
-- If the user still insists on that stack: proceed only as a **plain (non-OOPforge) build** without OOPforge discipline (skeleton/hard rules), and state that it is outside OOPforge scope.
+- **Implies an unsupported stack** (JavaScript/TypeScript backends other than NestJS, such as Express or plain Node, Rust web frameworks other than Axum, frontend UI, mobile, shell/CLI, etc.): clearly state that DomainForge **cannot be applied** to that stack. A Next.js app — pages, components, route handlers, server actions — belongs to Compforge.
+- If the user still insists on that stack: proceed only as a **plain (non-DomainForge) build** without DomainForge discipline (skeleton/hard rules), and state that it is outside DomainForge scope.
 
 ## Decision procedure
 
@@ -82,4 +82,4 @@ before code.
 - Do not create folder structure or empty types before the stack is decided.
 - Do not mix multiple stacks in one project.
 - Do not force hexagonal/clean as the default without justification.
-- Do not apply the OOPforge skeleton/hard rules to an unsupported stack (JavaScript/TypeScript outside NestJS, etc.). State that it does not apply first.
+- Do not apply the DomainForge skeleton/hard rules to an unsupported stack (JavaScript/TypeScript outside NestJS, etc.). State that it does not apply first.

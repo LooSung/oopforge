@@ -1,6 +1,6 @@
 # Calculator Kotlin Layered Example
 
-Minimal **Spring Boot 3-tier (layered)** reference for OOPforge in Kotlin — the `calculate` use case across `controller / service / repository / domain`, no database (in-memory).
+Minimal **Spring Boot 3-tier (layered)** reference for DomainForge in Kotlin — the `calculate` use case across `controller / service / repository / domain`, no database (in-memory).
 
 A Kotlin port of [`calculator-java-layered`](../calculator-java-layered/): same HTTP contract, same JSON field names, same tests. For ports & adapters, see [`calculator-kotlin-hexagonal`](../calculator-kotlin-hexagonal/).
 
@@ -10,7 +10,7 @@ and the controller goes through the service — never straight to the repository
 ## Layout
 
 ```text
-com/oopforge/example/layered/calculator/
+com/domainforge/example/layered/calculator/
 ├── controller/   CalculatorController · dto/ (CalculateRequest, CalculationResponse)
 ├── service/      CalculatorService
 ├── repository/   CalculationRepository · InMemoryCalculationRepository
@@ -37,7 +37,7 @@ The layer rules can also be checked without Gradle, from the repository root:
 
 ```bash
 python3 scripts/ci/archlint.py layered \
-  examples/calculator-kotlin-layered/src/main/kotlin/com/oopforge/example/layered/calculator
+  examples/calculator-kotlin-layered/src/main/kotlin/com/domainforge/example/layered/calculator
 ```
 
 ## Kotlin notes
@@ -77,10 +77,10 @@ The same non-null typing also rejects a missing `operator` with `400`; in Java t
 `null` reaches `Objects.requireNonNull` in `Calculation.perform` and fails with
 `500`.
 
-## OOPforge
+## DomainForge
 
 ```text
-/oopforge:craft calculate use case in Kotlin + Spring Boot, layered
+/domainforge:craft calculate use case in Kotlin + Spring Boot, layered
 ```
 
 See [examples/README.md](../README.md) for the full calculator family.

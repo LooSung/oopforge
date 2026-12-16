@@ -5,7 +5,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 }
 
-group = "com.oopforge.example"
+group = "com.domainforge.example"
 version = "0.1.0"
 
 java {

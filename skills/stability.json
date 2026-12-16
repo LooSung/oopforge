@@ -1,5 +1,5 @@
 {
-  "schema": "oopforge.skill-stability.v1",
+  "schema": "domainforge.skill-stability.v1",
   "stable": [
     "skills/SKILL.md",
     "skills/lang/backend-stack.md",

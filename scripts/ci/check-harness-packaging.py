@@ -26,7 +26,7 @@ def check_stability(root: pathlib.Path) -> None:
     )
     assert len(listed) == len(set(listed)), "stability registry has duplicates"
     assert sorted(listed) == actual, "skill stability registry differs from files"
-    assert registry["schema"] == "oopforge.skill-stability.v1"
+    assert registry["schema"] == "domainforge.skill-stability.v1"
     for status in ("stable", "experimental"):
         for relative in registry[status]:
             frontmatter = (root / relative).read_text().split("---", 2)[1]
@@ -71,7 +71,7 @@ def check_activation_probes(root: pathlib.Path) -> None:
     )
     for relative in paths:
         content = (root / relative).read_text()
-        assert "OOPFORGE_ACTIVATION_PROBE" in content, f"missing probe: {relative}"
+        assert "DOMAINFORGE_ACTIVATION_PROBE" in content, f"missing probe: {relative}"
 
 
 def check_contract(root: pathlib.Path, relative: str, markers: tuple[str, ...]) -> None:
@@ -107,7 +107,7 @@ def check_contracts(root: pathlib.Path) -> None:
     check_contract(
         root,
         "skills/workflow/test.md",
-        ("OOPFORGE_TEST_ROUTING_PROBE", "Production code: forbidden", "E2E requires"),
+        ("DOMAINFORGE_TEST_ROUTING_PROBE", "Production code: forbidden", "E2E requires"),
     )
     check_contract(
         root,
@@ -160,14 +160,14 @@ def check_contracts(root: pathlib.Path) -> None:
         root,
         "skills/SKILL.md",
         (
-            "/oopforge:review",
-            "Use OOPforge review:",
+            "/domainforge:review",
+            "Use DomainForge review:",
             "workflow/review.md",
-            "/oopforge:test",
-            "Use OOPforge test:",
+            "/domainforge:test",
+            "Use DomainForge test:",
             "workflow/test.md",
-            "/oopforge:jira",
-            "Use OOPforge jira:",
+            "/domainforge:jira",
+            "Use DomainForge jira:",
             "workflow/jira-card.md",
             "workflow/jira-children.md",
         ),
@@ -212,7 +212,7 @@ def check_command_load_paths(root: pathlib.Path) -> None:
     """
     import re
 
-    link = "~/.claude/skills/oopforge/workflow/"
+    link = "~/.claude/skills/domainforge/workflow/"
     plugin = "${CLAUDE_PLUGIN_ROOT}/skills/workflow/"
     for command in sorted((root / "commands").glob("*.md")):
         text = command.read_text()

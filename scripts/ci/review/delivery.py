@@ -15,7 +15,7 @@ from typing import Any, Dict
 from .model import ReviewReport
 
 # Stable marker lets the workflow find and UPDATE its own comment (idempotent).
-COMMENT_MARKER = "<!-- oopforge-domain-review -->"
+COMMENT_MARKER = "<!-- domainforge-domain-review -->"
 
 
 def _clean_summary() -> list[str]:
@@ -57,7 +57,7 @@ def _finding_footer() -> list[str]:
 
 
 def summary_markdown(report: ReviewReport) -> str:
-    lines = [COMMENT_MARKER, "## OOPforge domain review"]
+    lines = [COMMENT_MARKER, "## DomainForge domain review"]
     findings = sorted(
         report.findings,
         key=lambda f: (f.location.path, f.location.lines.start, f.rule_id),
@@ -89,7 +89,7 @@ def _correction_lines(report: ReviewReport) -> list[str]:
 
 
 def correction_prompt(report: ReviewReport) -> str:
-    return "\n".join(["# OOPforge domain-review correction", ""] + _correction_lines(report))
+    return "\n".join(["# DomainForge domain-review correction", ""] + _correction_lines(report))
 
 
 def _finding_dicts(report: ReviewReport) -> list[Dict[str, Any]]:
@@ -108,7 +108,7 @@ def _finding_dicts(report: ReviewReport) -> list[Dict[str, Any]]:
 
 def machine_findings(report: ReviewReport) -> Dict[str, Any]:
     return {
-        "schema": "oopforge.domain-review.v1",
+        "schema": "domainforge.domain-review.v1",
         "base_ref": report.base_ref,
         "head_ref": report.head_ref,
         "verdict": {

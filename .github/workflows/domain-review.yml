@@ -1,6 +1,6 @@
 name: Domain Review
 
-# Read-only OOPforge domain review.
+# Read-only DomainForge domain review.
 # Comments new or worsened hard-rule, antipattern, and archlint findings
 # on the changed surface. Non-blocking: never fails the check or edits code.
 # Posts one summary comment (idempotent), uploads findings JSON, and a
@@ -54,7 +54,7 @@ jobs:
           script: |
             const fs = require('fs');
             const body = fs.readFileSync('review-summary.md', 'utf8');
-            const marker = '<!-- oopforge-domain-review -->';
+            const marker = '<!-- domainforge-domain-review -->';
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
             const comments = await github.paginate(

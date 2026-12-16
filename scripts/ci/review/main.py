@@ -62,7 +62,7 @@ def review_pull_request(base: str, head: str, root: str) -> ReviewReport:
 
 
 def _parse_args(argv):
-    p = argparse.ArgumentParser(description="OOPforge read-only PR domain review.")
+    p = argparse.ArgumentParser(description="DomainForge read-only PR domain review.")
     p.add_argument("--base", required=True, help="base ref (e.g. origin/main)")
     p.add_argument("--head", default="HEAD", help="head ref (default HEAD)")
     p.add_argument("--root", default=".", help="repository root")

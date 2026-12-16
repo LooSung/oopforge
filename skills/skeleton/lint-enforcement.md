@@ -30,8 +30,8 @@ template**, then change only its package names.
 |---|---|---|
 | Python layered | `examples/calculator-python-layered/.importlinter` | layer direction; no direct router-to-repository import |
 | Python hexagonal | `examples/calculator-python-hexagonal/.importlinter` | domain independence; application independence; no presentation-to-infrastructure import |
-| Java layered | `examples/calculator-java-layered/src/test/java/com/oopforge/example/layered/calculator/ArchitectureTest.java` | layer direction; service-only repository access; framework-free domain |
-| Java hexagonal | `examples/calculator-java-hexagonal/src/test/java/com/oopforge/example/calculator/ArchitectureTest.java` | framework-free domain; application-to-adapter ban |
+| Java layered | `examples/calculator-java-layered/src/test/java/com/domainforge/example/layered/calculator/ArchitectureTest.java` | layer direction; service-only repository access; framework-free domain |
+| Java hexagonal | `examples/calculator-java-hexagonal/src/test/java/com/domainforge/example/calculator/ArchitectureTest.java` | framework-free domain; application-to-adapter ban |
 
 ## Python — import-linter
 
@@ -160,11 +160,11 @@ noClasses()
 
 ## CI and blocking policy
 
-- In OOPforge itself, `lint`, `arch-lint`, and `examples` are repository
+- In DomainForge itself, `lint`, `arch-lint`, and `examples` are repository
   blocking gates. `arch-lint` runs import-linter for both plain Python layered
   and hexagonal examples; `examples` runs ArchUnit through Gradle tests.
 - The adopter template
-  `templates/github/oopforge-domain-review.yml` is **non-blocking by default**.
+  `templates/github/domainforge-domain-review.yml` is **non-blocking by default**.
   It posts findings and artifacts with a neutral verdict.
 - Adopter blocking is **opt-in**: run the copied import-linter contract or
   ArchUnit test in CI and mark that concrete lint/test job as required in

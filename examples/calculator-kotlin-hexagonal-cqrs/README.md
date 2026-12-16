@@ -51,7 +51,7 @@ curl http://localhost:8080/api/v1/calculations/history
 
 ```bash
 python3 scripts/ci/archlint.py cqrs \
-  examples/calculator-kotlin-hexagonal-cqrs/src/main/kotlin/com/oopforge/example/calculator
+  examples/calculator-kotlin-hexagonal-cqrs/src/main/kotlin/com/domainforge/example/calculator
 ```
 
 ## Kotlin notes
@@ -85,10 +85,10 @@ rejected with `400`; in Java the `null` reaches `Objects.requireNonNull` in
 `Calculation.perform` and fails with `500`. A missing operand still becomes `0.0`,
 as in Java, because Kotlin `Double` compiles to a JVM primitive.
 
-## OOPforge
+## DomainForge
 
 ```text
-/oopforge:craft calculator with history in Kotlin + Spring Boot, hexagonal + CQRS
+/domainforge:craft calculator with history in Kotlin + Spring Boot, hexagonal + CQRS
 ```
 
 See [`skills/oop/cqrs.md`](../../skills/oop/cqrs.md) and [examples/README.md](../README.md) for the full calculator family.

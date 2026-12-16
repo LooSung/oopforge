@@ -26,12 +26,12 @@ jobs:
         # examples use domain/application/adapter and must not be linted here.
         run: |
           python3 scripts/ci/archlint.py layered \
-            examples/calculator-java-layered/src/main/java/com/oopforge/example/layered/calculator
+            examples/calculator-java-layered/src/main/java/com/domainforge/example/layered/calculator
 
       - name: Enforce layered layout on the layered Kotlin example
         run: |
           python3 scripts/ci/archlint.py layered \
-            examples/calculator-kotlin-layered/src/main/kotlin/com/oopforge/example/layered/calculator
+            examples/calculator-kotlin-layered/src/main/kotlin/com/domainforge/example/layered/calculator
 
       - name: Enforce layered layout on the layered TypeScript NestJS example
         run: |
@@ -51,9 +51,9 @@ jobs:
           python3 scripts/ci/archlint.py cqrs \
             examples/calculator-python-hexagonal-cqrs/app
           python3 scripts/ci/archlint.py cqrs \
-            examples/calculator-java-hexagonal-cqrs/src/main/java/com/oopforge/example/calculator
+            examples/calculator-java-hexagonal-cqrs/src/main/java/com/domainforge/example/calculator
           python3 scripts/ci/archlint.py cqrs \
-            examples/calculator-kotlin-hexagonal-cqrs/src/main/kotlin/com/oopforge/example/calculator
+            examples/calculator-kotlin-hexagonal-cqrs/src/main/kotlin/com/domainforge/example/calculator
           python3 scripts/ci/archlint.py cqrs examples/calculator-typescript-nestjs-hexagonal-cqrs/src
           python3 scripts/ci/archlint.py cqrs \
             examples/calculator-rust-hexagonal-cqrs/crates/application/src

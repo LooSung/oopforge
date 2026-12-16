@@ -69,7 +69,7 @@ warn_required_dynamic_aliases = true
 Run `python -m mypy` as a blocking CI step before `pytest`. Type-check
 production code and tests together: fixtures, fakes, and negative tests are part
 of the executable contract. A legacy adopter may stage the migration, but a new
-OOPforge project does not exclude tests from its completed type gate.
+DomainForge project does not exclude tests from its completed type gate.
 
 ## Boundary tests
 

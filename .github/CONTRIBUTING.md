@@ -1,6 +1,6 @@
-# Contributing to OOPforge
+# Contributing to DomainForge
 
-Thanks for considering a contribution. OOPforge values **small, opinionated, measurable** additions over broad refactors. Read this once before opening your first PR.
+Thanks for considering a contribution. DomainForge values **small, opinionated, measurable** additions over broad refactors. Read this once before opening your first PR.
 
 ## What kind of contributions we love
 
@@ -35,8 +35,8 @@ Typo fixes and obvious bug fixes can skip this step.
 ### 2. Set up locally
 
 ```bash
-git clone https://github.com/LooSung/oopforge.git
-cd oopforge
+git clone https://github.com/LooSung/domainforge.git
+cd domainforge
 ./scripts/setup/install.sh         # links this checkout into Claude/Codex
 ./scripts/setup/doctor.sh          # verifies links
 ```
@@ -106,7 +106,7 @@ Conventional Commits style:
 ```
 docs(oop): clarify domain-model rules
 fix(skeleton): correct java-spring-layered package path
-docs(readme): clarify /oopforge:craft examples
+docs(readme): clarify /domainforge:craft examples
 chore(ci): bump lint script
 ```
 

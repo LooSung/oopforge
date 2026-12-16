@@ -1,4 +1,4 @@
-# OOPforge documentation
+# DomainForge documentation
 
 Use this index to find the smallest document for the job.
 
@@ -30,4 +30,4 @@ Use this index to find the smallest document for the job.
 
 Agent-facing canonical instructions remain under [`../skills/`](../skills/); the
 entry point is [`../skills/SKILL.md`](../skills/SKILL.md). Notes for agents
-changing OOPforge itself, including the Hard Rules, are in [`../AGENTS.md`](../AGENTS.md).
+changing DomainForge itself, including the Hard Rules, are in [`../AGENTS.md`](../AGENTS.md).

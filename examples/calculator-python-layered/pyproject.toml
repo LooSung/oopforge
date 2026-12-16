@@ -1,7 +1,7 @@
 [project]
 name = "calculator-python-layered-example"
 version = "0.1.0"
-description = "OOPforge reference: FastAPI 3-tier layered calculator"
+description = "DomainForge reference: FastAPI 3-tier layered calculator"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.136.3",

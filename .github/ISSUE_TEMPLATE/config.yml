@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Question or discussion
-    url: https://github.com/LooSung/oopforge/discussions
+    url: https://github.com/LooSung/domainforge/discussions
     about: Ask a question, share an idea, or discuss design choices.
   - name: Read the contributing guide
-    url: https://github.com/LooSung/oopforge/blob/main/.github/CONTRIBUTING.md
+    url: https://github.com/LooSung/domainforge/blob/main/.github/CONTRIBUTING.md
     about: Before opening an issue, check the contributing guide.

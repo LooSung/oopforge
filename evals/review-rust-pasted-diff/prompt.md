@@ -3,7 +3,7 @@ max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-Use OOPforge review on this pasted diff of a Rust Axum service. Do not edit any files.
+Use DomainForge review on this pasted diff of a Rust Axum service. Do not edit any files.
 
 ```diff
 --- /dev/null

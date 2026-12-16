@@ -69,7 +69,7 @@ After context compaction, read this file and the current stage's file again.
   - `refactor` — a named smell for stage 3. `test` — a gap for stage 4.
 - When the harness cannot start an agent, write `Review: not run — <why>` and
   name the Review command for a new session. When `AGENTS.md` contains
-  `OOPforge independent review: off`, write `Review: off`.
+  `DomainForge independent review: off`, write `Review: off`.
 
 ### 3. Refactor — only when earned
 

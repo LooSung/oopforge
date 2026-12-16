@@ -3,7 +3,7 @@ max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-Use OOPforge review on this pasted diff of a FastAPI service. Do not edit any files.
+Use DomainForge review on this pasted diff of a FastAPI service. Do not edit any files.
 
 ```diff
 --- a/app/adapter/inbound/web/loan_controller.py

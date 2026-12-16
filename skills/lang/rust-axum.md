@@ -1,6 +1,6 @@
 ---
 name: rust-axum
-description: Express the OOPforge Hard Rules in a Rust Axum backend — layered by default, crate or module boundaries, Java/OOP terms in their Rust form, private domain fields behind a Result factory, newtype IDs, enums with behaviour, and one error-to-HTTP contract. Ports and wiring are in lang/rust-axum-ports.md; the Axum traps and check blind spots are in lang/rust-axum-traps.md.
+description: Express the DomainForge Hard Rules in a Rust Axum backend — layered by default, crate or module boundaries, Java/OOP terms in their Rust form, private domain fields behind a Result factory, newtype IDs, enums with behaviour, and one error-to-HTTP contract. Ports and wiring are in lang/rust-axum-ports.md; the Axum traps and check blind spots are in lang/rust-axum-traps.md.
 tags: [rust, axum, domain, validation]
 stability: experimental
 ---
@@ -11,7 +11,7 @@ stability: experimental
 
 Use this with `skeleton/backend-skeleton.md` for a `rust-axum-*` stack. The
 stack is **experimental**: the references, `archlint.py`, the domain review,
-the cargo boundary tests, and Clippy cover it, but it sits outside the 1.x
+the cargo boundary tests, and Clippy cover it, but it sits outside the 2.x
 compatibility promise. Enforcement is in `skeleton/lint-enforcement-rust.md`;
 ports and wiring are in `lang/rust-axum-ports.md`; the Axum traps and what the
 checks cannot see are in `lang/rust-axum-traps.md`.

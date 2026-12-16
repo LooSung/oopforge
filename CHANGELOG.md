@@ -6,6 +6,16 @@
 
 ## [Unreleased]
 
+### Changed (Breaking)
+
+- **이름을 OOPforge에서 DomainForge로 바꿨다.** 지원 언어가 Java·Python·Kotlin·NestJS·Rust로 늘어 "OOP"가 팩의 핵심(DDD 전술 설계, layered/hexagonal 구조, 단계별 흐름)을 가리키지 못했다. 규칙과 workflow는 그대로이고, "OOP Contract", `skills/oop/`, `principles/oop-discipline.md` 같은 개념 이름도 그대로다.
+- 바뀐 이름: 저장소 `LooSung/domainforge`, plugin과 marketplace 항목 `domainforge`, 명령 `/domainforge:*`, Codex·Antigravity 호출 `Use DomainForge …`, 설치 위치 `~/.domainforge`, 하네스 링크 `~/.claude/skills/domainforge`·`~/.claude/commands/domainforge`·`~/.codex/skills/domainforge`·`~/.gemini/config/skills/domainforge`, 활성화 프로브 `DOMAINFORGE_ACTIVATION_PROBE`/`DOMAINFORGE_LOADED`, 환경 변수 `DOMAINFORGE_HOME`·`DOMAINFORGE_REPO_URL`·`DOMAINFORGE_BRANCH`, 예제 패키지 `com.domainforge.example`, 레지스트리 schema `domainforge.skill-stability.v1`, proof schema `domainforge.proof-evaluation.v2`.
+- 옛 이름은 호환 없이 바로 끊었다. `/oopforge:*`, `~/.oopforge`, `OOPFORGE_*`는 더 이상 동작하지 않고 `install.sh update`는 옛 링크를 지우지 않는다. 옛 링크와 clone을 지우고 새로 설치하는 순서(이미 2.0.0으로 pull된 `~/.oopforge`도 포함)는 `docs/setup/install.md`의 "Upgrade from OOPforge 1.x"에 있다. FuseForge는 0.18.0 이상이 필요하다.
+- domain review가 PR에 남기는 요약 댓글의 표지가 `<!-- domainforge-domain-review -->`로 바뀌어, 이미 요약 댓글이 있는 PR에는 새 댓글이 하나 더 달린다.
+- 재사용 domain review workflow의 입력이 `oopforge_ref`에서 `domainforge_ref`로 바뀌었다. `templates/github/domainforge-domain-review.yml`은 v2.0.0을 가리킨다. GitHub Actions `uses:`는 저장소 이름 변경 redirect를 믿지 말고 `LooSung/domainforge`로 고친다.
+- **명령 예산** — 명령 본문의 이름이 한 번에 3바이트씩 늘어 네 명령이 예산을 넘었다. 새 크기 바로 위 100단위로 올렸다: craft 20800→20900, refactor 19200→19300, test 12500→12600, crucible 12000→12100 (실측 20830, 19235, 12542, 12030). 늘어난 내용은 이름뿐이다.
+- 호환 약속(`docs/reference/support-scope.md`, 실험 스택 안내)이 1.x에서 2.x로 바뀌었다. 날짜가 붙은 기록(이전 CHANGELOG 항목, `docs/releases/`, `docs/verification/`, `docs/proof/results/`, `docs/assets/craft-demo.cast`)은 당시 이름 OOPforge를 그대로 둔다.
+
 ### Changed
 
 - `AGENTS.md` Checks: `lint-skills.sh` 주석을 스크립트가 실제로 하는 일에 맞췄다. `AGENTS.md`에서는 `skills/` 아래 `.md` 경로만 존재를 확인하고(`docs/`, `scripts/` 경로는 보지 않는다), 두 `plugin.json`의 JSON 문법·버전 일치와 `.claude-plugin/plugin.json`의 경로도 검사한다.

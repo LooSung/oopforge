@@ -1,6 +1,6 @@
-# OOPforge support scope
+# DomainForge support scope
 
-This document records the currently tested OOPforge scope. It is a compatibility
+This document records the currently tested DomainForge scope. It is a compatibility
 guide for a skill pack, not a hosted-service SLA.
 
 ## Supported backend scope
@@ -16,7 +16,7 @@ guide for a skill pack, not a hosted-service SLA.
 
 These stacks have runnable layered, hexagonal, and hexagonal CQRS references,
 `archlint.py` and domain-review coverage, and a second standard tool, but sit
-outside the 1.x compatibility promise until promoted:
+outside the 2.x compatibility promise until promoted:
 
 - Kotlin with Spring (`lang/kotlin-spring.md`), checked with ArchUnit
   ([evidence](../verification/kotlin-typescript-stacks-2026-11-20.md)).
@@ -45,10 +45,10 @@ must be replaced by durable shared infrastructure for multi-instance deployment.
 
 | Harness | Supported load path | Invocation |
 |---|---|---|
-| Claude Code | `~/.claude/skills/oopforge` and `~/.claude/commands/oopforge` symlinks | `/oopforge:craft …`, `/oopforge:refactor …`, `/oopforge:consult …`, `/oopforge:test …`, `/oopforge:crucible …`, `/oopforge:review …`, or `/oopforge:jira …` |
-| Claude Code | `forge` plugin marketplace: `/plugin marketplace add LooSung/oopforge`, then `/plugin install oopforge@forge` | same slash commands |
-| Codex CLI | `~/.codex/skills/oopforge` symlink | select `oopforge`, then use the matching `craft`, `refactor`, `consult`, `test`, `crucible`, `review`, or `jira` natural-language intent |
-| Antigravity (app and `agy` CLI) | `~/.gemini/config/skills/oopforge` symlink | same natural-language intents |
+| Claude Code | `~/.claude/skills/domainforge` and `~/.claude/commands/domainforge` symlinks | `/domainforge:craft …`, `/domainforge:refactor …`, `/domainforge:consult …`, `/domainforge:test …`, `/domainforge:crucible …`, `/domainforge:review …`, or `/domainforge:jira …` |
+| Claude Code | `forge` plugin marketplace: `/plugin marketplace add LooSung/domainforge`, then `/plugin install domainforge@forge` | same slash commands |
+| Codex CLI | `~/.codex/skills/domainforge` symlink | select `domainforge`, then use the matching `craft`, `refactor`, `consult`, `test`, `crucible`, `review`, or `jira` natural-language intent |
+| Antigravity (app and `agy` CLI) | `~/.gemini/config/skills/domainforge` symlink | same natural-language intents |
 
 The marketplace path is **experimental**: install, update, removal, and
 positive live probes passed, but a clean negative control is still pending
@@ -58,22 +58,22 @@ commands.
 
 Antigravity was probed on `agy` 1.5.28
 ([antigravity-2026-12-11](../verification/antigravity-2026-12-11.md)). With a
-copy of the candidate skills linked at `~/.gemini/config/skills/oopforge`, `agy`
+copy of the candidate skills linked at `~/.gemini/config/skills/domainforge`, `agy`
 listed that entry and answered the activation probe from the copy. Before the
-link it listed no OOPforge entry; after the link's removal it listed none and
-did not answer the probe. The link pointed at a copy, not at `~/.oopforge`; the
+link it listed no DomainForge entry; after the link's removal it listed none and
+did not answer the probe. The link pointed at a copy, not at `~/.domainforge`; the
 link `install.sh` creates is covered by the isolated install smoke, and after
 v1.18.0 was installed it loaded the pack the same way. Nothing
 past the activation probe has run through the global link, and the Antigravity
 app has not been exercised.
 
 `harness-smoke.sh live antigravity` links the candidate into a scratch
-workspace's `.agents/skills/oopforge` instead. A pass shows that the candidate's
+workspace's `.agents/skills/domainforge` instead. A pass shows that the candidate's
 text reached the model with that link present. It does not show that
 Antigravity registered the folder as a skill, or that the global link loads.
 Its negative control shows little on its own: the same not-loaded clause
 returned `OOPFORGE_NOT_LOADED` in one recorded run with the link present. The
-check has not been run with OOPforge linked under `~/.gemini/config/skills`.
+check has not been run with DomainForge linked under `~/.gemini/config/skills`.
 
 Crucible's independent review starts one agent through the harness. It has run
 live on Claude Code only
@@ -84,7 +84,7 @@ Where a harness cannot start an agent, Crucible records `Review: not run`.
 Maintainers can run `scripts/ci/harness-smoke.sh live <harness>` with their own
 local CLI authentication. A positive run must report the Test route, `auto`
 level, and production-code boundary; an isolated negative control must report
-`OOPFORGE_NOT_LOADED`.
+`DOMAINFORGE_NOT_LOADED`.
 Claude, Codex, and Antigravity reuse their local login state. No provider
 credential is stored in the repository.
 
@@ -102,7 +102,7 @@ The pack version is the shared version in the two plugin manifests, Git tag,
 and changelog. Skill maturity is tracked separately in
 [`skills/stability.json`](../../skills/stability.json).
 
-OOPforge 1.x keeps this core usage contract compatible:
+DomainForge 2.x keeps this core usage contract compatible:
 
 - the canonical harness load paths and Craft invocation above;
 - the Discovery → Design → Delivery Plan → Skeleton → Implement → Test stage
@@ -123,7 +123,7 @@ before 0.14.0 requires this pack's Cursor manifest and reports 1.18.0 as
 incompatible.
 
 `stable` is a maturity signal, not a promise that every sentence is frozen.
-Stable guidance may improve within 1.x when the core contract remains
+Stable guidance may improve within 2.x when the core contract remains
 compatible and user-visible changes are documented. Experimental skills are
 outside the compatibility promise.
 
@@ -133,6 +133,6 @@ path unverified rather than claiming support.
 
 ## Not currently supported
 
-Cursor Agent, Saga orchestration, an OOPforge MCP server, additional languages, a listing
-in the official Claude plugin directory, a standalone OOPforge CLI, frontend/mobile work, and a claim that
-OOPforge universally improves agent output are outside this scope.
+Cursor Agent, Saga orchestration, a DomainForge MCP server, additional languages, a listing
+in the official Claude plugin directory, a standalone DomainForge CLI, frontend/mobile work, and a claim that
+DomainForge universally improves agent output are outside this scope.

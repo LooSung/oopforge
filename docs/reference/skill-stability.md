@@ -12,7 +12,7 @@ For stable skills:
 
 `stable` is a maintenance signal, not a hosted-service guarantee or a freeze on
 every sentence. Stable skills preserve the
-[core 1.x usage contract](support-scope.md#versioning-and-compatibility) while
+[core 2.x usage contract](support-scope.md#versioning-and-compatibility) while
 their explanations, examples, and compatible checks can improve.
 
 New advanced skills start as `experimental` until enough usage, reference

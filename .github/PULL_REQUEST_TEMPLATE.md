@@ -13,7 +13,7 @@ One sentence.
 - [ ] Bug fix
 - [ ] Other:
 
-## OOPforge rules checklist
+## DomainForge rules checklist
 
 - [ ] Each touched file is **≤ 300 lines**; each skill is **≤ 200 lines**
 - [ ] Methods kept around **≤ 20 lines** where reasonable

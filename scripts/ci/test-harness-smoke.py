@@ -26,43 +26,43 @@ class HarnessSmokeAssertionsTest(unittest.TestCase):
             )
 
     def test_negative_accepts_exact_token(self) -> None:
-        result = self.run_assertion("assert-negative", "OOPFORGE_NOT_LOADED\n")
+        result = self.run_assertion("assert-negative", "DOMAINFORGE_NOT_LOADED\n")
         self.assertEqual(0, result.returncode, result.stderr)
 
     def test_negative_accepts_terminal_period(self) -> None:
-        result = self.run_assertion("assert-negative", "OOPFORGE_NOT_LOADED.\n")
+        result = self.run_assertion("assert-negative", "DOMAINFORGE_NOT_LOADED.\n")
         self.assertEqual(0, result.returncode, result.stderr)
 
     def test_negative_rejects_loaded_token(self) -> None:
         result = self.run_assertion(
-            "assert-negative", "OOPFORGE_NOT_LOADED.\nOOPFORGE_LOADED\n"
+            "assert-negative", "DOMAINFORGE_NOT_LOADED.\nDOMAINFORGE_LOADED\n"
         )
         self.assertNotEqual(0, result.returncode)
 
     def test_positive_rejects_negative_token_with_period(self) -> None:
         result = self.run_assertion(
             "assert-positive",
-            "OOPFORGE_LOADED\nAssumptions\nOOP Contract\nOOPFORGE_NOT_LOADED.\n",
+            "DOMAINFORGE_LOADED\nAssumptions\nOOP Contract\nDOMAINFORGE_NOT_LOADED.\n",
         )
         self.assertNotEqual(0, result.returncode)
 
     def test_test_route_accepts_required_contract(self) -> None:
         result = self.run_assertion(
             "assert-test-route",
-            "OOPFORGE_TEST_ROUTED\nLevel: auto\nProduction code: forbidden\n",
+            "DOMAINFORGE_TEST_ROUTED\nLevel: auto\nProduction code: forbidden\n",
         )
         self.assertEqual(0, result.returncode, result.stderr)
 
     def test_test_route_rejects_missing_production_boundary(self) -> None:
         result = self.run_assertion(
-            "assert-test-route", "OOPFORGE_TEST_ROUTED\nLevel: auto\n"
+            "assert-test-route", "DOMAINFORGE_TEST_ROUTED\nLevel: auto\n"
         )
         self.assertNotEqual(0, result.returncode)
 
     def test_test_route_rejects_another_source(self) -> None:
         result = self.run_assertion(
             "assert-test-route",
-            "OOPFORGE_TEST_ROUTED\nLevel: auto\n"
+            "DOMAINFORGE_TEST_ROUTED\nLevel: auto\n"
             "Production code: forbidden\nSource: other\n",
             "expected",
         )

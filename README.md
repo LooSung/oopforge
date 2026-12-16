@@ -1,12 +1,12 @@
-# OOPforge
+# DomainForge
 
-![CI](https://github.com/LooSung/oopforge/actions/workflows/lint.yml/badge.svg)
-![Examples](https://github.com/LooSung/oopforge/actions/workflows/examples.yml/badge.svg)
-![License](https://img.shields.io/github/license/LooSung/oopforge)
+![CI](https://github.com/LooSung/domainforge/actions/workflows/lint.yml/badge.svg)
+![Examples](https://github.com/LooSung/domainforge/actions/workflows/examples.yml/badge.svg)
+![License](https://img.shields.io/github/license/LooSung/domainforge)
 
-> **AI ships the feature. OOPforge keeps the architecture.**
+> **AI ships the feature. DomainForge keeps the architecture.**
 
-OOPforge is a skill pack for coding agents working on **Java Spring** or
+DomainForge is a skill pack for coding agents working on **Java Spring** or
 **Python FastAPI** backends, with experimental support for Kotlin Spring,
 TypeScript NestJS, and Rust Axum. Before your agent writes business logic, it
 names the domain model, the use-case boundary, and the ports. Then it checks the
@@ -15,6 +15,8 @@ code in the domain.
 
 Works with **Claude Code**, **Codex CLI**, and **Antigravity**.
 
+Formerly **OOPforge**, renamed in 2.0.0: [upgrade steps](docs/setup/install.md#upgrade-from-oopforge-1x).
+
 [English](./README.md) · [한국어](./README.ko.md)
 
 ## The Forge family
@@ -22,7 +24,7 @@ Works with **Claude Code**, **Codex CLI**, and **Antigravity**.
 | Pack | For | Stack |
 |---|---|---|
 | [Compforge](https://github.com/LooSung/compforge) | Frontend | TypeScript + React |
-| **OOPforge** (this repo) | Backend | Java Spring · Python FastAPI · Kotlin Spring, TypeScript NestJS, and Rust Axum (experimental) |
+| **DomainForge** (this repo) | Backend | Java Spring · Python FastAPI · Kotlin Spring, TypeScript NestJS, and Rust Axum (experimental) |
 | [FuseForge](https://github.com/LooSung/fuseforge) | Frontend, backend, or both | Start here: one set of commands that picks the right pack (experimental) |
 
 Each pack works on its own. In Claude Code, the `forge` marketplace offers all three.
@@ -39,8 +41,8 @@ Each pack works on its own. In Claude Code, the `forge` marketplace offers all t
 To install only this pack, in Claude Code, from the plugin marketplace (experimental):
 
 ```text
-/plugin marketplace add LooSung/oopforge
-/plugin install oopforge@forge
+/plugin marketplace add LooSung/domainforge
+/plugin install domainforge@forge
 ```
 
 If `forge` is already added from another Forge repo, skip the first line.
@@ -50,28 +52,28 @@ Plugin files sit outside your project, so allow reading them once:
 **Codex CLI**, **Antigravity**, or Claude Code without plugins, with the install script:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/oopforge/main/scripts/setup/bootstrap.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/domainforge/main/scripts/setup/bootstrap.sh)"
 ```
 
-The script clones `~/.oopforge` and links it into Claude Code, Codex, and
+The script clones `~/.domainforge` and links it into Claude Code, Codex, and
 Antigravity. Pick one path per harness, then restart your agent.
 Pinned releases, updates, and removal: [install guide](docs/setup/install.md).
 
 ## Use
 
-Start your agent from **your backend project**, not from `~/.oopforge`:
+Start your agent from **your backend project**, not from `~/.domainforge`:
 
 ```text
-/oopforge:craft Add a single Email value object
-/oopforge:refactor Move the loan rules out of the controller without changing behavior
-/oopforge:review Review PR 42
+/domainforge:craft Add a single Email value object
+/domainforge:refactor Move the loan rules out of the controller without changing behavior
+/domainforge:review Review PR 42
 ```
 
 | Harness | How to call |
 |---|---|
-| Claude Code | `/oopforge:craft <request>` |
-| Codex CLI | `/skills` → **oopforge**, then `Use OOPforge craft: <request>` (no leading `/`) |
-| Antigravity | `Use OOPforge craft: <request>` |
+| Claude Code | `/domainforge:craft <request>` |
+| Codex CLI | `/skills` → **domainforge**, then `Use DomainForge craft: <request>` (no leading `/`) |
+| Antigravity | `Use DomainForge craft: <request>` |
 
 ## Commands
 
@@ -134,15 +136,15 @@ One line each in your project's `AGENTS.md`:
 
 | Line | Effect |
 |---|---|
-| `OOPforge continuity: off` | Stop keeping `.craft/` work notes. By default, execution tasks keep them and resume unfinished work before editing. |
-| `OOPforge work dir: <path>` | Keep work notes somewhere other than `.craft/` |
-| `OOPforge live run: on` | Let Craft and Refactor launch the app to check it |
-| `OOPforge branch check: off` | Do not stop to ask before editing on `main`, `develop`, or the default branch |
-| `OOPforge independent review: off` | Do not start the read-only reviewer after Crucible's Build |
-| `OOPforge cleanup pass: on` | Let Refactor run `/simplify` after verification |
+| `DomainForge continuity: off` | Stop keeping `.craft/` work notes. By default, execution tasks keep them and resume unfinished work before editing. |
+| `DomainForge work dir: <path>` | Keep work notes somewhere other than `.craft/` |
+| `DomainForge live run: on` | Let Craft and Refactor launch the app to check it |
+| `DomainForge branch check: off` | Do not stop to ask before editing on `main`, `develop`, or the default branch |
+| `DomainForge independent review: off` | Do not start the read-only reviewer after Crucible's Build |
+| `DomainForge cleanup pass: on` | Let Refactor run `/simplify` after verification |
 
 For non-blocking PR feedback in your backend, copy
-[`templates/github/oopforge-domain-review.yml`](templates/github/oopforge-domain-review.yml).
+[`templates/github/domainforge-domain-review.yml`](templates/github/domainforge-domain-review.yml).
 Blocking gates are opt-in; see the
 [reviewer checklist](docs/reference/reviewer-checklist.md#enforcement-policy).
 

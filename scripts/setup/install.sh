@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# OOPforge installer
-# Symlinks OOPforge into detected Claude Code / Codex CLI / Antigravity config
+# DomainForge installer
+# Symlinks DomainForge into detected Claude Code / Codex CLI / Antigravity config
 # directories.
 #
 # Environment overrides:
@@ -9,7 +9,7 @@
 #
 # Usage:
 #   ./scripts/setup/install.sh             Install (skip existing links)
-#   ./scripts/setup/install.sh update      Remove OOPforge links, then reinstall
+#   ./scripts/setup/install.sh update      Remove DomainForge links, then reinstall
 #   ./scripts/setup/install.sh --force     Replace existing symlinks only
 #   ./scripts/setup/install.sh --dry-run   Print actions without linking
 
@@ -19,14 +19,14 @@ SETUP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/setup/lib/common.sh
 source "$SETUP_DIR/lib/common.sh"
 
-PACK_DIR="$(oopforge_pack_dir "$SETUP_DIR")"
+PACK_DIR="$(domainforge_pack_dir "$SETUP_DIR")"
 DRY_RUN=0
 FORCE=0
 MODE="install"
 
 usage() {
   cat <<USAGE
-OOPforge installer
+DomainForge installer
 
 Usage:
   ./scripts/setup/install.sh [update] [--force] [--dry-run]
@@ -127,18 +127,18 @@ link_path() {
 do_install() {
   if [ -d "$HOME/.claude" ] || [ "${INSTALL_CLAUDE:-0}" = 1 ]; then
     cyan "--- Claude Code detected"
-    link_path "$PACK_DIR/skills" "$HOME/.claude/skills/oopforge"
-    link_path "$PACK_DIR/commands" "$HOME/.claude/commands/oopforge"
+    link_path "$PACK_DIR/skills" "$HOME/.claude/skills/domainforge"
+    link_path "$PACK_DIR/commands" "$HOME/.claude/commands/domainforge"
   fi
 
   if [ -d "$HOME/.codex" ] || [ "${INSTALL_CODEX:-0}" = 1 ]; then
     cyan "--- Codex CLI detected"
-    link_path "$PACK_DIR/skills" "$HOME/.codex/skills/oopforge"
+    link_path "$PACK_DIR/skills" "$HOME/.codex/skills/domainforge"
   fi
 
   if [ -d "$HOME/.gemini/config" ] || [ "${INSTALL_ANTIGRAVITY:-0}" = 1 ]; then
     cyan "--- Antigravity detected"
-    link_path "$PACK_DIR/skills" "$HOME/.gemini/config/skills/oopforge"
+    link_path "$PACK_DIR/skills" "$HOME/.gemini/config/skills/domainforge"
   fi
 }
 
@@ -146,14 +146,14 @@ validate_environment
 parse_args "$@"
 
 if [ "$MODE" = "update" ]; then
-  cyan "==> OOPforge update ($([ "$DRY_RUN" -eq 1 ] && echo dry-run || echo live))"
+  cyan "==> DomainForge update ($([ "$DRY_RUN" -eq 1 ] && echo dry-run || echo live))"
   if [ "$DRY_RUN" -eq 1 ]; then
     cyan "[dry-run] would run scripts/setup/uninstall.sh"
   else
     "$SETUP_DIR/uninstall.sh"
   fi
 else
-  cyan "==> OOPforge install ($([ "$DRY_RUN" -eq 1 ] && echo dry-run || echo live))"
+  cyan "==> DomainForge install ($([ "$DRY_RUN" -eq 1 ] && echo dry-run || echo live))"
 fi
 
 do_install

@@ -1,6 +1,6 @@
 # Calculator TypeScript NestJS Hexagonal Example
 
-Experimental **NestJS + hexagonal** reference for OOPforge: the `calculate`
+Experimental **NestJS + hexagonal** reference for DomainForge: the `calculate`
 use case via ports and adapters, no database (in-memory adapters).
 
 A NestJS port of [`calculator-java-hexagonal`](../calculator-java-hexagonal/):
@@ -170,10 +170,10 @@ parser's error reaches the global filter.
   types (`ZodError`, `DomainRuleViolation`, `Error`) instead of the Spring and
   JDK exception names.
 
-## OOPforge
+## DomainForge
 
 ```text
-/oopforge:craft calculate use case in typescript-nestjs-hexagonal
+/domainforge:craft calculate use case in typescript-nestjs-hexagonal
 ```
 
 See [examples/README.md](../README.md) for the full calculator family.

@@ -56,9 +56,9 @@ def baseline(root: Path) -> None:
         [
             "git",
             "-c",
-            "user.name=OOPforge",
+            "user.name=DomainForge",
             "-c",
-            "user.email=proof@oopforge.local",
+            "user.email=proof@domainforge.local",
             "commit",
             "-q",
             "-m",
@@ -188,7 +188,7 @@ def assert_common_id_parity(root: Path) -> None:
         item["rule_id"] for item in result["findings"]
         if item["rule_id"] in expected
     }
-    assert result["schema"] == "oopforge.proof-evaluation.v2", result
+    assert result["schema"] == "domainforge.proof-evaluation.v2", result
     assert actual == expected, (actual, expected, result)
     canonical = {PUBLIC_MUTABLE_DOMAIN_FIELD, ARCHLINT_CONTROLLER_REPOSITORY}
     assert expected == canonical

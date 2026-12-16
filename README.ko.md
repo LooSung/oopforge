@@ -1,18 +1,20 @@
-# OOPforge
+# DomainForge
 
-![CI](https://github.com/LooSung/oopforge/actions/workflows/lint.yml/badge.svg)
-![Examples](https://github.com/LooSung/oopforge/actions/workflows/examples.yml/badge.svg)
-![License](https://img.shields.io/github/license/LooSung/oopforge)
+![CI](https://github.com/LooSung/domainforge/actions/workflows/lint.yml/badge.svg)
+![Examples](https://github.com/LooSung/domainforge/actions/workflows/examples.yml/badge.svg)
+![License](https://img.shields.io/github/license/LooSung/domainforge)
 
-> **AI는 기능을 만든다. OOPforge는 구조를 지킨다.**
+> **AI는 기능을 만든다. DomainForge는 구조를 지킨다.**
 
-OOPforge는 **Java Spring** 또는 **Python FastAPI** 백엔드(실험적으로 Kotlin Spring,
+DomainForge는 **Java Spring** 또는 **Python FastAPI** 백엔드(실험적으로 Kotlin Spring,
 TypeScript NestJS, Rust Axum 포함)에서 일하는 코딩
 에이전트용 스킬 팩이다. 에이전트가 비즈니스 로직을 쓰기 전에 도메인 모델,
 유스케이스 경계, 포트를 먼저 정하게 하고, 결과를 측정 가능한 하드 룰로
 검사한다. 하드 룰은 God Service와 도메인 계층의 프레임워크 코드를 금지한다.
 
 **Claude Code**, **Codex CLI**, **Antigravity**에서 동작한다.
+
+예전 이름은 **OOPforge**이고 2.0.0에서 바뀌었다: [옮겨 가는 방법](docs/setup/install.md#upgrade-from-oopforge-1x).
 
 [English](./README.md) · [한국어](./README.ko.md)
 
@@ -21,7 +23,7 @@ TypeScript NestJS, Rust Axum 포함)에서 일하는 코딩
 | 팩 | 대상 | 스택 |
 |---|---|---|
 | [Compforge](https://github.com/LooSung/compforge) | 프론트엔드 | TypeScript + React |
-| **OOPforge** (이 저장소) | 백엔드 | Java Spring · Python FastAPI · Kotlin Spring·TypeScript NestJS·Rust Axum (실험적) |
+| **DomainForge** (이 저장소) | 백엔드 | Java Spring · Python FastAPI · Kotlin Spring·TypeScript NestJS·Rust Axum (실험적) |
 | [FuseForge](https://github.com/LooSung/fuseforge) | 프론트엔드, 백엔드, 또는 둘 다 | 여기서 시작: 알맞은 팩을 골라 주는 명령 한 벌 (실험적) |
 
 각 팩은 단독으로 쓸 수 있다. Claude Code에서는 `forge` 마켓플레이스 하나로 셋 다 받을 수 있다.
@@ -38,8 +40,8 @@ TypeScript NestJS, Rust Axum 포함)에서 일하는 코딩
 이 팩만 설치하려면, **Claude Code**는 플러그인 마켓플레이스로 (실험적):
 
 ```text
-/plugin marketplace add LooSung/oopforge
-/plugin install oopforge@forge
+/plugin marketplace add LooSung/domainforge
+/plugin install domainforge@forge
 ```
 
 다른 Forge 저장소에서 `forge`를 이미 추가했다면 첫 줄은 건너뛴다.
@@ -49,28 +51,28 @@ TypeScript NestJS, Rust Axum 포함)에서 일하는 코딩
 **Codex CLI**, **Antigravity**, 또는 플러그인 없이 Claude Code를 쓸 때는 설치 스크립트로:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/oopforge/main/scripts/setup/bootstrap.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/domainforge/main/scripts/setup/bootstrap.sh)"
 ```
 
-스크립트는 `~/.oopforge`를 clone하고 Claude Code, Codex, Antigravity에 연결한다.
+스크립트는 `~/.domainforge`를 clone하고 Claude Code, Codex, Antigravity에 연결한다.
 하니스마다 한 가지 경로만 쓰고, 에이전트를 재시작한다.
 릴리스 고정 설치, 업데이트, 제거: [설치 가이드](docs/setup/install.md).
 
 ## 사용
 
-에이전트는 `~/.oopforge`가 아니라 **내 백엔드 프로젝트**에서 시작한다:
+에이전트는 `~/.domainforge`가 아니라 **내 백엔드 프로젝트**에서 시작한다:
 
 ```text
-/oopforge:craft Email 값 객체 하나 추가
-/oopforge:refactor 동작은 그대로 두고 대출 규칙을 컨트롤러 밖으로 이동
-/oopforge:review PR 42 리뷰
+/domainforge:craft Email 값 객체 하나 추가
+/domainforge:refactor 동작은 그대로 두고 대출 규칙을 컨트롤러 밖으로 이동
+/domainforge:review PR 42 리뷰
 ```
 
 | 하니스 | 호출 방법 |
 |---|---|
-| Claude Code | `/oopforge:craft <요청>` |
-| Codex CLI | `/skills` → **oopforge** 선택 후 `Use OOPforge craft: <요청>` (앞에 `/` 없음) |
-| Antigravity | `Use OOPforge craft: <요청>` |
+| Claude Code | `/domainforge:craft <요청>` |
+| Codex CLI | `/skills` → **domainforge** 선택 후 `Use DomainForge craft: <요청>` (앞에 `/` 없음) |
+| Antigravity | `Use DomainForge craft: <요청>` |
 
 ## 명령
 
@@ -131,15 +133,15 @@ calc.popEvents();
 
 | 줄 | 효과 |
 |---|---|
-| `OOPforge continuity: off` | `.craft/` 작업 노트를 끈다. 기본값은 실행 작업마다 노트를 남기고, 편집 전에 미완료 작업을 이어간다. |
-| `OOPforge work dir: <path>` | 작업 노트를 `.craft/`가 아닌 곳에 저장 |
-| `OOPforge live run: on` | Craft·Refactor가 앱을 직접 띄워 확인 |
-| `OOPforge branch check: off` | `main`, `develop`, 기본 브랜치에서 수정하기 전에 묻지 않는다 |
-| `OOPforge independent review: off` | Crucible의 Build 뒤에 읽기 전용 리뷰어를 띄우지 않는다 |
-| `OOPforge cleanup pass: on` | 검증 후 Refactor가 `/simplify` 실행 |
+| `DomainForge continuity: off` | `.craft/` 작업 노트를 끈다. 기본값은 실행 작업마다 노트를 남기고, 편집 전에 미완료 작업을 이어간다. |
+| `DomainForge work dir: <path>` | 작업 노트를 `.craft/`가 아닌 곳에 저장 |
+| `DomainForge live run: on` | Craft·Refactor가 앱을 직접 띄워 확인 |
+| `DomainForge branch check: off` | `main`, `develop`, 기본 브랜치에서 수정하기 전에 묻지 않는다 |
+| `DomainForge independent review: off` | Crucible의 Build 뒤에 읽기 전용 리뷰어를 띄우지 않는다 |
+| `DomainForge cleanup pass: on` | 검증 후 Refactor가 `/simplify` 실행 |
 
 백엔드 PR에 비차단 피드백을 받으려면
-[`templates/github/oopforge-domain-review.yml`](templates/github/oopforge-domain-review.yml)을
+[`templates/github/domainforge-domain-review.yml`](templates/github/domainforge-domain-review.yml)을
 복사한다. 차단 게이트는 선택이다:
 [리뷰어 체크리스트](docs/reference/reviewer-checklist.md#enforcement-policy).
 

@@ -1,6 +1,6 @@
-# OOPforge 방법론 — 한국어 개념 가이드
+# DomainForge 방법론 — 한국어 개념 가이드
 
-이 문서는 OOPforge의 **개념과 프로세스**를 한국어로 설명한다.
+이 문서는 DomainForge의 **개념과 프로세스**를 한국어로 설명한다.
 
 > **정본은 영어다.** 실제 에이전트가 읽는 규칙은 `skills/`(영어)에 있다. 이 가이드는 스킬을
 > 한 줄씩 번역한 미러가 아니라 **개념 설명**이다 — 미러는 드리프트하지만 개념 가이드는 안정적이다.
@@ -8,9 +8,9 @@
 
 ---
 
-## 1. OOPforge가 무엇인가
+## 1. DomainForge가 무엇인가
 
-OOPforge는 **백엔드 OOP/DDD에 수직 특화된 방법론 + 아키텍처 강제(fitness function) 팩**이다.
+DomainForge는 **백엔드 OOP/DDD에 수직 특화된 방법론 + 아키텍처 강제(fitness function) 팩**이다.
 범용 코딩 에이전트가 아니라, 그 위에 얹혀 **구조를 기본값으로 만드는 하네스**다.
 
 - 대상 스택: **Java(Spring) / Python(FastAPI)** 백엔드. 실험적으로 Kotlin(Spring), TypeScript(NestJS), Rust(Axum).
@@ -50,8 +50,8 @@ Discovery → Design → Delivery Plan → Skeleton → Implement → Test
 ## 3. 공개 커맨드 진입점
 
 **Craft**가 기본 진입점이며 호출법은 하네스마다 다르다. Claude Code는
-`/oopforge:craft <요청>`, Codex와 Antigravity는
-`Use OOPforge craft: <요청>`을 사용한다. Craft는:
+`/domainforge:craft <요청>`, Codex와 Antigravity는
+`Use DomainForge craft: <요청>`을 사용한다. Craft는:
 
 1. 요청을 분류해 **가장 작은 실행 경로**를 고른다.
 2. 결정이 비어 있으면(언어·아키텍처·영속성·CQRS 여부 등) **모호성 해소**로 채운다 —
@@ -62,28 +62,28 @@ Discovery → Design → Delivery Plan → Skeleton → Implement → Test
 advisory(추천만) 요청이면 구현하지 않고 가장 작은 경로만 추천한다.
 
 동작을 보존하는 구조 개선이 명확하면 Claude Code는
-`/oopforge:refactor <요청>`, Codex와 Antigravity는 `Use OOPforge refactor: <요청>`을
+`/domainforge:refactor <요청>`, Codex와 Antigravity는 `Use DomainForge refactor: <요청>`을
 사용한다. Refactor는 Craft의 시작·완료 검증을 유지하면서 기능 변경을 금지하고
 `skills/workflow/refactor.md`로 바로 진입한다. 기존 Craft 리팩터 요청도 호환된다.
 
 질문, 대안 비교, 코드·설계 검토, 명시적 계획 문서는 Consult를 사용한다.
-Claude Code는 `/oopforge:consult <요청>`, Codex와 Antigravity는 `Use OOPforge
+Claude Code는 `/domainforge:consult <요청>`, Codex와 Antigravity는 `Use DomainForge
 consult: <요청>`을 사용한다. Consult는 답변·제안·검토·문서 중 한 모드만
 고르고 기본적으로 읽기 전용이다. 문서는 명시적으로 요청된 경우에만 하나를
 작성하며 제품 코드와 테스트 코드는 변경하지 않는다.
 
-테스트 실행·작성·보강은 Test를 사용한다. Claude Code는 `/oopforge:test
-<목적>`, Codex와 Antigravity는 `Use OOPforge test: <목적>`을 사용한다. 기본
+테스트 실행·작성·보강은 Test를 사용한다. Claude Code는 `/domainforge:test
+<목적>`, Codex와 Antigravity는 `Use DomainForge test: <목적>`을 사용한다. 기본
 `auto`는 기존 테스트를 조사해 가장 작은 유효 범위를 고르며, 제품 코드 변경과
 자동 E2E 실행을 금지한다.
 
 끝난 변경 하나(diff·브랜치·PR)는 Review를 사용한다. Claude Code는
-`/oopforge:review <대상>`, Codex와 Antigravity는 `Use OOPforge review: <대상>`을
+`/domainforge:review <대상>`, Codex와 Antigravity는 `Use DomainForge review: <대상>`을
 사용한다. 기준 커밋에 고정해 P1(머지 전 필수)·P2(머지 전 권장)·P3(선택) 의견으로
 보고하고, 코드는 바꾸지 않으며 PR 코멘트는 요청할 때만 단다.
 
-Jira 이슈 하나는 Jira를 사용한다. Claude Code는 `/oopforge:jira
-<요청>`, Codex와 Antigravity는 `Use OOPforge jira: <요청>`을 사용한다. 기본은
+Jira 이슈 하나는 Jira를 사용한다. Claude Code는 `/domainforge:jira
+<요청>`, Codex와 Antigravity는 `Use DomainForge jira: <요청>`을 사용한다. 기본은
 작업(Task)이고, 스토리·버그·에픽·백로그는 요청에 그 말이 있을 때 각 템플릿으로
 이슈 하나만 쓴다. 백로그는 이슈 타입이 아니다. 본문은 배경·결과·범위·미결·참고이고,
 Jira 이슈 타입은 같이 말한 스토리·작업·버그, 말이 없으면 스토리이며 스프린트는
@@ -183,14 +183,14 @@ DRY는 **지식(규칙)의 중복**을 없애는 것이지, 닮아 보이는 코
 
 ## 9. 길게, 여러 세션으로 맡길 때
 
-에이전트에게 더 많이 맡기려면, 먼저 결과를 전부 다시 읽지 않고도 믿을 수 있어야 한다. 순서는 요구사항 → 에이전트 → 자동 검증 → 사람 승인이고, OOPforge는 뒤의 두 단계를 규칙으로 고정한다.
+에이전트에게 더 많이 맡기려면, 먼저 결과를 전부 다시 읽지 않고도 믿을 수 있어야 한다. 순서는 요구사항 → 에이전트 → 자동 검증 → 사람 승인이고, DomainForge는 뒤의 두 단계를 규칙으로 고정한다.
 
-- **브랜치 먼저** — `main`, `develop`, 기본 브랜치에서는 첫 수정 전에 멈추고 거기서 작업할지 묻는다. 작업 브랜치가 없으면 누가 만들지도 묻는다. 프로젝트 `AGENTS.md`의 `OOPforge branch check: off`로 끈다.
+- **브랜치 먼저** — `main`, `develop`, 기본 브랜치에서는 첫 수정 전에 멈추고 거기서 작업할지 묻는다. 작업 브랜치가 없으면 누가 만들지도 묻는다. 프로젝트 `AGENTS.md`의 `DomainForge branch check: off`로 끈다.
 - **돌았는지 확인** — 테스트 수가 0보다 크고, 기대한 이름이 나오고, 이전 결과 파일을 읽은 것이 아니어야 통과다. 관찰로 확인하지 못한 원인은 추정으로 적는다.
 - **맡긴 순서대로 진행** — 사용자가 "순서대로 쭉"을 맡기면 세션 하나가 묶음 하나(따로 검증하고 문서로 남길 수 있는 가장 작은 단위)를 끝내고, 컨텍스트가 허락하면 다음 묶음으로 간다. 사용자가 정한 승인 지점(push, 병합, 트래커 변경)에서는 그대로 멈춘다.
-- **세션 여러 개** — 조정 세션 하나가 공유 브랜치·문서·트래커를 맡고, 나머지는 자기 워크트리에서만 쓴다. 파일마다 쓰는 세션은 하나다. OOPforge가 세션이나 워크트리를 만들지는 않는다.
+- **세션 여러 개** — 조정 세션 하나가 공유 브랜치·문서·트래커를 맡고, 나머지는 자기 워크트리에서만 쓴다. 파일마다 쓰는 세션은 하나다. DomainForge가 세션이나 워크트리를 만들지는 않는다.
 - **장치로 강제** — 프롬프트에만 있는 규칙은 약속이다. 꼭 지켜야 하는 것은 훅, 권한 목록, 읽기 전용 에이전트로 막는다([하네스 가드레일](../guides/harness-guardrails.md)).
-- **만든 에이전트가 아닌 눈으로 한 번** — Crucible은 구현을 commit한 뒤, 이 세션의 맥락이 없는 새 에이전트 하나에게 Review를 맡긴다. 리뷰어는 읽기만 한다. P1·P2 지적 가운데 실패하는 테스트로 재현된 것만 따로 commit해 고치고, 다시 리뷰하지는 않는다. 프로젝트 `AGENTS.md`의 `OOPforge independent review: off`로 끈다.
+- **만든 에이전트가 아닌 눈으로 한 번** — Crucible은 구현을 commit한 뒤, 이 세션의 맥락이 없는 새 에이전트 하나에게 Review를 맡긴다. 리뷰어는 읽기만 한다. P1·P2 지적 가운데 실패하는 테스트로 재현된 것만 따로 commit해 고치고, 다시 리뷰하지는 않는다. 프로젝트 `AGENTS.md`의 `DomainForge independent review: off`로 끈다.
 - **계획에 Review Focus** — Delivery Plan에 계약이 암시하지만 테스트 전략에 없는 입력을 적고, 입력마다 기대 결과와 테스트를 붙인다. Review는 테스트 없는 입력을 P2로 본다.
 - **세 번 실패하면 멈춘다** — 버그 수정이 세 번 실패하면 네 번째를 시도하지 않는다. 구조를 다시 보고, 세 번의 시도를 보고한 뒤 묻는다.
 

@@ -1,7 +1,7 @@
 [project]
 name = "calculator-python-hexagonal-cqrs-example"
 version = "0.1.0"
-description = "OOPforge reference: FastAPI hexagonal calculator with CQRS (command/query ports) and history"
+description = "DomainForge reference: FastAPI hexagonal calculator with CQRS (command/query ports) and history"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.136.3",

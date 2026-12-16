@@ -123,7 +123,7 @@ def _git(args: List[str], root: str) -> bool:
 
 
 def scan_tree(root: str, ref: str, catalog: RuleCatalog) -> List[Violation]:
-    tmp = tempfile.mkdtemp(prefix="oopforge-archlint-")
+    tmp = tempfile.mkdtemp(prefix="domainforge-archlint-")
     try:
         if not _git(["worktree", "add", "--detach", tmp, ref], root):
             return []

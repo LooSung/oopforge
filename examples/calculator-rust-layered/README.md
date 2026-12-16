@@ -1,6 +1,6 @@
 # Calculator Rust Layered Example
 
-Minimal **Axum 3-tier (layered)** reference for OOPforge in Rust
+Minimal **Axum 3-tier (layered)** reference for DomainForge in Rust
 (experimental): the `calculate` use case across
 `controller / service / repository / domain`, no database (in-memory). One
 crate, one module folder per layer.

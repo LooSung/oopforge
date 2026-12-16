@@ -1,4 +1,4 @@
-# OOPforge Examples
+# DomainForge Examples
 
 One domain — a **calculator with history** — implemented across architectures and stacks. Same use case, different structure, so you compare layouts without re-learning the domain.
 
@@ -86,11 +86,11 @@ done
 These checks run in `.github/workflows/arch-lint.yml` or
 `.github/workflows/examples.yml` and block this repository's PRs on failure.
 
-## OOPforge workflow
+## DomainForge workflow
 
 Pick one stack per project. Start with the [library loan walkthrough](../docs/guides/library-loan/README.md) or Craft:
 
 ```text
-/oopforge:craft calculate use case in python-fastapi-layered
-/oopforge:craft calculator with history using python-fastapi-clean + CQRS
+/domainforge:craft calculate use case in python-fastapi-layered
+/domainforge:craft calculator with history using python-fastapi-clean + CQRS
 ```

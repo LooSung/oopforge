@@ -1,6 +1,6 @@
-# OOPforge Reviewer Checklist
+# DomainForge Reviewer Checklist
 
-Use this checklist after an agent generates or refactors code with OOPforge.
+Use this checklist after an agent generates or refactors code with DomainForge.
 
 ## Enforcement policy
 
@@ -9,7 +9,7 @@ Use this checklist after an agent generates or refactors code with OOPforge.
   checks, or tests. The plain Python hexagonal example is checked by
   import-linter; the plain Java hexagonal example runs ArchUnit in Gradle tests.
 - **The adopter template is non-blocking by default.** Copying
-  [`templates/github/oopforge-domain-review.yml`](../../templates/github/oopforge-domain-review.yml)
+  [`templates/github/domainforge-domain-review.yml`](../../templates/github/domainforge-domain-review.yml)
   posts review feedback and artifacts, but findings keep a `NEUTRAL` verdict
   and do not fail the workflow or block a merge.
 - **Blocking in an adopter repository is opt-in.** Copy the matching canonical

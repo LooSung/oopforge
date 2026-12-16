@@ -1,6 +1,6 @@
 ---
 name: typescript-nestjs
-description: Express the OOPforge Hard Rules in a TypeScript NestJS backend — layer folders inside feature modules, abstract-class ports, Zod boundaries, readonly domain state, and how to work next to NestJS's own agent skills.
+description: Express the DomainForge Hard Rules in a TypeScript NestJS backend — layer folders inside feature modules, abstract-class ports, Zod boundaries, readonly domain state, and how to work next to NestJS's own agent skills.
 tags: [typescript, nestjs, domain, validation]
 stability: experimental
 ---
@@ -11,7 +11,7 @@ stability: experimental
 
 Use this with `skeleton/backend-skeleton.md` for a `typescript-nestjs-*` stack.
 The stack is **experimental**: the references, `archlint.py`, the domain
-review, dependency-cruiser, and oxlint cover it, but it sits outside the 1.x
+review, dependency-cruiser, and oxlint cover it, but it sits outside the 2.x
 compatibility promise. Express without Nest and plain Node backends are not
 this stack; a Next.js app belongs to Compforge.
 
@@ -35,7 +35,7 @@ references do not cover that toolchain.
 | Question | Follow |
 |---|---|
 | Framework API: modules, pipes, guards, interceptors, testing module, config | NestJS skills |
-| Where a rule lives, which layer imports which, Aggregate and port design | OOPforge |
+| Where a rule lives, which layer imports which, Aggregate and port design | DomainForge |
 | ORM entities and schemas (`nestjs-data`) | NestJS mechanics, but inside the persistence adapter behind a mapper; services depend on a repository port, never on the database client |
 
 ## Layout

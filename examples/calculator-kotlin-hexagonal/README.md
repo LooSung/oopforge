@@ -1,6 +1,6 @@
 # Calculator Kotlin Hexagonal Example
 
-Minimal **Spring Boot + hexagonal** reference for OOPforge in Kotlin — the `calculate` use case via ports & adapters, no database (in-memory repository).
+Minimal **Spring Boot + hexagonal** reference for DomainForge in Kotlin — the `calculate` use case via ports & adapters, no database (in-memory repository).
 
 A Kotlin port of [`calculator-java-hexagonal`](../calculator-java-hexagonal/): same HTTP contract, same JSON field names, same tests. Same calculator as [`calculator-kotlin-layered`](../calculator-kotlin-layered/), but with inbound/outbound ports and a domain event.
 
@@ -93,10 +93,10 @@ curl -X POST http://localhost:8080/calculations \
 `auditContainsOnlySafeFields` asserts its primary-constructor parameter names
 instead of `getRecordComponents()`.
 
-## OOPforge
+## DomainForge
 
 ```text
-/oopforge:craft calculate use case in kotlin-spring-hexagonal
+/domainforge:craft calculate use case in kotlin-spring-hexagonal
 ```
 
 See [examples/README.md](../README.md) for the full calculator family.

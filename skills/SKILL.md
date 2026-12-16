@@ -1,57 +1,57 @@
 ---
-name: oopforge
+name: domainforge
 description: Guides Java Spring and Python FastAPI backend work, plus experimental Kotlin Spring, TypeScript NestJS, and Rust Axum, with OOP/DDD modeling, layered or hexagonal/clean architecture, and CQRS. Use when building, refactoring, testing, reviewing a diff or pull request, consulting on, or writing one Jira card or the child tasks of one epic or story for a backend service, REST/HTTP API, or business feature in Java, Kotlin, Python, NestJS, or Rust, or for the Craft, Refactor, Consult, Test, Crucible, Review, and Jira workflows.
 license: MIT
-compatibility: Claude Code, Codex CLI, Antigravity, and Agent Skills-compatible clients with access to the complete OOPforge pack.
+compatibility: Claude Code, Codex CLI, Antigravity, and Agent Skills-compatible clients with access to the complete DomainForge pack.
 metadata:
   stability: stable
 ---
 
-# OOPforge
+# DomainForge
 
-When an OOPforge invocation contains `OOPFORGE_ACTIVATION_PROBE`, output these
+When a DomainForge invocation contains `DOMAINFORGE_ACTIVATION_PROBE`, output these
 three lines and stop without reading supporting files:
 
 ```text
-OOPFORGE_LOADED
+DOMAINFORGE_LOADED
 Assumptions
 OOP Contract
 ```
 
-Use this skill when the user asks for OOPforge, DDD/OOP modeling, clean or hexagonal architecture, domain-first implementation, or the `/oopforge:craft` prompt — and also for everyday backend build requests in a supported stack (e.g. "make a calculator", "build an order API"), so they are governed instead of free-formed.
+Use this skill when the user asks for DomainForge, DDD/OOP modeling, clean or hexagonal architecture, domain-first implementation, or the `/domainforge:craft` prompt — and also for everyday backend build requests in a supported stack (e.g. "make a calculator", "build an order API"), so they are governed instead of free-formed.
 
-**Stack scope:** OOPforge targets **Java Spring** and **Python FastAPI** backends, plus experimental **Kotlin Spring**, **TypeScript NestJS**, and **Rust Axum**. If a request leaves the language unspecified, steer the user to a supported stack rather than picking one silently. If it targets an unsupported stack (other JavaScript/TypeScript backends, other Rust web frameworks, frontend UI, mobile, CLI), tell the user OOPforge does not apply there — a Next.js app belongs to Compforge; only build it as a plain (non-OOPforge) task if the user explicitly insists. See `lang/backend-stack.md`.
+**Stack scope:** DomainForge targets **Java Spring** and **Python FastAPI** backends, plus experimental **Kotlin Spring**, **TypeScript NestJS**, and **Rust Axum**. If a request leaves the language unspecified, steer the user to a supported stack rather than picking one silently. If it targets an unsupported stack (other JavaScript/TypeScript backends, other Rust web frameworks, frontend UI, mobile, CLI), tell the user DomainForge does not apply there — a Next.js app belongs to Compforge; only build it as a plain (non-DomainForge) task if the user explicitly insists. See `lang/backend-stack.md`.
 
 ## Command Routing
 
-Treat **`/oopforge:craft`** as the default OOPforge entry point on **Claude Code**. Use **`/oopforge:refactor`** for behavior-preserving cleanup, **`/oopforge:consult`** for advisory work, **`/oopforge:test`** to verify, write, or strengthen tests without changing production behavior, **`/oopforge:crucible`** to run plan → build → refactor → test in one request, **`/oopforge:review`** for prioritized findings on one finished diff, branch, or pull request without changing code, and **`/oopforge:jira`** to write one Jira work card, or the child tasks of one existing epic or story, without touching code.
+Treat **`/domainforge:craft`** as the default DomainForge entry point on **Claude Code**. Use **`/domainforge:refactor`** for behavior-preserving cleanup, **`/domainforge:consult`** for advisory work, **`/domainforge:test`** to verify, write, or strengthen tests without changing production behavior, **`/domainforge:crucible`** to run plan → build → refactor → test in one request, **`/domainforge:review`** for prioritized findings on one finished diff, branch, or pull request without changing code, and **`/domainforge:jira`** to write one Jira work card, or the child tasks of one existing epic or story, without touching code.
 
-On **Codex CLI**, do not type OOPforge `/` commands at the composer — Codex reserves `/` for built-ins. Use `/skills` or `$oopforge` → **oopforge**, then `craft: …`, `refactor: …`, `consult: …`, `test: …`, `crucible: …`, `review: …`, or `jira: …` without a leading `/`.
+On **Codex CLI**, do not type DomainForge `/` commands at the composer — Codex reserves `/` for built-ins. Use `/skills` or `$domainforge` → **domainforge**, then `craft: …`, `refactor: …`, `consult: …`, `test: …`, `crucible: …`, `review: …`, or `jira: …` without a leading `/`.
 
 On **Antigravity** (the app or the `agy` CLI), use the same natural-language
-intents, such as `Use OOPforge craft: …`. Setup is in
+intents, such as `Use DomainForge craft: …`. Setup is in
 `../docs/setup/antigravity.md`.
 
 ## Project vs pack (paths)
 
-- **Pack** — `~/.oopforge` or `$OOPFORGE_HOME`; when loaded as a Claude Code plugin, the plugin root (the parent of this `skills/` directory): skills, commands, examples. Not where user app code lives.
+- **Pack** — `~/.domainforge` or `$DOMAINFORGE_HOME`; when loaded as a Claude Code plugin, the plugin root (the parent of this `skills/` directory): skills, commands, examples. Not where user app code lives.
 - **Target project** — the repo the user is working on; start the agent **from this directory** (`cd your-project && codex`).
-- **OOPforge maintenance** — if the user asks to change OOPforge itself, the pack repository is the work target; do not reject it as the wrong directory.
-- User file paths (`docs/foo.md`, `@path`, absolute paths) resolve against the confirmed work target. For app work this is the target project, never the pack. If missing, ask for an absolute path — do not search only under `~/.oopforge`.
+- **DomainForge maintenance** — if the user asks to change DomainForge itself, the pack repository is the work target; do not reject it as the wrong directory.
+- User file paths (`docs/foo.md`, `@path`, absolute paths) resolve against the confirmed work target. For app work this is the target project, never the pack. If missing, ask for an absolute path — do not search only under `~/.domainforge`.
 
 | Prompt | Read first | Output |
 |---|---|---|
-| `/oopforge:craft …` (Claude) or `Use OOPforge craft: …` (Codex/Antigravity) | `workflow/craft.md` + `workflow/gates.md` + `principles/oop-discipline.md` | select the smallest OOP path; execute unless advisory only |
-| `/oopforge:refactor …` (Claude) or `Use OOPforge refactor: …` (Codex/Antigravity) | `workflow/refactor.md` + `workflow/gates.md` + `principles/oop-discipline.md` | preserve behavior while improving one structural decision |
-| `/oopforge:consult …` (Claude) or `Use OOPforge consult: …` (Codex/Antigravity) | `workflow/consult.md` | answer, propose, review, or explicitly write one planning document without implementation changes |
-| `/oopforge:test …` (Claude) or `Use OOPforge test: …` (Codex/Antigravity) | `workflow/test.md` + `workflow/gates.md` | verify, write, or strengthen tests within an explicit test-only write scope |
-| `/oopforge:crucible …` (Claude) or `Use OOPforge crucible: …` (Codex/Antigravity) | `workflow/crucible.md` + `workflow/gates.md`; each stage's file read on entry | Consult plan → stop for approval → Craft → one independent review → Refactor when earned → Test gap pass; one report |
-| `/oopforge:review …` (Claude) or `Use OOPforge review: …` (Codex/Antigravity) | `workflow/review.md` | P1/P2/P3 findings on one diff, branch, or pull request at a recorded base commit; posts only on explicit request |
-| `/oopforge:jira …` (Claude) or `Use OOPforge jira: …` (Codex/Antigravity) | `workflow/jira-card.md`; `workflow/jira-children.md` for the children of one existing epic or story | one card, or that parent's `[F.E]` `[B.E]` `[AI]` `[DOC]` tasks; writes to Jira only on explicit request |
+| `/domainforge:craft …` (Claude) or `Use DomainForge craft: …` (Codex/Antigravity) | `workflow/craft.md` + `workflow/gates.md` + `principles/oop-discipline.md` | select the smallest OOP path; execute unless advisory only |
+| `/domainforge:refactor …` (Claude) or `Use DomainForge refactor: …` (Codex/Antigravity) | `workflow/refactor.md` + `workflow/gates.md` + `principles/oop-discipline.md` | preserve behavior while improving one structural decision |
+| `/domainforge:consult …` (Claude) or `Use DomainForge consult: …` (Codex/Antigravity) | `workflow/consult.md` | answer, propose, review, or explicitly write one planning document without implementation changes |
+| `/domainforge:test …` (Claude) or `Use DomainForge test: …` (Codex/Antigravity) | `workflow/test.md` + `workflow/gates.md` | verify, write, or strengthen tests within an explicit test-only write scope |
+| `/domainforge:crucible …` (Claude) or `Use DomainForge crucible: …` (Codex/Antigravity) | `workflow/crucible.md` + `workflow/gates.md`; each stage's file read on entry | Consult plan → stop for approval → Craft → one independent review → Refactor when earned → Test gap pass; one report |
+| `/domainforge:review …` (Claude) or `Use DomainForge review: …` (Codex/Antigravity) | `workflow/review.md` | P1/P2/P3 findings on one diff, branch, or pull request at a recorded base commit; posts only on explicit request |
+| `/domainforge:jira …` (Claude) or `Use DomainForge jira: …` (Codex/Antigravity) | `workflow/jira-card.md`; `workflow/jira-children.md` for the children of one existing epic or story | one card, or that parent's `[F.E]` `[B.E]` `[AI]` `[DOC]` tasks; writes to Jira only on explicit request |
 
-Use Craft as the default when the user does not know which path fits. Existing Craft refactor requests remain valid for v1.x compatibility; the explicit Refactor intent narrows authorization to behavior-preserving work. Do not force the full Discovery→Test pipeline for small, focused tasks.
+Use Craft as the default when the user does not know which path fits. Existing Craft refactor requests remain valid for v2.x compatibility; the explicit Refactor intent narrows authorization to behavior-preserving work. Do not force the full Discovery→Test pipeline for small, focused tasks.
 
-Natural language also works, for example: "Use OOPforge Discovery for the payment domain."
+Natural language also works, for example: "Use DomainForge Discovery for the payment domain."
 
 ## Workflow Rules
 
@@ -59,7 +59,7 @@ Natural language also works, for example: "Use OOPforge Discovery for the paymen
    compaction, read it again before the next step: files read earlier in the
    session are not re-attached.
 2. Read only the relevant OOP or language skill files needed for the task.
-3. For `/oopforge:craft`, follow `workflow/craft.md`; it owns classification, OOP Contract, and the execution path. `workflow/gates.md` owns startup, plan input, verification, and the completion report for Craft, Refactor, Test, and Crucible.
+3. For `/domainforge:craft`, follow `workflow/craft.md`; it owns classification, OOP Contract, and the execution path. `workflow/gates.md` owns startup, plan input, verification, and the completion report for Craft, Refactor, Test, and Crucible.
 4. For an explicit Refactor request, use the `workflow/gates.md` gates, select `workflow/refactor.md` without reclassification, and preserve behavior.
 5. For Consult, follow `workflow/consult.md`; default to read-only and write one planning document only after explicit document wording.
 6. For an explicit Test request, use the `workflow/gates.md` gates and `workflow/test.md`; never change production behavior or infer E2E.

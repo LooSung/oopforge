@@ -4,11 +4,11 @@ description: Run one backend change end to end — Consult plan, Craft, Refactor
 argument-hint: "[the change to plan, build, refactor, and test]"
 ---
 
-If the user request is exactly `OOPFORGE_ACTIVATION_PROBE`, output these three
+If the user request is exactly `DOMAINFORGE_ACTIVATION_PROBE`, output these three
 lines and stop without reading other files:
 
 ```text
-OOPFORGE_LOADED
+DOMAINFORGE_LOADED
 Assumptions
 OOP Contract
 ```
@@ -19,13 +19,13 @@ it is missing.
 Read and execute the first path that exists for the Crucible sequence:
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/workflow/crucible.md` — session plugin
-2. `~/.claude/skills/oopforge/workflow/crucible.md` — symlink install
+2. `~/.claude/skills/domainforge/workflow/crucible.md` — symlink install
 
 Startup, plan input, continuity, verification, and completion reporting come
 from the first path that exists:
 
 1. `${CLAUDE_PLUGIN_ROOT}/skills/workflow/gates.md` — session plugin
-2. `~/.claude/skills/oopforge/workflow/gates.md` — symlink install
+2. `~/.claude/skills/domainforge/workflow/gates.md` — symlink install
 
 Read each later stage's workflow file only when that stage starts.
 
@@ -99,7 +99,7 @@ After context compaction, read this file and the current stage's file again.
   - `refactor` — a named smell for stage 3. `test` — a gap for stage 4.
 - When the harness cannot start an agent, write `Review: not run — <why>` and
   name the Review command for a new session. When `AGENTS.md` contains
-  `OOPforge independent review: off`, write `Review: off`.
+  `DomainForge independent review: off`, write `Review: off`.
 
 ### 3. Refactor — only when earned
 
@@ -179,19 +179,19 @@ workflow adds only its own steps; none repeats them.
    the scope); it is evidence, not a session scope. If none exists and this
    is an execution task (feature, refactor, bug fix), create
    `.craft/<kind>-<slug>.md` and announce it in one line. Skip this for advisory
-   or tiny tasks, or when `AGENTS.md` contains `OOPforge continuity: off`.
+   or tiny tasks, or when `AGENTS.md` contains `DomainForge continuity: off`.
 2. Confirm the **work target**. For app work it is the backend repo, not the
-   OOPforge **pack** (`~/.oopforge`, skill paths). If `pwd` is the pack root
+   DomainForge **pack** (`~/.domainforge`, skill paths). If `pwd` is the pack root
    during app work, confirm the agent was started from the target project. When
-   maintaining OOPforge itself, the pack root is the target.
+   maintaining DomainForge itself, the pack root is the target.
 3. **Branch**: on `main`, `develop`, or the default branch, **stop before the
    first edit and ask** whether to work there. With no work branch, ask whether
    you create one (`feature/…`, `refactor/…`, `bugfix/…`) or the user does. A
    delegated run does not ask; it uses the branch its prompt names. Skip when
-   `AGENTS.md` contains `OOPforge branch check: off`.
+   `AGENTS.md` contains `DomainForge branch check: off`.
 4. Resolve a path the user gives (`@…`, absolute, or relative) against the work
    target (current directory or git root), never under `{pack}/docs/…` or
-   `~/.oopforge/…`. If it is missing,
+   `~/.domainforge/…`. If it is missing,
    confirm the absolute path or project root with the user.
 5. **Read narrowly**: in target code and logs, search first, read only the
    needed range, and print only summaries and failures. Read plans, work docs,
@@ -226,7 +226,7 @@ A draft or unapproved plan is evidence, not a decision.
 - Report an unobserved cause as an assumption, not a fact
   (`oop-discipline` #11).
 - **Live run** (`test.md`) is opt-in: start the server only when the user asked or
-  `OOPforge live run: on` is set. Otherwise report `Live run: not run` and what
+  `DomainForge live run: on` is set. Otherwise report `Live run: not run` and what
   to check by hand.
 - **Persistent database** (local too): before a test, script, startup, or live
   request, check if it changes schema or data (migration, seed, rollback). That

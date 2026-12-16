@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# OOPforge repository lint
+# DomainForge repository lint
 # Validates skill frontmatter, line limits, plugin JSON, and AGENTS.md references.
 
 set -euo pipefail
@@ -142,7 +142,7 @@ check_agents_skill_refs() {
   done < <(grep -oE 'skills/[^`[:space:]]+\.md' "$agents_file" | sort -u || true)
 }
 
-cyan "==> OOPforge lint"
+cyan "==> DomainForge lint"
 
 cyan "--- Skill files"
 while IFS= read -r -d '' file; do

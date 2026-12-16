@@ -1,13 +1,13 @@
-# OOPforge — agent notes
+# DomainForge — agent notes
 
-These notes are for agents changing **OOPforge itself**. To *use* OOPforge on a
+These notes are for agents changing **DomainForge itself**. To *use* DomainForge on a
 backend project, follow `skills/SKILL.md` instead; it owns command routing and
 skill selection for every harness. The Hard Rules below apply in both cases, and
 `skills/workflow/review.md` reads them from this file.
 
-OOPforge continuity: off
+DomainForge continuity: off
 
-## What OOPforge is
+## What DomainForge is
 
 A backend OOP/DDD methodology pack. Skills are the grammar, Hard Rules are the
 lint, `examples/` are the reference implementations, and commands plus install
@@ -31,7 +31,7 @@ Sister packs: [Compforge](https://github.com/LooSung/compforge) (frontend) and
 | `examples/` | Fifteen runnable calculators: Java, Python, and experimental Kotlin, TypeScript NestJS, and Rust Axum × layered, hexagonal, hexagonal-CQRS |
 | `templates/github/` | Reusable domain review for target projects |
 | `scripts/setup/`, `scripts/ci/` | Install lifecycle, CI checks, and `archlint.py` |
-| `scripts/proof/` | Control-versus-OOPforge comparison runner and evaluator; protocol in `docs/proof/README.md` |
+| `scripts/proof/` | Control-versus-DomainForge comparison runner and evaluator; protocol in `docs/proof/README.md` |
 | `evals/` | `claude plugin eval` cases (prompt and graders) |
 | `docs/` | Human docs, indexed by `docs/README.md` |
 

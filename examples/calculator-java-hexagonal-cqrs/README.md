@@ -47,10 +47,10 @@ curl http://localhost:8080/api/v1/calculations/history
 - `scripts/ci/archlint.py cqrs` runs on this example in `.github/workflows/arch-lint.yml` — query side stays read-only, command side returns no read-shaped data.
 - `ArchitectureTest` (ArchUnit, via `./gradlew test`) enforces a framework-free domain, command/query isolation, and an adapter-free application core.
 
-## OOPforge
+## DomainForge
 
 ```text
-/oopforge:craft calculator with history in java-spring-hexagonal + CQRS
+/domainforge:craft calculator with history in java-spring-hexagonal + CQRS
 ```
 
 See [`skills/oop/cqrs.md`](../../skills/oop/cqrs.md) and [examples/README.md](../README.md) for the full calculator family.

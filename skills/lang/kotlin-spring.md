@@ -1,6 +1,6 @@
 ---
 name: kotlin-spring
-description: Express the OOPforge Hard Rules in Kotlin Spring code — val-only domain state, factory-guarded invariants, copy() visibility, collection copies, and @field validation targets.
+description: Express the DomainForge Hard Rules in Kotlin Spring code — val-only domain state, factory-guarded invariants, copy() visibility, collection copies, and @field validation targets.
 tags: [kotlin, spring, domain, validation]
 stability: experimental
 ---
@@ -11,7 +11,7 @@ stability: experimental
 
 Use this with `skeleton/backend-skeleton.md` for a `kotlin-spring-*` stack.
 Kotlin Spring is **experimental**: the references, `archlint.py`, and the domain
-review cover it, but it sits outside the 1.x compatibility promise.
+review cover it, but it sits outside the 2.x compatibility promise.
 
 ## Toolchain
 

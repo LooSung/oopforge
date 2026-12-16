@@ -1,6 +1,6 @@
 # Calculator TypeScript NestJS Layered Example
 
-Minimal **3-tier (layered)** reference for OOPforge on the experimental
+Minimal **3-tier (layered)** reference for DomainForge on the experimental
 TypeScript NestJS stack: the `calculate` use case across
 `controller / service / repository / domain`, no database (in-memory).
 
@@ -10,7 +10,7 @@ same HTTP paths, same JSON field names, same tests.
 Each layer is its **own folder** inside the feature module (the layer-layout
 Hard Rule), and the controller goes through the service — never straight to
 the repository. `nest g resource` puts controller and service side by side in
-one folder; OOPforge's layered stack moves them into layer folders.
+one folder; DomainForge's layered stack moves them into layer folders.
 
 ## Layout
 

@@ -40,7 +40,7 @@ docs/planning/management.md
 # Legacy/invalid local proof runs (valid runs are created outside this repository)
 .proof-runs/
 
-# Legacy OOPforge continuity path; disabled for this repository
+# Legacy DomainForge continuity path; disabled for this repository
 .craft/
 
 # claude plugin eval output

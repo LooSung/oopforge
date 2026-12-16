@@ -9,11 +9,11 @@ stability: stable
 
 Contents: Purpose · Authorization · Level selection · Scope block · Checklist · Conditional Production Gate · Test priority · Live run · Reporting · Prohibited
 
-When the request contains `OOPFORGE_TEST_ROUTING_PROBE`, output these lines and
+When the request contains `DOMAINFORGE_TEST_ROUTING_PROBE`, output these lines and
 stop:
 
 ```text
-OOPFORGE_TEST_ROUTED
+DOMAINFORGE_TEST_ROUTED
 Level: auto
 Production code: forbidden
 ```
@@ -23,7 +23,7 @@ Production code: forbidden
 Verify, write, or strengthen tests for domain logic, use cases, adapters, or an
 API/CLI flow without silently changing production behavior.
 
-This workflow is both the final stage of the full OOPforge lifecycle and the
+This workflow is both the final stage of the full DomainForge lifecycle and the
 policy owner for the public Test command. A standalone Test request does not
 approve or complete earlier lifecycle stages.
 
@@ -97,7 +97,7 @@ never activates that gate.
 
 Launching the application is the most expensive step in this pack, so it is opt-in.
 Run it only when the user asks in this request, or the target `AGENTS.md` has
-`OOPforge live run: on`. Otherwise do not launch anything: report
+`DomainForge live run: on`. Otherwise do not launch anything: report
 `Live run: not run` and name in one line what to check by hand.
 
 When it is on and the harness can launch and drive the application, use it to call what

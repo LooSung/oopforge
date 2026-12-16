@@ -1,6 +1,6 @@
 ---
 name: workflow-review
-description: Review one backend diff, branch, or pull request against OOPforge rules and report prioritized findings without changing code.
+description: Review one backend diff, branch, or pull request against DomainForge rules and report prioritized findings without changing code.
 tags: [workflow, review, quality]
 stability: experimental
 ---
@@ -33,15 +33,15 @@ Review the changed lines and the code they call or are called by. A problem
 that existed before this change is not a finding. When one blocks understanding
 the change, name under **Not checked** what it kept you from checking, and why.
 
-Frontend files in the diff are outside OOPforge. Name them in one line and
-point to Compforge review; do not judge them. OOPforge covers the stacks listed
+Frontend files in the diff are outside DomainForge. Name them in one line and
+point to Compforge review; do not judge them. DomainForge covers the stacks listed
 in `lang/backend-stack.md`, experimental ones included.
 
 ## Read before judging
 
 Read these for every target, a pasted diff included. Open each pack file with a
 file-read tool. `{pack}` is the pack root (`skills/SKILL.md`, Project vs pack):
-the plugin root when loaded as a plugin, else `$OOPFORGE_HOME` or `~/.oopforge`.
+the plugin root when loaded as a plugin, else `$DOMAINFORGE_HOME` or `~/.domainforge`.
 
 1. The PR description, when there is one. A risk-first section ("look here
    first") sets the reading order. Its test section and its "not verified"
@@ -49,7 +49,7 @@ the plugin root when loaded as a plugin, else `$OOPFORGE_HOME` or `~/.oopforge`.
    claim to verify, not evidence.
 2. The linked work card or approved plan, when accessible. Its scope decides
    scope drift. An input in a plan's **Review Focus** with no test is P2.
-3. The target project's `AGENTS.md` / `CLAUDE.md` rules, then the OOPforge
+3. The target project's `AGENTS.md` / `CLAUDE.md` rules, then the DomainForge
    Hard Rules in `{pack}/AGENTS.md`, `skills/principles/oop-discipline.md`,
    and the relevant sections of `{pack}/docs/reference/reviewer-checklist.md`.
 4. The language skill that `skills/lang/backend-stack.md` names for the diff's
@@ -115,7 +115,7 @@ linter owns is not a finding. Praise is not a finding.
 
 <Optional: a relevant test, design section, or other supporting reference.>
 
-Next: `/oopforge:<craft|test|refactor> <one-line request naming the file>`
+Next: `/domainforge:<craft|test|refactor> <one-line request naming the file>`
 ```
 
 Every finding, P3 included, uses this format; a P3 is never a bullet or a one-liner.
@@ -137,7 +137,7 @@ Pick the `Next` command by what the fix changes:
   narration comments, duplication.
 
 Write the request in the author's words so it runs as written; on Codex or
-Antigravity write `Use OOPforge <command>: …` instead. A finding with no code fix,
+Antigravity write `Use DomainForge <command>: …` instead. A finding with no code fix,
 such as a scope question for the author, gets no `Next` line.
 
 ## Report
@@ -161,9 +161,9 @@ Read: <each pack file opened under Read before judging>
 none | <file — change outside the stated purpose>
 
 ### Next
-1. `/oopforge:craft …` — behavior fixes, P1 first
-2. `/oopforge:test …` — missing or weak tests
-3. `/oopforge:refactor …` — structure, after the tests above pin behavior
+1. `/domainforge:craft …` — behavior fixes, P1 first
+2. `/domainforge:test …` — missing or weak tests
+3. `/domainforge:refactor …` — structure, after the tests above pin behavior
 ```
 
 Omit an empty level heading or an empty `Next` step. With no findings, say so and
@@ -191,10 +191,10 @@ what changed. A follow-up Review re-checks those findings and the new diff only.
 - Never post to a pull request without an explicit request in this turn.
 - Never report a finding without the line that proves it.
 - Never present an unrun check as passed, or an unopened rule file as applied.
-- Never widen OOPforge beyond the stacks in `skills/lang/backend-stack.md`.
+- Never widen DomainForge beyond the stacks in `skills/lang/backend-stack.md`.
 
 ## Completion
 
 Report the target and base commit, the pack files read, the counts per level,
 what was not checked, and the `Next` commands when fixes are needed
-(`/oopforge:craft`, `/oopforge:test`, then `/oopforge:refactor`).
+(`/domainforge:craft`, `/domainforge:test`, then `/domainforge:refactor`).

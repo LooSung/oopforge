@@ -240,7 +240,7 @@ def test_delivery():
           "No new or worsened hard-rule violations" in delivery.summary_markdown(clean))
 
     payload = delivery.machine_findings(report)
-    check("machine schema is versioned", payload["schema"] == "oopforge.domain-review.v1")
+    check("machine schema is versioned", payload["schema"] == "domainforge.domain-review.v1")
     check("machine findings count matches", len(payload["findings"]) == 1)
 
 

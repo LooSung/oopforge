@@ -4,8 +4,8 @@
 `forge` catalog: this repository as `./`, plus Compforge and FuseForge by HTTPS
 git URL.
 
-The supported runtime path is the symlink-installed skill and `/oopforge:craft`
-command. The marketplace install (`/plugin install oopforge@forge`) is
+The supported runtime path is the symlink-installed skill and `/domainforge:craft`
+command. The marketplace install (`/plugin install domainforge@forge`) is
 experimental.
 
 - Setup: [`../docs/setup/claude-code.md`](../docs/setup/claude-code.md)

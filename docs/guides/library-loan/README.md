@@ -1,11 +1,11 @@
-# Library Loan — Full OOPforge Walkthrough
+# Library Loan — Full DomainForge Walkthrough
 
 > End-to-end **library loan system** in Java (Spring Boot) and Python (FastAPI).  
 > Follow Discovery → Design → Delivery Plan → Skeleton → Implement → Test.
 
 [English](./README.md) · [한국어](./README.ko.md)
 
-This guide shows **how to use OOPforge end to end**. For a minimal runnable proof, see [`examples/calculator-java-hexagonal`](../../../examples/calculator-java-hexagonal/) and [`examples/calculator-python-hexagonal`](../../../examples/calculator-python-hexagonal/).
+This guide shows **how to use DomainForge end to end**. For a minimal runnable proof, see [`examples/calculator-java-hexagonal`](../../../examples/calculator-java-hexagonal/) and [`examples/calculator-python-hexagonal`](../../../examples/calculator-python-hexagonal/).
 
 ---
 
@@ -21,20 +21,20 @@ Borrowing records and dispatches a `BookBorrowed` event in process.
 **Shared stages, with a human checkpoint after each command:**
 
 ```text
-/oopforge:craft Start Discovery for the library loan domain. No code yet.
-/oopforge:craft Continue the approved library loan work to Design. Signatures only.
-/oopforge:craft Create the Delivery Plan for the approved borrow-book design.
-/oopforge:craft Create the approved Skeleton in java-spring-hexagonal.
-/oopforge:craft Implement borrow-book in java-spring
-/oopforge:craft Test borrow-book
+/domainforge:craft Start Discovery for the library loan domain. No code yet.
+/domainforge:craft Continue the approved library loan work to Design. Signatures only.
+/domainforge:craft Create the Delivery Plan for the approved borrow-book design.
+/domainforge:craft Create the approved Skeleton in java-spring-hexagonal.
+/domainforge:craft Implement borrow-book in java-spring
+/domainforge:craft Test borrow-book
 ```
 
 **Python track** — use the same approved artifacts and change only the stack:
 
 ```text
-/oopforge:craft Create the approved Skeleton in python-fastapi-clean.
-/oopforge:craft Implement borrow-book in python-fastapi
-/oopforge:craft Test borrow-book
+/domainforge:craft Create the approved Skeleton in python-fastapi-clean.
+/domainforge:craft Implement borrow-book in python-fastapi
+/domainforge:craft Test borrow-book
 ```
 
 Pick **one stack** per project. Both tracks implement the same `borrow-book` use case.
@@ -42,7 +42,7 @@ Pick **one stack** per project. Both tracks implement the same `borrow-book` use
 Natural language works too:
 
 ```text
-Follow OOPforge workflow for a library loan domain. Start at Discovery — no code yet.
+Follow DomainForge workflow for a library loan domain. Start at Discovery — no code yet.
 ```
 
 ---
@@ -65,6 +65,6 @@ Each step file includes language links (EN · KO) at the top.
 
 ## After each step
 
-OOPforge expects a **human checkpoint**. Do not skip to the next stage until you approve the output.
+DomainForge expects a **human checkpoint**. Do not skip to the next stage until you approve the output.
 
-After Implement, ask `/oopforge:craft` to review the result against the Hard Rules if you want a rule-violation pass.
+After Implement, ask `/domainforge:craft` to review the result against the Hard Rules if you want a rule-violation pass.

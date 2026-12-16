@@ -1,3 +1,3 @@
-# OOPforge — Claude Code
+# DomainForge — Claude Code
 
 @AGENTS.md

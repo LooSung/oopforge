@@ -1,5 +1,5 @@
 {
-    "name": "oopforge",
+    "name": "domainforge",
     "version": "1.24.0",
     "description": "DDD와 클린 아키텍처를 신봉하는 OOP 개발 방법론 팩. Java + Python, 실험적으로 Kotlin, TypeScript NestJS, Rust Axum.",
     "author": {
@@ -7,8 +7,8 @@
         "url": "https://github.com/LooSung"
     },
     "license": "MIT",
-    "homepage": "https://github.com/LooSung/oopforge",
-    "repository": "https://github.com/LooSung/oopforge",
+    "homepage": "https://github.com/LooSung/domainforge",
+    "repository": "https://github.com/LooSung/domainforge",
     "keywords": [
         "ddd",
         "clean-architecture",

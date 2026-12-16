@@ -101,7 +101,7 @@ def main() -> int:
     findings = architecture_findings(root, paths, current)
     findings.extend(_missing_findings(checks))
     result = {
-        "schema": "oopforge.proof-evaluation.v2",
+        "schema": "domainforge.proof-evaluation.v2",
         "workspace": str(root),
         "changed_files": paths,
         "checks": checks,

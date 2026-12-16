@@ -24,7 +24,7 @@ connects. The parent body stays as it is.
    voice, and the few code files a child names.
 3. Home is the track this repository implements. Use the track the request
    gives this repo. If it is missing, ask once. Do not infer home from
-   OOPforge or Compforge.
+   DomainForge or Compforge.
 4. Choose tracks only from the parent and this request. `[F.E]` is a screen or
    client behavior. `[B.E]` is an API, module, or persistence behavior. `[AI]`
    is a model, prompt, retrieval, or eval behavior. `[DOC]` is a document or

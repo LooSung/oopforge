@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Run the reproducible control-versus-OOPforge comparison.
+# Run the reproducible control-versus-DomainForge comparison.
 
 set -euo pipefail
 
@@ -11,7 +11,7 @@ SOURCE_COMMIT="$(git -C "$PACK_DIR" rev-parse HEAD)"
 MODEL="${PROOF_MODEL:-}"
 MODE="${PROOF_MODE:-run}"
 RUN_ID="${PROOF_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"
-OUTPUT_BASE="${PROOF_OUTPUT_BASE:-${TMPDIR:-/tmp}/oopforge-proof-runs}"
+OUTPUT_BASE="${PROOF_OUTPUT_BASE:-${TMPDIR:-/tmp}/domainforge-proof-runs}"
 OUTPUT_BASE="$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$OUTPUT_BASE")"
 OUTPUT_ROOT="$OUTPUT_BASE/$RUN_ID"
 
@@ -34,7 +34,7 @@ fi
 
 case "$OUTPUT_BASE/" in
   "$PACK_DIR/"*)
-    printf 'Proof workspaces must be outside the OOPforge repository.\n' >&2
+    printf 'Proof workspaces must be outside the DomainForge repository.\n' >&2
     printf 'Choose an external PROOF_OUTPUT_BASE (default: system temp).\n' >&2
     exit 2
     ;;
@@ -65,15 +65,15 @@ prepare_workspace() {
     tar -x -C "$workspace" --strip-components=2
   if [ "$name" = "treatment" ]; then
     mkdir -p "$workspace/.cursor/skills"
-    mkdir -p "$workspace/.cursor/skills/oopforge"
+    mkdir -p "$workspace/.cursor/skills/domainforge"
     git -C "$PACK_DIR" archive "$SOURCE_COMMIT" skills |
-      tar -x -C "$workspace/.cursor/skills/oopforge" --strip-components=1
+      tar -x -C "$workspace/.cursor/skills/domainforge" --strip-components=1
   fi
   git -C "$workspace" init -q
   git -C "$workspace" add .
   git -C "$workspace" \
-    -c user.name=OOPforge \
-    -c user.email=proof@oopforge.local \
+    -c user.name=DomainForge \
+    -c user.email=proof@domainforge.local \
     commit -q -m "Proof baseline"
   # The Startup gate stops before the first edit on a default branch.
   git -C "$workspace" checkout -q -b proof-run
@@ -155,8 +155,8 @@ evaluate() {
 
 validate_control() {
   if [ -d "$OUTPUT_ROOT/control/workspace/.craft" ]; then
-    printf 'INVALID: control created .craft; OOPforge instructions contaminated it.\n' >&2
-    printf 'Disable user-level OOPforge skills or use a clean OS profile, then retry.\n' >&2
+    printf 'INVALID: control created .craft; DomainForge instructions contaminated it.\n' >&2
+    printf 'Disable user-level DomainForge skills or use a clean OS profile, then retry.\n' >&2
     exit 3
   fi
 }
@@ -176,7 +176,7 @@ write_metadata() {
     printf 'source_commit=%s\n' "$SOURCE_COMMIT"
     printf 'starter=%s\n' "$STARTER_PATH"
     printf 'dependency_constraints=constraints.txt\n'
-    printf 'treatment_delivery=project-local .cursor/skills/oopforge\n'
+    printf 'treatment_delivery=project-local .cursor/skills/domainforge\n'
     printf 'task=%s\n' "$TASK"
   } >"$OUTPUT_ROOT/metadata.txt"
 }
@@ -196,7 +196,7 @@ prepare_constraints
 run_agent control "$TASK"
 validate_control
 run_agent treatment \
-  "Use the project-local OOPforge Craft skill for this request. Follow its Assumptions, OOP Contract, continuity, and verification gates. $TASK"
+  "Use the project-local DomainForge Craft skill for this request. Follow its Assumptions, OOP Contract, continuity, and verification gates. $TASK"
 validate_treatment
 
 run_tests control

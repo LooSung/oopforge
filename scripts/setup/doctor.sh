@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# OOPforge doctor
+# DomainForge doctor
 # Validates local pack structure and installed symlinks.
 
 set -euo pipefail
@@ -9,7 +9,7 @@ SETUP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/setup/lib/common.sh
 source "$SETUP_DIR/lib/common.sh"
 
-PACK_DIR="$(oopforge_pack_dir "$SETUP_DIR")"
+PACK_DIR="$(domainforge_pack_dir "$SETUP_DIR")"
 FAILED=0
 
 ok() { green "OK $*"; }
@@ -68,7 +68,7 @@ check_command() {
   fi
 }
 
-cyan "==> OOPforge doctor"
+cyan "==> DomainForge doctor"
 
 cyan "--- Pack structure"
 check_dir "skills"
@@ -98,10 +98,10 @@ check_command "codex"
 check_command "agy"
 
 cyan "--- Installed links"
-check_link "Claude skills" "$HOME/.claude/skills/oopforge" "$PACK_DIR/skills"
-check_link "Claude commands" "$HOME/.claude/commands/oopforge" "$PACK_DIR/commands"
-check_link "Codex skills" "$HOME/.codex/skills/oopforge" "$PACK_DIR/skills"
-check_link "Antigravity skills" "$HOME/.gemini/config/skills/oopforge" "$PACK_DIR/skills"
+check_link "Claude skills" "$HOME/.claude/skills/domainforge" "$PACK_DIR/skills"
+check_link "Claude commands" "$HOME/.claude/commands/domainforge" "$PACK_DIR/commands"
+check_link "Codex skills" "$HOME/.codex/skills/domainforge" "$PACK_DIR/skills"
+check_link "Antigravity skills" "$HOME/.gemini/config/skills/domainforge" "$PACK_DIR/skills"
 
 if [ "$FAILED" -eq 0 ]; then
   green "==> doctor complete: no critical issues"

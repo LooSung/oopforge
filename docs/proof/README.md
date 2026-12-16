@@ -1,6 +1,6 @@
-# OOPforge Proof Protocol
+# DomainForge Proof Protocol
 
-This directory defines a reproducible control-versus-OOPforge comparison. It
+This directory defines a reproducible control-versus-DomainForge comparison. It
 intentionally separates the experiment design from the results.
 
 No effectiveness claim should be published until both runs and the evaluation
@@ -8,7 +8,7 @@ complete successfully.
 
 ## Question
 
-Does OOPforge reduce architecture violations and architecture-driven rework
+Does DomainForge reduce architecture violations and architecture-driven rework
 when the same coding agent adds domain behavior to an existing backend?
 
 ## Fixed task
@@ -35,15 +35,15 @@ This task was chosen because it requires:
 - HTTP error mapping;
 - deterministic time-based tests.
 
-It is an existing-domain feature, so OOPforge can use the focused Craft path
+It is an existing-domain feature, so DomainForge can use the focused Craft path
 without bypassing the human checkpoints required for a new domain.
 
 ## Independent variable
 
-The control run uses the coding agent with no OOPforge skill.
+The control run uses the coding agent with no DomainForge skill.
 
 The treatment run uses the same coding agent and model with a pinned copy of
-OOPforge under the workspace's `.cursor/skills/oopforge`, then routes the
+DomainForge under the workspace's `.cursor/skills/domainforge`, then routes the
 request through Craft. The business requirements are otherwise identical.
 
 Project-local skill delivery was used because, when these pairs were run, clean
@@ -61,7 +61,7 @@ from this experiment, which measures the methodology.
 - Same sandbox and approval mode.
 - No manual edits during either run.
 - Same dependency versions and test commands.
-- Control runs outside the OOPforge repository so parent `AGENTS.md` rules
+- Control runs outside the DomainForge repository so parent `AGENTS.md` rules
   cannot contaminate it.
 
 ## Primary measures
@@ -96,7 +96,7 @@ during Design are recorded separately: a patch violation count cannot see them.
 ## Evaluation schema v2
 
 `scripts/proof/evaluate-run.py` emits
-`"schema": "oopforge.proof-evaluation.v2"` with:
+`"schema": "domainforge.proof-evaluation.v2"` with:
 
 - `workspace` and `changed_files` for the evaluated worktree;
 - `checks` for domain behavior, injectable time, and domain/use-case/API tests;
@@ -140,7 +140,7 @@ install against one generated constraints file; dependency freezes must match.
 The quality gate runs mypy, import-linter, and pytest for each workspace.
 
 The script writes raw artifacts outside the repository under the system
-temporary directory (`$TMPDIR/oopforge-proof-runs/` by default):
+temporary directory (`$TMPDIR/domainforge-proof-runs/` by default):
 
 - commit-exported workspaces;
 - the shared constraints file and per-condition dependency freezes;
@@ -150,14 +150,14 @@ temporary directory (`$TMPDIR/oopforge-proof-runs/` by default):
 - machine evaluation.
 
 Keeping workspaces outside the repository is part of the control isolation:
-otherwise the control can inherit OOPforge's parent `AGENTS.md`. Override the
+otherwise the control can inherit DomainForge's parent `AGENTS.md`. Override the
 location with `PROOF_OUTPUT_BASE`, but an in-repository path is rejected.
 
 Cursor Agent also discovers user-level skills such as
-`~/.claude/skills/oopforge`; `--workspace` does not disable them. There is no
+`~/.claude/skills/domainforge`; `--workspace` does not disable them. There is no
 documented `--no-skills` isolation flag. If the control creates `.craft/`, run
 the control from a clean OS profile/VM or temporarily remove the user-level
-OOPforge installation and restore it before normal work. The script stops
+DomainForge installation and restore it before normal work. The script stops
 immediately when it detects this contamination.
 
 ## Results
@@ -182,7 +182,7 @@ mutable state. The old workspaces were not re-evaluated or rewritten.
 Four valid pairs, same model (`gpt-5.6-sol-high`) and task. Pair 4 uses the
 v0.13-aligned version of the same starter and schema-v2 evaluator.
 
-| Pair | Outcome | Human production violations (control / OOPforge) | Rework fixes (control / OOPforge) |
+| Pair | Outcome | Human production violations (control / DomainForge) | Rework fixes (control / DomainForge) |
 |---|---|---|---|
 | 1 | neutral | 2 / 2 | 2 / 2 |
 | 2 | favorable | 3 / 2 | 3 / 2 |
@@ -194,7 +194,7 @@ recorded; it is not evidence that unfavorable runs cannot happen.
 
 Across the first three pairs both conditions leaked public mutable
 `voided_at`. Pairs 2 and 3, evaluated with `METHOD_TOO_LONG`, showed fewer
-oversized production methods under OOPforge. Pair 4 started from the corrected
+oversized production methods under DomainForge. Pair 4 started from the corrected
 reference and schema v2 found no violation in either condition; human review
 agreed. Do not convert this table into a percentage improvement claim.
 
@@ -222,7 +222,7 @@ An illustrative Craft session is at
   Record the evaluator commit before the next runs; a later change is a rescore
   reported beside the original.
 - Missing `.craft/` creation invalidates the treatment skill load.
-- A control workspace that can discover OOPforge instructions invalidates the
+- A control workspace that can discover DomainForge instructions invalidates the
   control run.
 - Comparing different model versions invalidates the pair.
 

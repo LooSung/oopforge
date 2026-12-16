@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in OOPforge doesn't work as documented
+about: Something in DomainForge doesn't work as documented
 title: "[bug] "
 labels: bug
 ---
@@ -23,7 +23,7 @@ What should have happened instead.
 
 - OS: <!-- macOS 14 / Ubuntu 22.04 / WSL2 / etc. -->
 - Agent: <!-- Claude Code / Codex CLI / Antigravity -->
-- OOPforge version (or commit): <!-- release tag, or `git rev-parse --short HEAD` -->
+- DomainForge version (or commit): <!-- release tag, or `git rev-parse --short HEAD` -->
 - Shell: <!-- bash / zsh / fish -->
 
 ## Doctor output

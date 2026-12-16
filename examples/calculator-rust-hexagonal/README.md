@@ -1,6 +1,6 @@
 # Calculator Rust Hexagonal Example
 
-Minimal **Axum + hexagonal** reference for OOPforge in Rust (experimental): the
+Minimal **Axum + hexagonal** reference for DomainForge in Rust (experimental): the
 `calculate` use case via ports and adapters, with no database (in-memory
 repository).
 

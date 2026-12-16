@@ -1,6 +1,6 @@
 # Harness guardrails for long or parallel runs
 
-OOPforge's rules are text an agent reads. A rule that lives only in a prompt is a
+DomainForge's rules are text an agent reads. A rule that lives only in a prompt is a
 promise, and over a long run or across several sessions promises drift. Before
 you hand an agent more, make its result checkable without re-reading all of
 it, and make the rules that hurt impossible to skip.
@@ -15,9 +15,9 @@ requirement (spec, constraints) → agent (design, build)
 A failed check gets a bounded retry and a stated cause. After that it goes to a
 person.
 
-OOPforge ships none of the settings below. They belong to your harness and your
+DomainForge ships none of the settings below. They belong to your harness and your
 project. The names are Claude Code's; Codex CLI and Antigravity have their own
-equivalents, which this page does not cover and OOPforge has not exercised.
+equivalents, which this page does not cover and DomainForge has not exercised.
 
 ## What to enforce
 

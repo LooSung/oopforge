@@ -19,7 +19,7 @@ Only when the user said so:
 
 Otherwise `continuity.md` stands: one session, one decision.
 
-OOPforge starts no sessions and creates no worktrees. The user does; this file
+DomainForge starts no sessions and creates no worktrees. The user does; this file
 says how each session behaves once they have.
 
 ## Standing order

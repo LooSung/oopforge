@@ -1,13 +1,13 @@
-# OOPforge — Positioning
+# DomainForge — Positioning
 
 ## One sentence
 
-OOPforge is a spec-driven OOP/DDD methodology and architecture-enforcement pack
+DomainForge is a spec-driven OOP/DDD methodology and architecture-enforcement pack
 for coding agents building Java Spring and Python FastAPI backends.
 
 ## Category
 
-OOPforge is **vertical harness engineering for backend architecture**.
+DomainForge is **vertical harness engineering for backend architecture**.
 
 It does not replace a coding agent. It gives the agent a domain-modeling
 language, a staged delivery workflow, measurable architecture rules, runnable
@@ -38,15 +38,15 @@ reviewable, and encoded in the development environment.
 
 ## The promise
 
-> AI ships the feature. OOPforge keeps the architecture.
+> AI ships the feature. DomainForge keeps the architecture.
 
-OOPforge makes domain language, object responsibility, use-case boundaries,
+DomainForge makes domain language, object responsibility, use-case boundaries,
 and verification explicit before business logic is written. It aims to reduce
 architecture violations and architecture-driven rework, not token usage.
 
 ## Who it is for
 
-OOPforge is for:
+DomainForge is for:
 
 - teams using coding agents on Java Spring or Python FastAPI backends;
 - teams that want OOP/DDD discipline without adopting a code generator;
@@ -58,12 +58,12 @@ requirements to a domain model, ports, adapters, and tests.
 
 ## Who it is not for
 
-OOPforge is not intended for:
+DomainForge is not intended for:
 
 - frontend, mobile, data science, or ML development;
 - generic code search, indexing, memory, or context compression;
 - multi-agent orchestration, worktree management, or session scheduling —
-  OOPforge starts no sessions, creates no worktrees, and hands no work to
+  DomainForge starts no sessions, creates no worktrees, and hands no work to
   another agent. The one agent it starts is the read-only reviewer at the end
   of Crucible's Build. `skills/workflow/long-run.md` only says how a workflow
   behaves when you run it long or in several sessions yourself;
@@ -76,38 +76,38 @@ OOPforge is not intended for:
 
 ### General-purpose coding agents
 
-General agents decide how to solve a task. OOPforge constrains how backend
+General agents decide how to solve a task. DomainForge constrains how backend
 domain work is discovered, designed, implemented, and verified. It is a layer
 on top of the agent, not a competing agent.
 
 ### Specification and planning tools
 
-General specification tools help describe what to build. OOPforge specializes
+General specification tools help describe what to build. DomainForge specializes
 the specification around aggregates, invariants, state transitions, ports,
 transaction boundaries, and architecture fitness functions.
 
 ### Code generators and templates
 
-Generators produce a predefined structure or implementation. OOPforge teaches
+Generators produce a predefined structure or implementation. DomainForge teaches
 and checks boundaries while leaving code generation to the active coding
 agent. Its examples are references, not scaffolding output.
 
 ### Static architecture tools
 
-Architecture tools detect dependency violations. OOPforge combines those
+Architecture tools detect dependency violations. DomainForge combines those
 checks with the workflow and modeling guidance that prevent violations before
 they are introduced. Existing tools such as ArchUnit and import-linter remain
 part of the enforcement layer.
 
 ### Prompt libraries
 
-Prompt libraries provide reusable instructions. OOPforge adds stage
+Prompt libraries provide reusable instructions. DomainForge adds stage
 boundaries, human checkpoints, an OOP Contract, measurable hard rules,
 reference implementations, and CI-backed checks.
 
 ## The wedge
 
-OOPforge stays narrow to go deep:
+DomainForge stays narrow to go deep:
 
 1. Java Spring and Python FastAPI backends.
 2. Layered and hexagonal/clean architecture.
@@ -131,11 +131,11 @@ focus and can be demonstrated with runnable references.
 
 ## Evidence standard
 
-OOPforge should not claim effectiveness from a curated code snippet alone.
+DomainForge should not claim effectiveness from a curated code snippet alone.
 Positioning claims should be supported by reproducible before/after runs using:
 
 - the same task, target stack, model, and starting repository;
-- a control run without OOPforge and a treatment run with OOPforge;
+- a control run without DomainForge and a treatment run with DomainForge;
 - a published prompt and evaluation checklist;
 - architecture-violation counts by rule;
 - architecture-driven rework required to pass the same review;

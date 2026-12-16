@@ -1,6 +1,6 @@
 # Calculator Python Hexagonal Example
 
-**FastAPI hexagonal / clean** reference for OOPforge — same `calculate` use case as [`calculator-python-layered`](../calculator-python-layered/), but with ports & adapters instead of plain layers.
+**FastAPI hexagonal / clean** reference for DomainForge — same `calculate` use case as [`calculator-python-layered`](../calculator-python-layered/), but with ports & adapters instead of plain layers.
 
 Domain has **zero** framework imports; the use case depends on a repository **port** (Protocol), and the in-memory adapter implements it.
 
@@ -55,8 +55,8 @@ curl -X POST http://127.0.0.1:8000/calculations \
   -d '{"operand_a": 10, "operator": "subtract", "operand_b": 4}'
 ```
 
-## OOPforge
+## DomainForge
 
 ```text
-/oopforge:craft calculate use case in python-fastapi-clean
+/domainforge:craft calculate use case in python-fastapi-clean
 ```

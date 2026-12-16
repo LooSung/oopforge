@@ -1,6 +1,6 @@
 # Calculator Java Hexagonal Example
 
-Minimal **Spring Boot + hexagonal** reference for OOPforge — the `calculate` use case via ports & adapters, no database (in-memory repository).
+Minimal **Spring Boot + hexagonal** reference for DomainForge — the `calculate` use case via ports & adapters, no database (in-memory repository).
 
 Same calculator as [`calculator-java-layered`](../calculator-java-layered/), but with inbound/outbound ports and a domain event.
 
@@ -49,10 +49,10 @@ curl -X POST http://localhost:8080/calculations \
   -d '{"operandA": 8, "operator": "DIVIDE", "operandB": 2}'
 ```
 
-## OOPforge
+## DomainForge
 
 ```text
-/oopforge:craft calculate use case in java-spring-hexagonal
+/domainforge:craft calculate use case in java-spring-hexagonal
 ```
 
 See [examples/README.md](../README.md) for the full calculator family.

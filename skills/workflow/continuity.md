@@ -19,8 +19,8 @@ have to mention previous work or request a handoff.
 ## Work location
 
 - Default: `.craft/` in the target project root.
-- Override: `OOPforge work dir: <path>` in the target `AGENTS.md`.
-- Opt-out: `OOPforge continuity: off` — create nothing, including the prompt.
+- Override: `DomainForge work dir: <path>` in the target `AGENTS.md`.
+- Opt-out: `DomainForge continuity: off` — create nothing, including the prompt.
 - One doc per task: `<work dir>/<kind>-<slug>.md` (`feature` / `refactor` / `bugfix`).
 - **What's next (exactly one file):** `<work dir>/next-session-prompt.md`.
   Never copy that text into a handoff, session log, or task doc.
@@ -68,9 +68,9 @@ When no related work doc exists, **decide creation by task kind.** Do not ask.
 |---|---|
 | `feature` / `refactor` / `bugfix` | **auto-create** then announce in one line |
 | advisory · recommendation-only · tiny | do not create |
-| `AGENTS.md` has `OOPforge continuity: off` | do not create |
+| `AGENTS.md` has `DomainForge continuity: off` | do not create |
 
-> Recording this task in `.craft/<kind>-<slug>.md`. (To disable, add `OOPforge continuity: off` to `AGENTS.md`.)
+> Recording this task in `.craft/<kind>-<slug>.md`. (To disable, add `DomainForge continuity: off` to `AGENTS.md`.)
 
 1. Create the work dir and the work doc.
 2. If the target `.gitignore` lacks `.craft/`, add it (personal notes).
@@ -189,7 +189,7 @@ that into the task doc and leave a link. The job line uses product language.
 ## Prohibited
 
 - **No `.craft/` for advisory/tiny tasks** — auto-create only for execution.
-- **No creation when `OOPforge continuity: off`**.
+- **No creation when `DomainForge continuity: off`**.
 - **No code on resume before the Resume block** is emitted and answered.
 - **No inheriting a prompt as scope** — re-scope to one decision first (or its bundle: `long-run.md`).
 - **No second copy of "what's next"** — one prompt file.

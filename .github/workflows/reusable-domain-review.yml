@@ -1,4 +1,4 @@
-name: OOPforge domain review
+name: DomainForge domain review
 
 # Reusable workflow for a target backend. The caller is the project under
 # review; this job fetches the pack only to run scripts/ci/review.
@@ -6,8 +6,8 @@ name: OOPforge domain review
 on:
   workflow_call:
     inputs:
-      oopforge_ref:
-        description: OOPforge ref that provides the reviewer
+      domainforge_ref:
+        description: DomainForge ref that provides the reviewer
         type: string
         required: true
 
@@ -24,12 +24,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Checkout OOPforge reviewer
+      - name: Checkout DomainForge reviewer
         uses: actions/checkout@v5
         with:
-          repository: LooSung/oopforge
-          ref: ${{ inputs.oopforge_ref }}
-          path: .oopforge-reviewer
+          repository: LooSung/domainforge
+          ref: ${{ inputs.domainforge_ref }}
+          path: .domainforge-reviewer
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v6
@@ -38,7 +38,7 @@ jobs:
 
       - name: Run domain review
         run: |
-          PYTHONPATH="$PWD/.oopforge-reviewer/scripts/ci" python3 -m review.main \
+          PYTHONPATH="$PWD/.domainforge-reviewer/scripts/ci" python3 -m review.main \
             --base "${{ github.event.pull_request.base.sha }}" \
             --head "${{ github.event.pull_request.head.sha }}" \
             --root "$PWD" \
@@ -63,7 +63,7 @@ jobs:
           script: |
             const fs = require('fs');
             const body = fs.readFileSync('review-summary.md', 'utf8');
-            const marker = '<!-- oopforge-domain-review -->';
+            const marker = '<!-- domainforge-domain-review -->';
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
             const comments = await github.paginate(

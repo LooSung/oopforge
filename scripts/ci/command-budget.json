@@ -1,9 +1,9 @@
 {
   "consult": 1000,
-  "craft": 20800,
-  "crucible": 12000,
+  "craft": 20900,
+  "crucible": 12100,
   "jira": 1500,
-  "refactor": 19200,
+  "refactor": 19300,
   "review": 1000,
-  "test": 12500
+  "test": 12600
 }

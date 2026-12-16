@@ -1,6 +1,6 @@
 ---
 name: playbook-feature
-description: Execution playbook for adding one use case to an existing domain under OOPforge rules.
+description: Execution playbook for adding one use case to an existing domain under DomainForge rules.
 tags: [playbook, feature, oop]
 stability: stable
 ---

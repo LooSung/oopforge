@@ -1,6 +1,6 @@
 # Calculator Python Layered Example
 
-**FastAPI 3-tier (Router → Service → Repository)** reference for OOPforge.
+**FastAPI 3-tier (Router → Service → Repository)** reference for DomainForge.
 
 Same `calculate` use case as [`calculator-java-layered`](../calculator-java-layered/), and the simplest member of the calculator family (no history). For the read/write split, see [`calculator-python-hexagonal-cqrs`](../calculator-python-hexagonal-cqrs/).
 
@@ -42,10 +42,10 @@ curl -X POST http://127.0.0.1:8000/api/v1/calculations \
   -d '{"operand_a": 8, "operator": "divide", "operand_b": 2}'
 ```
 
-## OOPforge
+## DomainForge
 
 ```text
-/oopforge:craft calculate use case in python-fastapi-layered
+/domainforge:craft calculate use case in python-fastapi-layered
 ```
 
 Skeleton skill: `skills/skeleton/backend-skeleton.md` · Pydantic boundary via

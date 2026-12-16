@@ -23,7 +23,7 @@ def check_export(output: Path, commit: str) -> None:
     expected_project = git_output("show", f"{commit}:{STARTER}/pyproject.toml")
     expected_skill = git_output("show", f"{commit}:skills/SKILL.md")
     assert (control / "pyproject.toml").read_bytes() == expected_project
-    skill = treatment / ".cursor/skills/oopforge/SKILL.md"
+    skill = treatment / ".cursor/skills/domainforge/SKILL.md"
     assert skill.read_bytes() == expected_skill
     assert not (control / ".cursor").exists()
     ignored = {".venv", ".mypy_cache", ".pytest_cache", "__pycache__"}

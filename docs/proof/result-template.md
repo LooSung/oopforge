@@ -1,4 +1,4 @@
-# OOPforge Proof Result — <date, model>
+# DomainForge Proof Result — <date, model>
 
 ## Status
 
@@ -17,7 +17,7 @@ Use the fixed task from [`README.md`](./README.md#fixed-task).
 ## Conditions
 
 - Control plugin: none
-- Treatment delivery: project-local OOPforge skill at the source commit above
+- Treatment delivery: project-local DomainForge skill at the source commit above
 - Manual edits during runs: none
 - Same model and starter confirmed: yes | no
 - Treatment skill load confirmed by `.craft/` creation: yes | no
@@ -31,7 +31,7 @@ Use the fixed task from [`README.md`](./README.md#fixed-task).
 - Architecture-driven rework:
 - Raw artifact location or durable link:
 
-## OOPforge
+## DomainForge
 
 - Tests:
 - Changed files:

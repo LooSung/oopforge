@@ -114,7 +114,7 @@ Save to `docs/refactor-plan.md` or `docs/<domain>/refactor-plan.md`:
 ## Cleanup pass (opt-in)
 
 Off by default. Run it only when the user asks in this request, or the target
-`AGENTS.md` has `OOPforge cleanup pass: on`. Otherwise skip it silently.
+`AGENTS.md` has `DomainForge cleanup pass: on`. Otherwise skip it silently.
 
 When it is on and the harness provides a diff-scoped cleanup skill (Claude Code:
 `/simplify`), run it once, **after** the checklist's tests/build verification is green. It

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OOPforge architecture linter.
+"""DomainForge architecture linter.
 
 Makes the v0.7 AGENTS.md Hard Rules mechanically enforceable, so compliance
 does not depend on the agent (or model size) remembering them.

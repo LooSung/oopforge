@@ -42,10 +42,10 @@ uvicorn app.main:app --reload
 
 `scripts/ci/archlint.py cqrs` runs on this example in `.github/workflows/arch-lint.yml` — query side stays read-only, command side returns no read-shaped data.
 
-## OOPforge
+## DomainForge
 
 ```text
-/oopforge:craft calculator with history using python-fastapi-clean + CQRS
+/domainforge:craft calculator with history using python-fastapi-clean + CQRS
 ```
 
 See [`skills/oop/cqrs.md`](../../skills/oop/cqrs.md).

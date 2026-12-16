@@ -6,7 +6,7 @@ from app.presentation.api.errors import install_error_handlers
 from app.presentation.api.calculation.router import router as calculation_router
 from app.presentation.api.production import observe_request
 
-app = FastAPI(title="OOPforge Calculator (FastAPI hexagonal)")
+app = FastAPI(title="DomainForge Calculator (FastAPI hexagonal)")
 install_error_handlers(app)
 app.include_router(calculation_router)
 
