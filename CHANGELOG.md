@@ -6,12 +6,15 @@
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-16
+
 ### Changed
 
 - Rust Axum(experimental): Rust를 고르면 기본 구조는 `rust-axum-layered`다. `rust-axum-hexagonal`은 한 port에 실제로 함께 배포되는 outbound adapter가 둘 이상이거나(test fake만으로는 해당하지 않는다), 컴파일러가 의존 방향을 막아 줘야 할 때만 권한다. stack은 여전히 사용자가 정하고, 이미 hexagonal인 프로젝트는 review 지적 대상이 아니다. 공통 선택 표(`lang/backend-stack.md`)는 그대로 두고, 그 아래에 Rust 기준을 가리키는 한 줄을 넣었다(`lang/rust-axum.md`).
 - Rust Axum: Java/OOP 용어를 Rust 형태로 옮긴 표를 넣었다. class → `struct` + `impl`, interface → port나 실제 두 번째 구현이 있을 때만 쓰는 `trait`, `@Transactional` → adapter가 여는 TX 또는 명시적 `Tx` 값, 닫힌 집합의 다형성 → `enum` + `match` 등이다. 여기서 "OOP"는 상속이 아니라 캡슐화와 불변식을 뜻한다는 문장도 함께 넣었다.
 - Rust Axum layered: domain 필드는 private로 둔다. 한 crate에서는 `pub(crate)` 필드를 service와 controller가 읽고 쓸 수 있기 때문이다. domain review가 layered domain(`src/domain/`, `src/domain.rs`)에서 crate root까지 보이는 필드(`pub(crate)`, `pub(in crate)`, `domain` 밖으로 올라가는 `super` 경로)를 `PUBLIC_MUTABLE_DOMAIN_FIELD`로 보고한다. hexagonal의 `domain` crate에서는 그대로 허용된다.
 - Rust Axum의 Traps와 "What the checks cannot see" 절을 새 experimental skill `lang/rust-axum-traps.md`로 옮겼다. 내용은 그대로이며, `rust-axum.md`를 200줄 제한 안에 두기 위해서다.
+- 측정: Sonnet으로 `review-rust-pasted-diff`를 최종 코드에서 5회 돌렸다. findings 채점은 5회 모두 통과했다. 형식 채점까지 모두 통과한 것은 3회이고, 2회는 P3 지적에 요청 문단이나 `Next:`가 빠져 형식 채점 1~2개가 떨어졌다. 같은 조건에서 v1.22.0은 2회 중 1회가 모두 통과했다. 다른 언어와 예제 코드는 바뀌지 않았다.
 
 ## [1.22.0] - 2026-12-16
 
