@@ -215,9 +215,9 @@ RS_SERVICE = (
 def test_rust_detectors():
     found = _rules({"src/domain/order.rs": RS_DOMAIN})
     fields = {name for rule, name in found if rule == PUBLIC_MUTABLE_DOMAIN_FIELD}
-    check("rs pub named, raw-identifier, and tuple fields are reported", {"Order.total", "Order.type", "Money.0", "Pair.left"} <= fields)
-    check("rs pub(crate) / private / test-module / string fields are not reported",
-          not fields & {"Order.status", "Order.id", "Pair.right", "Money.1", "OrderId.0", "Fake.seen"})
+    check("rs pub, layered pub(crate), raw-identifier, and tuple fields are reported",
+          {"Order.total", "Order.status", "Order.type", "Money.0", "Pair.left"} <= fields)
+    check("rs private/test-module/string fields not reported", not fields & {"Order.id", "Pair.right", "Money.1", "OrderId.0", "Fake.seen"})
     imports = {name for rule, name in found if rule == "DOMAIN_FRAMEWORK_IMPORT"}
     check("rs domain serde, tokio, tracing, and derive-path utoipa reported",
           {"serde", "tokio", "tracing", "utoipa"} <= imports)
@@ -270,8 +270,8 @@ def test_rust_review_fixes():
     check("rs leading ::, axum_extra, tracing_subscriber reported; local `tower` and nested comment not",
           imports == {"axum", "serde", "axum_extra", "tracing_subscriber"})
     fields = {name for rule, name in found if rule == PUBLIC_MUTABLE_DOMAIN_FIELD}
-    check("rs Fn-bound struct, tuple-typed pub field, same field in two structs reported; pub(crate) not",
-          fields == {"Pricing.rate", "Range.0", "A.id", "B.id"})
+    check("rs Fn-bound struct, tuple-typed pub field, same field in two structs, layered pub(crate) tuple reported",
+          fields == {"Pricing.rate", "Range.0", "Scoped.0", "A.id", "B.id"})
     check("rs fn returning [u8; 32] is measured", ("METHOD_TOO_LONG", "digest/1") in found)
     presentation = scan({"src/presentation/orders.rs": "use crate::repository::OrderRepository;\nuse crate::{repository::Repo};\n"
                          "fn f(repository: R) {\n    crate::repository::Repo::save(repository);\n}\n"}, RuleCatalog.defaults())

@@ -141,7 +141,7 @@ allow-expect-in-tests = true
 | Rule | Rust reading |
 |---|---|
 | `DOMAIN_FRAMEWORK_IMPORT` | in a file under a `domain/` folder or named `domain.rs`: a `use` or `extern crate` of, or any path into, `axum`, `axum_extra`, `tower`, `tower_http`, `hyper`, `tokio`, `sqlx`, `sea_orm`, `diesel`, `serde`, `serde_json`, `utoipa`, `async_trait`, `reqwest`, `tracing`, or `tracing_subscriber`; `#[derive(serde::Serialize)]` counts, a local variable named `tower` does not |
-| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a `pub` named field (`Struct.field`) or `pub` tuple field (`Money.0`) on any struct in a domain file — Aggregate, value object, or event; `pub(crate)`, `pub(super)`, `pub(self)`, and `pub(in ..)` are not public |
+| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a named field (`Struct.field`) or tuple field (`Money.0`) on any struct in a domain file — Aggregate, value object, or event — whose visibility reaches beyond the domain module: plain `pub` everywhere; in a layered domain also `pub(crate)`, `pub(in crate)`, and `super` paths that climb out of `domain` (`pub(super)` in `src/domain.rs` or `src/domain/mod.rs`, `pub(in super::super)` in `src/domain/x.rs`). Only `src/domain.rs` and `src/domain/` directly under `src/` are layered; a feature-nested `src/orders/domain/` is not, and a hexagonal `domain/src/` crate keeps restricted `pub(..)` inside the domain. `pub(in crate::domain)` and a path that is not an ancestor module are not reported. Widening `pub(crate)` to `pub` is a new finding |
 | `METHOD_TOO_LONG` | a `fn` with a body over 20 lines, from the `fn` line to its closing brace; a trait fn ending in `;` is not measured |
 | `FILE_TOO_LONG` | over 300 lines |
 | archlint | `layered` when a `controller/` folder exists, `cqrs` when a `*command_service.rs` or `*query_service.rs` does |
@@ -158,9 +158,11 @@ fails, and passes again once removed:
 1. `use crate::repository::CalculationRepository;` in a controller file:
    `tests/architecture.rs` reports `... names repository`, and archlint
    reports `L2 controller->repository`.
-2. `use serde::Serialize;` and a `pub` field in `domain/calculation.rs`:
-   `domain_is_framework_free` fails, and the review reports
-   `DOMAIN_FRAMEWORK_IMPORT` and `PUBLIC_MUTABLE_DOMAIN_FIELD`.
+2. `use serde::Serialize;` and a `pub` or `pub(crate)` field in
+   `src/domain/calculation.rs`: `domain_is_framework_free` fails, and the
+   review reports `DOMAIN_FRAMEWORK_IMPORT` and `PUBLIC_MUTABLE_DOMAIN_FIELD`.
+   The review skips `examples/`, so run it on a standalone copy of the
+   reference with project-relative paths.
 3. `.ok().unwrap()` in the service: Clippy fails on `unwrap_used`. Seed a
    non-literal value; `Some(1).expect(..)` trips `unnecessary_literal_unwrap`
    instead.

@@ -10,16 +10,25 @@ path into one (`#[derive(serde::Serialize)]`, `::axum::Router`); a bare name
 such as a local `tower` variable is not. `tracing` is listed because logging is
 infrastructure; the domain crate may depend on `thiserror` and `uuid` only.
 
-A public field is a `pub` named field (reported as `Struct.field`) or a `pub`
-tuple field (`struct Money(pub i64)`, reported as `Money.0`). `pub(crate)`,
-`pub(super)`, `pub(self)`, and `pub(in path)` are not public.
+A reported field is a named field (`Struct.field`) or tuple field (`Money.0`)
+whose visibility reaches beyond the domain module. Plain `pub` always does. In a
+layered domain, where service and controller share the crate, so do `pub(crate)`,
+`pub(in crate)`, and `super`/`self::super` paths that climb out of `domain`: the
+visibility is resolved against the module path (`src/domain.rs` and
+`src/domain/mod.rs` are `domain`, `src/domain/a/b.rs` is `domain::a::b`, plus
+any enclosing inline `mod x { }`). Only a `src/domain.rs` or `src/domain/` right
+under a `src/` is layered; a feature-nested `src/orders/domain/` is not read as
+one, and in a hexagonal `domain/src/` crate every restricted `pub(..)` stays
+inside the domain. A path that is not an ancestor module (`pub(in crate::service)`,
+which rustc rejects) is not reported. Plain `pub` ranks above crate-wide in
+the violation magnitude, so widening a field is a new finding.
 """
 from __future__ import annotations
 
 import os
 import re
 import sys
-from typing import Dict
+from typing import Dict, List, Optional, Tuple
 
 _CI_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _CI_DIR not in sys.path:
@@ -45,32 +54,80 @@ REPOSITORY_IMPORT = re.compile(
 
 _STRUCT = re.compile(r"\bstruct\s+(\w+)\s*")
 _BODY = re.compile(r"\s*(?:\(|\{|where\b[^;]*?\{)")
-_PUB_NAMED = re.compile(r"(?<![\w])pub\s+(?:r#)?([A-Za-z_]\w*)\s*:(?!:)")
-_PUB_TUPLE = re.compile(r"(?<![\w])pub\b(?!\s*\(\s*(?:crate|super|self)\s*\)|\s*\(\s*in\b)")
+_VISIBILITY = r"(?<![\w])pub\b\s*(?:\(\s*(crate|self|super|in\s+[^)]*?)\s*\))?"
+_PUB_NAMED = re.compile(_VISIBILITY + r"\s*(?:r#)?([A-Za-z_]\w*)\s*:(?!:)")
+_PUB_TUPLE = re.compile(_VISIBILITY)
+_INLINE_MOD = re.compile(r"\bmod\s+(?:r#)?(\w+)\s*\{")
+_LAYERED_DOMAIN = re.compile(r"(?<!/domain)/src/(?=domain(?:/|\.rs$))")
+_KEYWORDS = ("crate", "self", "super", "")
+CRATE_WIDE, PUBLIC = 1, 2
+
+
+def _file_module(path: str) -> Optional[List[str]]:
+    """Module path of a layered domain file (`src/domain/a.rs` -> domain::a); None outside one."""
+    normalized = "/" + path.replace("\\", "/").lstrip("/")
+    root = _LAYERED_DOMAIN.search(normalized)
+    if root is None:
+        return None
+    segments = normalized[root.end():].removesuffix(".rs").split("/")
+    return segments[:-1] if segments[-1] == "mod" else segments
+
+
+def _resolve(words: List[str], module: List[str]) -> Optional[List[str]]:
+    """The ancestor module a `pub(in ..)` path names from `module`; None when it is not one."""
+    scope = [] if words[0] == "crate" else list(module)
+    words = words[1:] if words[0] in ("crate", "self") else words
+    while words and words[0] == "super" and scope:
+        scope, words = scope[:-1], words[1:]
+    scope += words
+    if any(word in _KEYWORDS for word in words) or module[:len(scope)] != scope:
+        return None
+    return scope
+
+
+def _reach(restriction: Optional[str], module: Optional[List[str]]) -> Optional[int]:
+    """PUBLIC for plain `pub`; CRATE_WIDE when a restriction in a layered domain resolves outside `domain`."""
+    if restriction is None:
+        return PUBLIC
+    if module is None:
+        return None
+    words = re.sub(r"^in\s+|\s+|r#", "", restriction).split("::")
+    scope = _resolve(words, module)
+    return CRATE_WIDE if scope is not None and scope[:1] != ["domain"] else None
+
+
+def _inline_modules(text: str, index: int) -> List[str]:
+    """Names of the inline `mod x { }` blocks around index, outermost first."""
+    return [mod.group(1) for mod in _INLINE_MOD.finditer(text, 0, index) if matching(text, mod.end() - 1) > index]
 
 
 def _top_level_commas(text: str) -> int:
     depth, commas = 0, 0
-    for char in text:
+    for index, char in enumerate(text):
+        if char == ">" and text[index - 1:index] == "-":
+            continue
         depth += {"(": 1, "<": 1, "[": 1, ")": -1, ">": -1, "]": -1}.get(char, 0)
         commas += char == "," and depth == 0
     return commas
 
 
-def _tuple_fields(text: str, opening: int, closing: int, name: str) -> Dict[str, int]:
-    body = text[opening + 1:closing]
-    return {
-        f"{name}.{_top_level_commas(body[:match.start()])}": line_of(text, opening + 1 + match.start())
-        for match in _PUB_TUPLE.finditer(body)
-    }
+def _tuple_fields(text: str, opening: int, closing: int, name: str, module) -> Dict[str, Tuple[int, int, int]]:
+    body, fields = text[opening + 1:closing], {}
+    for match in _PUB_TUPLE.finditer(body):
+        reach, line = _reach(match.group(1), module), line_of(text, opening + 1 + match.start())
+        if reach:
+            fields[f"{name}.{_top_level_commas(body[:match.start()])}"] = (line, line, reach)
+    return fields
 
 
-def _named_fields(text: str, opening: int, closing: int, name: str) -> Dict[str, int]:
-    body = text[opening + 1:closing]
-    return {
-        f"{name}.{match.group(1)}": line_of(text, opening + 1 + match.start(1))
-        for match in _PUB_NAMED.finditer(body)
-    }
+def _named_fields(text: str, opening: int, closing: int, name: str, module) -> Dict[str, Tuple[int, int, int]]:
+    body, fields = text[opening + 1:closing], {}
+    for match in _PUB_NAMED.finditer(body):
+        reach = _reach(match.group(1), module)
+        if reach:
+            start, end = (line_of(text, opening + 1 + match.start(group)) for group in (0, 2))
+            fields[f"{name}.{match.group(2)}"] = (start, end, reach)
+    return fields
 
 
 def _body_opening(text: str, index: int) -> int | None:
@@ -81,13 +138,23 @@ def _body_opening(text: str, index: int) -> int | None:
     return body.end() - 1 if body else None
 
 
-def public_mutable_fields(content: str) -> Dict[str, int]:
+def _fields(content: str, module: Optional[List[str]]) -> Dict[str, Tuple[int, int, int]]:
     text = code_only(content)
-    fields: Dict[str, int] = {}
+    fields: Dict[str, Tuple[int, int, int]] = {}
     for header in _STRUCT.finditer(text):
         opening, name = _body_opening(text, header.end()), header.group(1)
+        scope = None if module is None else module + _inline_modules(text, header.start())
         if opening is not None and text[opening] == "{":
-            fields.update(_named_fields(text, opening, matching(text, opening), name))
+            fields.update(_named_fields(text, opening, matching(text, opening), name, scope))
         elif opening is not None:
-            fields.update(_tuple_fields(text, opening, matching(text, opening, "()"), name))
+            fields.update(_tuple_fields(text, opening, matching(text, opening, "()"), name, scope))
     return fields
+
+
+def public_mutable_fields(content: str) -> Dict[str, int]:
+    return {name: start for name, (start, _end, _reach) in _fields(content, None).items()}
+
+
+def public_mutable_fields_at(path: str, content: str) -> Dict[str, Tuple[int, int, int]]:
+    """Field -> (first line, name line, reach); `reach` orders PUBLIC above CRATE_WIDE so widening is new."""
+    return _fields(content, _file_module(path))

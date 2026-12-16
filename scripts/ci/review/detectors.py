@@ -14,7 +14,7 @@ lives in archlint_adapter.py.
 from __future__ import annotations
 
 from types import ModuleType
-from typing import List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from . import lang_java, lang_kotlin, lang_python, lang_rust, lang_typescript
 from .method_length import scan_methods
@@ -143,17 +143,26 @@ def _detect_method_too_long(path: str, content: str) -> List[Violation]:
     return out
 
 
+def _public_fields(path: str, content: str) -> Dict[str, Tuple[int, int, Optional[int]]]:
+    """Field -> (first line, last line, reach); only Rust ranks reach, so widening a field is new."""
+    language = _language(path)
+    by_path = getattr(language, "public_mutable_fields_at", None)
+    if by_path:
+        return by_path(path, content)
+    return {name: (line, line, None) for name, line in language.public_mutable_fields(content).items()}
+
+
 def _detect_public_mutable_domain(path: str, content: str) -> List[Violation]:
-    fields = _language(path).public_mutable_fields(content)
     return [
         Violation(
             PUBLIC_MUTABLE_DOMAIN_FIELD,
-            CodeLocation(path, LineRange(line, line)),
+            CodeLocation(path, LineRange(start, end)),
             subject_key=f"{path}::field:{name}",
             message=f"domain dataclass field '{name}' is publicly mutable; "
                     f"callers can bypass the invariant.",
+            magnitude=reach,
         )
-        for name, line in fields.items()
+        for name, (start, end, reach) in _public_fields(path, content).items()
     ]
 
 

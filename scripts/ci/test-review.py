@@ -18,6 +18,7 @@ from review.model import (  # noqa: E402
     FILE_TOO_LONG,
     LineRange,
     METHOD_TOO_LONG,
+    PUBLIC_MUTABLE_DOMAIN_FIELD,
     ReviewRun,
     RuleCatalog,
     Violation,
@@ -123,6 +124,51 @@ def test_java_method_noise():
           any(v.rule_id == METHOD_TOO_LONG for v in nv))
 
 
+RS_SCOPED = (
+    "pub struct Calculation {\n    pub(crate) result: f64,\n    pub(in crate) total: f64,\n    pub(in crate::domain) operand: f64,\n"
+    "    pub(in crate::r#domain) label: u8,\n    pub(self) seen: bool,\n    pub(super) note: u8,\n    pub(in self::super) tag: u8,\n"
+    "    pub(in super::super) up: u8,\n    pub(in crate::service) malformed: u8,\n}\n"
+    "pub struct CalculationId(pub(crate) fn() -> u8, pub(super) u8);\n"
+    "mod inner {\n    pub struct Inner { pub(super) n: u8 }\n}\n"
+)
+RS_CRATE_WIDE = {"Calculation.result", "Calculation.total", "CalculationId.0"}
+
+
+def _rust_fields(path):
+    found = detectors.scan({path: RS_SCOPED}, RuleCatalog.defaults())
+    return {v.subject_key.split("field:")[1] for v in found if v.rule_id == PUBLIC_MUTABLE_DOMAIN_FIELD}
+
+
+def test_rust_crate_visibility():
+    root = RS_CRATE_WIDE | {"Calculation.note", "Calculation.tag", "CalculationId.1"}
+    check("rs layered domain.rs / domain/mod.rs: pub(crate), pub(in crate), pub(super), pub(in self::super) reported",
+          _rust_fields("calc/src/domain.rs") == root and _rust_fields("calc/src/domain/mod.rs") == root)
+    check("rs layered domain/x.rs: pub(in super::super) reported; pub(super), crate::domain, crate::r#domain not",
+          _rust_fields("calc/src/domain/calculation.rs") == RS_CRATE_WIDE | {"Calculation.up"})
+    check("rs inline mod and malformed pub(in crate::service) are not reported", not _rust_fields("calc/src/domain.rs")
+          & {"Inner.n", "Calculation.malformed"})
+    check("rs hexagonal domain crate keeps pub(crate) inside the domain",
+          _rust_fields("crates/domain/src/domain.rs") == set() == _rust_fields("crates/domain/src/domain/x.rs"))
+
+
+def _rust_admitted(base, head, changeset):
+    run = ReviewRun.open("base", "head", changeset)
+    run.assess(*(detectors.scan({"src/domain.rs": text}, RuleCatalog.defaults()) for text in (head, base)))
+    return [f.location.lines.start for f in run.findings()]
+
+
+def test_rust_visibility_diff():
+    crate = "pub struct A(pub(crate) u8);\npub struct B { pub(crate) x: u8 }\n"
+    public = "pub struct A(pub u8);\npub struct B { pub x: u8 }\n"
+    both = Changeset({"src/domain.rs": [LineRange(1, 2)]})
+    check("rs layered pub(crate) widened to pub is new", _rust_admitted(crate, public, both) == [1, 2])
+    check("rs narrowing and unchanged visibility stay silent",
+          _rust_admitted(public, crate, both) == [] == _rust_admitted(crate, crate, both))
+    added = parse_unified_diff("+++ b/src/domain.rs\n@@ -1,0 +2 @@\n")
+    check("rs visibility-only line added above the field is admitted at its line",
+          _rust_admitted("pub struct A {\n    x: u8,\n}\n", "pub struct A {\n    pub(crate)\n    x: u8,\n}\n", added) == [2])
+
+
 def _violation(rule=FILE_TOO_LONG, path="app/big.py", start=1, end=350,
                subject="app/big.py", magnitude=None):
     return Violation(rule, CodeLocation(path, LineRange(start, end)),
@@ -191,6 +237,8 @@ def main():
     test_python_method_detector()
     test_java_method_detector()
     test_java_method_noise()
+    test_rust_crate_visibility()
+    test_rust_visibility_diff()
     test_new_only_and_line_level()
     test_line_shift_and_worsening()
     test_delivery()
