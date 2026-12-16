@@ -21,8 +21,10 @@ The stack is experimental, as `lang/rust-axum.md` says.
 - Real async I/O behind `dyn` needs `#[async_trait]` on the port, in
   `application`, never `domain`. A generic port that declares
   `-> impl Future<Output = _> + Send` also works, by static dispatch only.
-- Keep a port dyn-compatible: no generic methods. A transaction takes
-  `Box<dyn FnOnce() -> Result<(), PortError> + 'a>`, not a generic `run<T>`.
+- Keep a port dyn-compatible: no generic methods. The in-memory references'
+  transaction port takes `Box<dyn FnOnce() -> Result<(), PortError> + 'a>`,
+  not a generic `run<T>`. That closure is synchronous: it fits the
+  in-memory stores, not an async database as it stands.
 
 ## Async I/O
 
@@ -37,16 +39,17 @@ The stack is experimental, as `lang/rust-axum.md` says.
 
 ## No inbound port for one implementation
 
-- Hexagonal: a use case with one implementation gets no inbound trait. The
-  handler state holds the concrete service (`Arc<CalculateService>`) and
-  calls its `handle`; the command, result, and error types sit beside it in
-  `application/src/service/`. Layered already works this way.
-- Test a handler's 500 by wiring the real service to an outbound fake that
-  fails or panics (`unexpected_failure_web.rs` in the hexagonal reference),
-  not by a stand-in service.
-- Add a trait only when a second implementation exists
-  (`skeleton/backend-skeleton.md` prohibits needless interfaces). CQRS keeps
-  its `command/` and `query/` ports, as `oop/cqrs.md` asks.
+- Hexagonal: by default a use case with one implementation gets no inbound
+  trait. The handler state holds the concrete service
+  (`Arc<CalculateService>`) and calls its `handle`; the command, result, and
+  error types sit beside it in `application/src/service/`. Layered already
+  works this way.
+- The hexagonal reference tests a handler's 500 by wiring the real service to
+  an outbound fake that fails or panics (`unexpected_failure_web.rs`).
+- Keep an inbound trait when it has a second implementation, a test double
+  the handler tests need included (`skeleton/backend-skeleton.md` prohibits
+  needless interfaces). CQRS keeps its `command/` and `query/` ports, as
+  `oop/cqrs.md` asks.
 
 ## Composition root
 

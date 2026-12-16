@@ -7,7 +7,6 @@ use adapters::audit::InMemoryAuditAdapter;
 use adapters::messaging::{CalculationPerformedConsumer, OutboxRelay};
 use adapters::persistence::InMemoryTransactionalAdapter;
 use adapters::web;
-
 use application::required::OutboxPort;
 use application::service::{
     CalculateService, CalculationPerformedHandler, DomainEventHandler,
