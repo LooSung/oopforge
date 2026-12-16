@@ -27,7 +27,8 @@ outside the 1.x compatibility promise until promoted:
   (`unwrap_used` and `expect_used` denied outside tests). Boundaries are checked by a source scan
   in the layered reference (`tests/architecture.rs`) and by crate dependencies
   and `boundaries.rs` tests in the two hexagonal workspaces
-  ([evidence](../verification/rust-axum-stack-2026-12-14.md)). The references
+  ([evidence](../verification/rust-axum-stack-2026-12-14.md); async ports and
+  transactions: [evidence](../verification/rust-axum-async-ports-2026-12-16.md)). The references
   keep data in memory; there is no database reference, and FuseForge does not
   support a Rust backend.
 

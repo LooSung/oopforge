@@ -39,7 +39,8 @@ The stack is experimental, as `lang/rust-axum.md` says.
   never holds a transaction.
 - The use case takes the Aggregate's events and dispatches them first; each
   handler returns the outbox messages its event maps to, and the use case
-  passes them to `save`. A handler's `Err` or panic then stores nothing.
+  passes them to `save`. A handler's `Err` or panic then stores nothing. The
+  handler runs outside the transaction, so it only maps; it writes nothing.
 - Never key an open transaction by thread (`ThreadId`, a thread-local): a
   Tokio task can resume on another worker thread after an `.await`. In the
   probe, a `ThreadId`-keyed runner saved 0 or 1 of 20 concurrent orders.

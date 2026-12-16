@@ -45,6 +45,10 @@ skill registration, and the first smoke wording failed.
 scratch-project probes, the HTTP contract, and the reference checks behind the
 experimental Rust Axum stacks.
 
+[`rust-axum-async-ports-2026-12-16.md`](rust-axum-async-ports-2026-12-16.md)
+records the sqlx and SQLite probes behind the Rust Axum async port form and
+the adapter-owned transaction.
+
 [`rust-review-eval-2026-12-14.md`](rust-review-eval-2026-12-14.md) records the two runs of the Rust review eval case, both of which failed.
 
 [`review-eval-format-2026-12-14.md`](review-eval-format-2026-12-14.md) records the runs behind the review finding format and grader edits: the LLM `format` grader passed none and was replaced by seven regex graders, which 12 of 16 fresh runs passed along with `findings`.

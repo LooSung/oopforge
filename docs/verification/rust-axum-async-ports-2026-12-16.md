@@ -69,7 +69,7 @@ authors line for line.
   With `dyn`, the new port is one more constructor argument; with generics,
   the service, the router state, and the handler bounds each gain a type
   parameter.
-- **D costs more.** 74 more production lines and 61 more fake lines than B;
+- **D costs more.** 74 more production lines and 61 more fake lines than C;
   the `Tx = U::Tx` bound repeats in the service, the handler, and `router()`.
   A Skeleton's empty `UnitOfWork` must already declare `type Tx: Send`: a
   fully empty trait under the final bounds fails with `E0220`.

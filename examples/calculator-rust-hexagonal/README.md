@@ -88,17 +88,17 @@ without `rustup` ignores it.
 - **Synchronous `Send + Sync` ports held as `Arc<dyn _>`.** The in-memory
   adapters never await, and an `async fn` in a trait is not dyn-compatible
   (probe P8 in `docs/verification/rust-axum-stack-2026-12-14.md`). A database
-  adapter needs async ports, through `async-trait` or a generic with an
-  explicit `Send` future.
-- **The adapter owns the transaction.** Kotlin's `TransactionRunner` keeps
+  adapter makes its ports async with `#[async_trait]` and keeps them
+  `Arc<dyn _>` (`skills/lang/rust-axum-ports.md`).
+- **The adapter owns the transaction.** Kotlin's in-memory adapter keeps
   the open transaction in a `ThreadLocal`. An async task can resume on another
   thread after an `.await`, so a thread-keyed transaction fails there (the
   probe in `docs/verification/rust-axum-async-ports-2026-12-16.md`). Here one
   port call, `CalculationRepository::save(calculation, outbox)`, writes the
   Aggregate and its outbox messages under one lock; a database adapter opens
-  and commits its transaction inside that call. Handlers return messages
-  instead of appending them, so a handler's `Err` or panic leaves nothing
-  stored.
+  and commits its transaction inside that call. Handlers run before `save`, outside
+  it: they only map an event to messages and write nothing, so a handler's
+  `Err` or panic leaves nothing stored.
 - **The integration event version is part of the type.**
   `CalculationPerformedV1::new` takes no version, so Kotlin's
   `init { require(...) }` has nothing to check.

@@ -58,6 +58,9 @@ relay (separate process, no TX with the above):
 The commit is now the only decision point. After it, the message exists and
 delivery is a retryable transport problem instead of a consistency problem.
 
+Rust Axum writes both in one adapter call — `save(order, outbox)` — instead
+of an `append` inside a use case transaction (`lang/rust-axum-ports.md`).
+
 ## The outbox row is not a second Aggregate
 
 `transaction-boundary` still holds: **one Aggregate modified per transaction.**
