@@ -24,7 +24,7 @@ Read permission, update, and removal:
 ```bash
 git clone https://github.com/LooSung/domainforge ~/.domainforge
 cd ~/.domainforge
-git checkout v1.24.0
+git checkout v2.0.0
 chmod +x scripts/setup/*.sh
 ./scripts/setup/install.sh
 ./scripts/setup/doctor.sh

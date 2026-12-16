@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-16
+
 ### Changed (Breaking)
 
 - **이름을 OOPforge에서 DomainForge로 바꿨다.** 지원 언어가 Java·Python·Kotlin·NestJS·Rust로 늘어 "OOP"가 팩의 핵심(DDD 전술 설계, layered/hexagonal 구조, 단계별 흐름)을 가리키지 못했다. 규칙과 workflow는 그대로이고, "OOP Contract", `skills/oop/`, `principles/oop-discipline.md` 같은 개념 이름도 그대로다.
