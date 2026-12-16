@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [1.21.1] - 2026-12-16
+
 ### Fixed
 
 - `AGENTS.md`: 예제 CI 단계를 다시 돌려야 하는 경우에 `scripts/ci/archlint_rust.py` 수정도 넣었다. `archlint.py`가 Rust 규칙을 이 파일에서 가져오므로, 이 파일만 고쳐도 arch-lint 결과가 바뀐다.
