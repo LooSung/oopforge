@@ -18,7 +18,8 @@ Do not implement several use cases at once.
 - [ ] Implement port adapters (only the confirmed methods)
 - [ ] Implement the inbound adapter (Controller, etc.)
 - [ ] For Python FastAPI, apply `skills/lang/python-pydantic.md`
-- [ ] At least one integration test
+- [ ] At least one integration test; before running it, apply the Persistent
+      database item in [`gates.md`](gates.md) Verification
 - [ ] Run the stack's static type or compile check
 - [ ] Pass human code review
 
@@ -84,7 +85,8 @@ marker with the upgrade path for anything you intentionally defer.
 - **TDD not required, tests required** — order inside a step is free, but step 2 ends with a passing use-case test
 
 ## Definition of Done
-- Unit tests + integration tests pass
+- Unit tests + integration tests pass; a required check held for database
+  approval means the use case is not done
 - Static type or compile check passes
 - At least one code reviewer
 - Change summary in `CHANGELOG` or the PR description

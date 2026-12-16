@@ -34,8 +34,9 @@ says how each session behaves once they have.
   forbidden. The next-session prompt points to that file and stays a few lines.
 - On resume, the Resume block proposes the next bundle. Do not re-scope it to
   one decision.
-- Approval points the user named (tracker writes, pushes, merges) still stop
-  and wait. Everything else proceeds without a question.
+- Stop and wait at approval points the user named (tracker writes, pushes,
+  merges) and wherever `gates.md` requires approval. Otherwise proceed without
+  a question.
 - A question that does not block is collected and asked at the end of the
   bundle.
 - Each bundle closes with the `gates.md` Verification and Completion report.

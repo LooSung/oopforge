@@ -89,8 +89,7 @@ After context compaction, read this file and the current stage's file again.
 
 ## Stops
 
-After the plan is approved, continue between stages without asking. Stop only
-when:
+After plan approval, continue unless `gates.md` or this list says to stop:
 
 - a decision the plan does not settle would change behavior, scope, or a public
   name;

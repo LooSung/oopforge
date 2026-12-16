@@ -119,8 +119,7 @@ After context compaction, read this file and the current stage's file again.
 
 ## Stops
 
-After the plan is approved, continue between stages without asking. Stop only
-when:
+After plan approval, continue unless `gates.md` or this list says to stop:
 
 - a decision the plan does not settle would change behavior, scope, or a public
   name;
@@ -229,6 +228,12 @@ A draft or unapproved plan is evidence, not a decision.
 - **Live run** (`test.md`) is opt-in: start the server only when the user asked or
   `OOPforge live run: on` is set. Otherwise report `Live run: not run` and what
   to check by hand.
+- **Persistent database** (local too): before a test, script, startup, or live
+  request, check if it changes schema or data (migration, seed, rollback). That
+  needs the user's request naming target and scope; SQL files, green builds,
+  approved plans, and Live run opt-in do not count. Show target, change, and
+  undo; wait. Hold only steps that may write unapproved; run the rest.
+  Never undo a DB mistake unasked. Exempt: DBs tests create and drop.
 - For any failed or skipped check, give the reason and the risk.
 
 ## Completion report
