@@ -59,7 +59,8 @@ Every PR also runs `scripts/ci/archlint.py` (`layered`, `cqrs`) on the examples
 and `lint-imports` in two Python examples (`.github/workflows/arch-lint.yml`),
 and a change under `examples/` runs each example's own tests
 (`.github/workflows/examples.yml`). Run the matching steps from those files when
-you touch `examples/` or `scripts/ci/archlint.py`.
+you touch `examples/`, `scripts/ci/archlint.py`, or `scripts/ci/archlint_rust.py`
+(the Rust rules `archlint.py` imports).
 
 After editing a workflow skill or `skills/principles/oop-discipline.md`,
 regenerate commands with `python3 scripts/ci/build-commands.py`; its `COMMANDS`
