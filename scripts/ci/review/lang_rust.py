@@ -7,7 +7,8 @@ uses tokio or builds a fake is not reported.
 
 A framework dependency is a `use` or `extern crate` of a listed crate, or any
 path into one (`#[derive(serde::Serialize)]`, `::axum::Router`); a bare name
-such as a local `tower` variable is not. `tracing` is listed because logging is
+such as a local `tower` variable is not. FRAMEWORK_IMPORT finds every one on a
+line (`finditer`), so `serde::Serialize, utoipa::ToSchema` names two crates. `tracing` is listed because logging is
 infrastructure; the domain crate may depend on `thiserror` and `uuid` only.
 
 A reported field is a named field (`Struct.field`) or tuple field (`Money.0`)
@@ -28,9 +29,15 @@ The path rule assumes standard module files (no `#[path]`), and macro expansion
 is not seen.
 
 In a rust-axum-slices domain crate (rust_workspace.py) only guarded structs are
-read: a field lacks plain `pub` (none or `pub(..)`), or an inherent `impl Name` in
-the file has a fn returning `Result<Self | Name ..>` (`Result<Self>` too) or
-`Option<Self | Name>`. Trait impls such as `FromStr` do not count.
+read: a field lacks plain `pub` (none or `pub(..)`); or the file has an inherent
+`impl Name` (`for<'a>` bounds included) with a fn returning `Result<Self | Name ..>`
+(`Result<Self>`, `crate::Result<Self>` too) or `Option<Self | Name>`; or the file
+has `impl TryFrom<..> for Name` or `impl FromStr for Name`. An impl builds the
+struct of its name in the impl's module (its inline `mod`s plus a written
+`super::`/`a::` path) or the nearest enclosing one, else the file's only struct
+of that name: a factory in `mod a` guards `a::Item`, not `b::Item`. A `Result`
+alias such as `DomainResult<Self>`, a free function, and a factory in another
+file are not seen.
 """
 from __future__ import annotations
 
@@ -52,8 +59,8 @@ _CRATES = (r"(?:axum_extra|axum|tower_http|tower|hyper|tokio|sqlx|sea_orm|diesel
            r"utoipa|async_trait|reqwest|tracing_subscriber|tracing)")
 _USE = r"\s*(?:pub(?:\s*\([^)]*\))?\s*)?use\b"
 FRAMEWORK_IMPORT = re.compile(
-    r"^(?:\s*(?:pub(?:\s*\([^)]*\))?\s*)?(?:use|extern\s+crate)\s+(?:::)?(?=" + _CRATES + r"\b)"
-    r"|.*?(?<![\w:])(?:::)?(?=" + _CRATES + r"\s*::))(" + _CRATES + r")"
+    r"(?:(?:^|;)\s*(?:pub(?:\s*\([^)]*\))?\s*)?(?:use|extern\s+crate)\s+(?:::)?(?=" + _CRATES + r"\b)"
+    r"|(?<![\w:])(?:::)?(?=" + _CRATES + r"\s*::))(" + _CRATES + r")"
 )
 REPOSITORY_IMPORT = re.compile(
     r"^(?:" + _USE + r".*?(?<![\w:])(?=[\w:]*repository)"
@@ -73,8 +80,10 @@ _INLINE_MOD = re.compile(r"\bmod\s+(?:r#)?(\w+)\s*\{")
 _LAYERED_DOMAIN = re.compile(r"(?<!/domain)/src/(?=domain(?:/|\.rs$))")
 _KEYWORDS = ("crate", "self", "super", "")
 _IMPL = re.compile(r"^[ \t]*impl\b\s*", re.M)
-_TYPE = re.compile(r"\s*(?:\w+\s*::\s*)*(\w+)")
+_TYPE = re.compile(r"\s*((?:\w+\s*::\s*)*)(\w+)")
 _RETURNS_SELF = r"(?:::)?(?:\w+\s*::\s*)*(?:Result|Option)\s*<\s*(?:Self|{})\b(?!\s*::)"
+_FOR_TYPE = re.compile(r"\bfor\b(?!\s*<)\s*((?:\w+\s*::\s*)*)(\w+)")
+_FACTORY_TRAIT = re.compile(r"\s*(?:::)?(?:\w+\s*::\s*)*(?:TryFrom\s*<|FromStr\b)")
 CRATE_WIDE, PUBLIC = 1, 2
 
 
@@ -187,31 +196,63 @@ def public_mutable_fields_at(path: str, content: str) -> Dict[str, Tuple[int, in
     return _fields(content, _file_module(path))
 
 
+def _built_type(text: str, start: int, opening: int):
+    """The type path match an impl header text[start:opening] builds: `TryFrom<..>`/`FromStr` for it, or an
+    inherent impl with a fn returning Result or Option of Self or the type; None for any other impl."""
+    target = _FOR_TYPE.search(text, start, opening)
+    if target:
+        return target if _FACTORY_TRAIT.match(text, start, opening) else None
+    name = _TYPE.match(text, start)
+    if not name:
+        return None
+    returns = re.compile(_RETURNS_SELF.format(re.escape(name.group(2))))
+    signatures = (signature(text, fn) for fn in FN_HEAD.finditer(text, opening, matching(text, opening)))
+    return name if any(sig and sig[3] and returns.match(sig[3]) for sig in signatures) else None
+
+
+def _scope(inline: List[str], qualifiers: str) -> Tuple[str, ...]:
+    """The module an impl's type path names from its inline modules: `super` climbs, `crate` restarts."""
+    scope = list(inline)
+    for word in re.findall(r"\w+", qualifiers):
+        scope = [] if word == "crate" else scope[:-1] if word == "super" else scope + [word] * (word != "self")
+    return tuple(scope)
+
+
 def _factories(text: str) -> set:
-    """Types whose inherent `impl` in text has a fn returning Result or Option of Self or the type."""
+    """(scope, name) of each type an impl in text builds (`_built_type`)."""
     found = set()
     for head in _IMPL.finditer(text):
         start = angle_end(text, head.end()) + 1 if text.startswith("<", head.end()) else head.end()
-        opening, name = text.find("{", start), _TYPE.match(text, start)
-        if opening < 0 or not name or re.search(r";|\bfor\b", text[start:opening]):
-            continue
-        returns = re.compile(_RETURNS_SELF.format(re.escape(name.group(1))))
-        signatures = (signature(text, fn) for fn in FN_HEAD.finditer(text, opening, matching(text, opening)))
-        if any(sig and sig[3] and returns.match(sig[3]) for sig in signatures):
-            found.add(name.group(1))
+        opening = text.find("{", start)
+        built = None if opening < 0 or ";" in text[start:opening] else _built_type(text, start, opening)
+        if built:
+            found.add((_scope(_inline_modules(text, head.start()), built.group(1)), built.group(2)))
     return found
 
 
+def _built_structs(factories: set, structs: List[Tuple[str, ...]]) -> set:
+    """Structs the factories build: the one of the name in the factory's scope or the nearest enclosing
+    scope (`mod a { impl Item }` is not `b::Item`); with none enclosing, the file's only one of the name."""
+    built = set()
+    for scope, name in factories:
+        named = [struct for struct in structs if struct[-1] == name]
+        enclosing = [struct for struct in named if struct[:-1] == scope[:len(struct) - 1]]
+        chosen = max(enclosing, key=len, default=None) or (named[0] if len(named) == 1 else None)
+        built |= {chosen} if chosen else set()
+    return built
+
+
 def _guarded(text: str) -> set:
-    factories, guarded = _factories(text), set()
-    for header in _STRUCT.finditer(text):
+    headers = [(header, tuple(_inline_modules(text, header.start()) + [header.group(1)])) for header in _STRUCT.finditer(text)]
+    built, guarded = _built_structs(_factories(text), [key for _, key in headers]), set()
+    for header, key in headers:
         opening = _body_opening(text, header.end())
         closing = None if opening is None else matching(text, opening, "{}" if text[opening] == "{" else "()")
         hidden = closing is not None and any(
             start < closing and not ((plain := _PUB_TUPLE.match(text, start)) and plain.group(1) is None)
             for start in _field_starts(text, opening, closing))
-        if hidden or header.group(1) in factories:
-            guarded.add("::".join(_inline_modules(text, header.start()) + [header.group(1)]))
+        if hidden or key in built:
+            guarded.add("::".join(key))
     return guarded
 
 

@@ -4,6 +4,7 @@ Per-file detectors:
   - FILE_TOO_LONG                 code file > 300 lines
   - SKILL_FILE_TOO_LONG           skills/**/*.md > 200 lines
   - DOMAIN_FRAMEWORK_IMPORT       a file under a `domain/` folder imports a framework
+                                  (each one a Rust line names)
   - METHOD_TOO_LONG               Python/Java/Kotlin/TypeScript/Rust method > 20 lines;
                                   a Rust match table is skipped (method_length.py)
   - PUBLIC_MUTABLE_DOMAIN_FIELD   public field on a mutable domain dataclass
@@ -118,21 +119,23 @@ def _detect_skill_too_long(path: str, content: str) -> List[Violation]:
     )]
 
 
+def _framework_symbols(pattern, line: str, allowed) -> List[str]:
+    """Each framework the line names, once, minus allowed; only Rust's pattern finds more than one."""
+    found = dict.fromkeys(match.group(1) for match in pattern.finditer(line))
+    return [symbol for symbol in found if symbol not in allowed]
+
+
 def _detect_domain_framework_import(path: str, content: str, allowed=frozenset()) -> List[Violation]:
     pattern = _language(path).FRAMEWORK_IMPORT
     out: List[Violation] = []
     for idx, line in enumerate(_code(path, content).splitlines(), start=1):
-        match = pattern.match(line)
-        if not match or match.group(1) in allowed:
-            continue
-        symbol = match.group(1)
-        out.append(Violation(
+        out.extend(Violation(
             DOMAIN_FRAMEWORK_IMPORT,
             CodeLocation(path, LineRange(idx, idx)),
             subject_key=f"{path}::import:{symbol}",
             message=f"domain file imports framework '{symbol}'; the domain layer "
                     f"must not depend on frameworks.",
-        ))
+        ) for symbol in _framework_symbols(pattern, line, allowed))
     return out
 
 

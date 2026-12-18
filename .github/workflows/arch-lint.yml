@@ -22,6 +22,7 @@ jobs:
         run: |
           python3 scripts/ci/test-archlint.py
           python3 scripts/ci/test-archlint-slices.py
+          python3 scripts/ci/test-archlint-slices-cases.py
 
       - name: Enforce layered layout on the layered Java example
         # Only layered examples obey the layer-folder rule; hexagonal/clean

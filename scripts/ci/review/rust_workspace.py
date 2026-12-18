@@ -6,8 +6,9 @@ whose Cargo.toml holds a valid `[workspace.metadata.domainforge]` table, read by
 `archlint_slices.config`. Inside one, the table alone decides the domain: a file
 under a listed domain crate's `src/` is a domain file, and a `/domain/` folder
 anywhere else is not. A table with a key or type problem (S0), every other
-language, and Rust outside a workspace keep the default reading; a listed path
-without a Cargo.toml is S0 in archlint only, and the review still reads the table.
+language, and Rust outside a workspace keep the default reading. A listed path
+without a Cargo.toml or under two roles, and a member Cargo.toml that is not
+TOML, are S0 in archlint only, and the review still reads the table.
 `domain_allow` names come back in code form (`async-trait` -> `async_trait`).
 Without tomllib (Python < 3.11) no workspace is read. Pure stdlib.
 """

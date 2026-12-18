@@ -55,7 +55,7 @@ CORE = (
     "    }\n    pub fn item(&self) -> Option<Self::Item> {\n        None\n    }\n}\n"
     "mod inner {\n    pub struct Hidden { pub a: u8, b: u8 }\n}\n"
 )
-GUARDED = {"Mixed.a", "Restricted.a", "Tuple.0", "Checked.v", "Alias.v", "Maybe.v", "inner::Hidden.a"}
+GUARDED = {"Mixed.a", "Restricted.a", "Tuple.0", "Checked.v", "Alias.v", "Maybe.v", "Parsed.v", "inner::Hidden.a"}
 WIRE = "use axum::Json;\nuse serde::Deserialize;\npub struct Wire { pub a: u8, b: u8 }\n"
 FILES = {
     CORE_PATH: CORE,
@@ -96,9 +96,9 @@ def test_domain_from_config():
 def test_guarded_structs():
     fields = by(PUBLIC_MUTABLE_DOMAIN_FIELD, CORE_PATH, found(HEAD))
     check("rs slices domain reports pub fields of guarded structs only "
-          "(private or pub(crate) field, Result<Self, _>, Result<Self>, Option<Name<T>>)", fields == GUARDED)
-    check("rs plain record, tuple-typed pub field, FromStr-only, infallible new, and Option<Self::Item> are not guarded",
-          not fields & {"Plain.a", "Plain.b", "Wide.0", "Parsed.v", "Infallible.v", "Restricted.b"})
+          "(private or pub(crate) field, Result<Self, _>, Result<Self>, Option<Name<T>>, impl FromStr)", fields == GUARDED)
+    check("rs plain record, tuple-typed pub field, infallible new, and Option<Self::Item> are not guarded",
+          not fields & {"Plain.a", "Plain.b", "Wide.0", "Infallible.v", "Restricted.b"})
     check("rs src/domain/ inside a domain crate keeps pub(crate) inside the domain",
           by(PUBLIC_MUTABLE_DOMAIN_FIELD, "apps/api/crates/core/src/domain/nested.rs", found(HEAD)) == {"N.b"})
 
@@ -189,6 +189,58 @@ def test_archlint_adapter():
           and all(v.scope == "file" for v in parsed))
 
 
+SAME_LINE = ("#[derive(serde::Serialize, utoipa::ToSchema, serde::Deserialize)]\npub struct Foo;\n"
+             "use serde::Serialize; use tokio::runtime::Runtime;\nuse async_trait::async_trait; extern crate axum;\n")
+FACTORIES = (
+    "pub struct Amount { pub value: f64 }\nimpl TryFrom<f64> for Amount {\n    type Error = E;\n"
+    "    fn try_from(v: f64) -> Result<Self, E> { Ok(Amount { value: v }) }\n}\n"
+    "pub struct Code { pub v: u8 }\nimpl core::str::FromStr for Code {\n    type Err = E;\n"
+    "    fn from_str(s: &str) -> Result<Self, E> { Ok(Code { v: 1 }) }\n}\n"
+    "pub struct Filter<F> { pub f: F }\nimpl<F> Filter<F>\nwhere\n    F: for<'a> Fn(&'a str) -> bool,\n{\n"
+    "    pub fn new(f: F) -> Result<Self, E> { Ok(Self { f }) }\n}\n"
+    "mod a {\n    pub struct Item { pub id: u32 }\n    impl Item {\n"
+    "        pub fn new() -> Result<Self, ()> { Ok(Item { id: 1 }) }\n    }\n}\n"
+    "mod b {\n    pub struct Item { pub id: u32 }\n}\n"
+    "pub struct Angle { pub radians: f64 }\nmod float {\n    use super::Angle;\n    impl Angle {\n"
+    "        pub fn new(r: f64) -> Option<Self> { Some(Angle { radians: r }) }\n    }\n}\n"
+    "mod c {\n    pub struct Slot { pub n: u8 }\n}\nmod d {\n    pub struct Slot { pub n: u8 }\n}\n"
+    "impl c::Slot {\n    pub fn new() -> Result<Self, E> { Ok(c::Slot { n: 1 }) }\n}\n"
+    "pub struct Rate { pub value: f64 }\nimpl Rate {\n    pub fn new(v: f64) -> DomainResult<Self> { Ok(Rate { value: v }) }\n}\n"
+    "pub fn build(v: u8) -> Result<Later, E> { Ok(Later { v }) }\npub struct Later { pub v: u8 }\n"
+    "pub struct Shown { pub v: u8 }\nimpl std::fmt::Display for Shown {\n"
+    "    fn fmt(&self, f: &mut Formatter) -> Result<Self, E> { Ok(()) }\n}\n"
+)
+
+
+def test_imports_and_guards():
+    lines = {(v.location.lines.start, v.subject_key.rsplit(":", 1)[-1])
+             for v in scan({CORE_PATH: SAME_LINE}, CATALOG, HEAD) if v.rule_id == DOMAIN_FRAMEWORK_IMPORT}
+    check("A1 rs every framework on a line, each once, domain_allow filtered per crate (serde, async_trait)",
+          lines == {(1, "utoipa"), (3, "tokio"), (4, "axum")})
+    layered = sorted((v.location.lines.start, v.subject_key.rsplit(":", 1)[-1])
+                     for v in scan({"src/domain/x.rs": SAME_LINE}, CATALOG) if v.rule_id == DOMAIN_FRAMEWORK_IMPORT)
+    check("A1 rs layered domain (no allow list) reports every crate on the line, a repeated one once",
+          layered == [(1, "serde"), (1, "utoipa"), (3, "serde"), (3, "tokio"), (4, "async_trait"), (4, "axum")])
+    fields = by(PUBLIC_MUTABLE_DOMAIN_FIELD, CORE_PATH, found(HEAD, {CORE_PATH: FACTORIES}))
+    check("C3 A11 rs guarded by TryFrom, FromStr, an HRTB-bound inherent impl, a factory in its own or an inner mod, "
+          "and `impl c::Slot`; not by a Result alias, a free fn, another trait, or another mod's factory",
+          fields == {"Amount.value", "Code.v", "Filter.f", "a::Item.id", "Angle.radians", "c::Slot.n"})
+
+
+def test_archlint_subjects():
+    dependency = "S2 domain-dependency: crates/domain/Cargo.toml lists '{}'"
+    base = parse_messages([dependency.format("serde")], CATALOG)
+    head = parse_messages([dependency.format("serde"), dependency.format("tokio")], CATALOG)
+    run = ReviewRun.open("base", "head", Changeset({"crates/domain/Cargo.toml": [LineRange(1, 10)]}))
+    run.assess(head, base)
+    check("A3 a second archlint violation in one file is new; the one in base stays silent",
+          [f.message for f in run.findings()] == [dependency.format("tokio")])
+    broken = "S0 config: crates/memory/Cargo.toml is not valid TOML (Expected '}}' (at line {}, column 1))"
+    run = ReviewRun.open("base", "head", Changeset({"crates/memory/Cargo.toml": [LineRange(1, 10)]}))
+    run.assess(parse_messages([broken.format(6)], CATALOG), parse_messages([broken.format(4)], CATALOG))
+    check("A3 a manifest broken in base and head is not new when the decoder's position moves", run.findings() == [])
+
+
 def test_without_tomllib():
     saved = sys.modules.get("tomllib")
     sys.modules["tomllib"] = None
@@ -210,7 +262,8 @@ def main():
         return 0
     print("slices domain-review self-test:")
     for test in (test_domain_from_config, test_guarded_structs, test_default_reading_kept, test_table_added_in_head,
-                 test_manifest_collection, test_archlint_adapter, test_without_tomllib):
+                 test_manifest_collection, test_archlint_adapter, test_imports_and_guards, test_archlint_subjects,
+                 test_without_tomllib):
         test()
     print("RESULT:", "PASS" if not FAILURES else f"FAIL ({FAILURES})")
     return 1 if FAILURES else 0

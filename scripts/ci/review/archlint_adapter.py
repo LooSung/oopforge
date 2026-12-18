@@ -5,10 +5,16 @@ checks run only when command/query service files exist. Slices checks run only
 when a Cargo.toml declares `[workspace.metadata.domainforge]` (never without
 tomllib, Python < 3.11). Hexagonal trees without those signals are skipped so
 ports-and-adapters layout is not scored as a flat-package miss.
+
+A finding's subject is its path, rule, and the rest of the message (the crate,
+function, or reason it names), so a second violation in one file is new. A
+trailing `(..)` detail, the TOML decoder's position in an S0 message, is left
+out: it moves when lines shift, and the broken file is the same finding.
 """
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -54,6 +60,7 @@ _RULES = (
     ("S3 db-visibility", ARCHLINT_DB_VISIBILITY),
     ("S4 sql-outside-db", ARCHLINT_SQL_OUTSIDE_DB),
 )
+_DETAIL = re.compile(r" \(.*\)$")
 _CQRS_SUFFIXES = (
     "CommandService.java", "CommandService.kt", "CommandService.ts", "command_service.py",
     "QueryService.java", "QueryService.kt", "QueryService.ts", "query_service.py",
@@ -113,7 +120,7 @@ def parse_messages(messages: List[str], catalog: RuleCatalog) -> List[Violation]
         out.append(Violation(
             rule_id,
             CodeLocation(path, LineRange(1, 1)),
-            subject_key=f"{path}::{rule_id}",
+            subject_key=f"{path}::{rule_id}::{_DETAIL.sub('', message.split(': ', 1)[1])}",
             message=message,
             scope=SCOPE_FILE,
         ))

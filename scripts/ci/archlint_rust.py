@@ -17,7 +17,8 @@ Test code is skipped: `target/` and `tests/` directories, `tests.rs`,
 `*_test.rs`, `*_tests.rs`, files with an inner `#![cfg(test)]`, and
 `#[cfg(test)] mod name { ... }` blocks inside a file. `rust_files` and
 `check_layered` also leave out the folders in `skip`: `archlint.py layered`
-passes the rust-axum-slices workspaces there (archlint_slices.py).
+passes the rust-axum-slices workspaces there (archlint_slices.py), which
+also reads `use` trees with `use_paths`.
 Pure stdlib.
 """
 import os
@@ -38,6 +39,7 @@ TEST_CRATE = re.compile(r"^\s*#!\[cfg\(test\)\]", re.M)
 TEST_MODULE = re.compile(r"#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{")
 REPOSITORY_PATH = re.compile(r"(?<![\w.])repository\s*::|::\s*repository\b")
 USE_STATEMENT = re.compile(r"\buse\s[^;]*;")
+USE_TOKEN = re.compile(r"::|[{},*]|(?:r#)?\w+")
 REPOSITORY_SEGMENT = re.compile(r"(?<![\w])repository\b")
 MUT_SELF = re.compile(r"&\s*(?:'\w+\s+)?mut\s+self\b")
 FN_HEAD = re.compile(
@@ -129,6 +131,40 @@ def signature(code, head):
 def references_repository(code):
     uses = (match.group() for match in USE_STATEMENT.finditer(code))
     return bool(REPOSITORY_PATH.search(code) or any(REPOSITORY_SEGMENT.search(use) for use in uses))
+
+
+def use_paths(tree):
+    """Each full path of a `use` tree (the text after `use`) as a segment list: braces expanded, `as`
+    aliases and a non-leading `self` dropped, a leading `::` kept as an empty first segment."""
+    tokens = [token[2:] if token.startswith("r#") else token for token in USE_TOKEN.findall(tree)]
+    return _use_tree(tokens, 0, [])[0]
+
+
+def _use_tree(tokens, index, prefix):
+    """(paths, next index) of the tree at index, below prefix; stops at `,` or `}`."""
+    path = list(prefix)
+    while index < len(tokens) and tokens[index] not in (",", "}"):
+        token = tokens[index]
+        if token == "{":
+            return _use_group(tokens, index + 1, path)
+        if token == "::" and not path:
+            path.append("")
+        elif token not in ("::", "as") and not (token == "self" and path):
+            path.append(token)
+        index += 2 if token == "as" else 1
+    return ([path] if path else []), index
+
+
+def _use_group(tokens, index, prefix):
+    """(paths, index after the closing `}`) of a braced list below prefix."""
+    paths = []
+    while index < len(tokens) and tokens[index] != "}":
+        if tokens[index] == ",":
+            index += 1
+            continue
+        found, index = _use_tree(tokens, index, prefix)
+        paths += found
+    return paths, index + 1
 
 
 def _read(path):

@@ -12,35 +12,46 @@ that Cargo.toml, and a member in no list is a shared crate (`web`, `store`):
 
 Every Cargo.toml under <root> with that table is checked (`target/` skipped):
 
-  S0 config              no table under <root>, invalid TOML, an unknown or
-                         missing key, a wrong type, `structure` other than
-                         "slices", or a listed path without a Cargo.toml
+  S0 config              no table under <root>; a root or member Cargo.toml that
+                         is not valid TOML; an unknown or missing key, a wrong
+                         type, `structure` other than "slices"; a listed path
+                         without a Cargo.toml, or one listed under two roles
   S1 feature-dependency  a member outside `composition` lists another feature
-                         crate, by key or `package` (also via `workspace = true`),
-                         in [dependencies], [dev-dependencies],
+                         crate in [dependencies], [dev-dependencies],
                          [build-dependencies], or [target.*]
   S2 domain-dependency   a domain crate lists, in the same tables, a workspace
                          crate outside `domain` or a crate of FRAMEWORKS that
                          `domain_allow` does not name
   S3 db-visibility       in a feature crate: `mod db` in the app root
                          (src/app.rs, src/app/mod.rs) with `pub` or `pub(..)`;
-                         a `pub`/`pub(..)` `use` of `db::` there; or `mod db`
-                         declared outside src/app/. A feature without db passes
-  S4 sql-outside-db      a feature file outside src/app/db.rs and src/app/db/
-                         names a `sqlx` path (`sqlx::`, `use sqlx`)
+                         `mod db` declared outside src/app/; or a `pub`/`pub(..)`
+                         `use` or `type` whose path resolves to the local
+                         `app::db` (`db::X`, `self::db`, `super::db::X`,
+                         `crate::app::db`, braced trees, `as`), in src/lib.rs,
+                         the app root, or a file under src/app/ outside db.
+                         A path through another crate (`store::db::Db`) is not
+                         one. A feature without db passes
+  S4 sql-outside-db      a file under a feature's src/, outside src/app/db.rs
+                         and src/app/db/, names `sqlx` or a key that renames it
+                         (`package = "sqlx"`): a path, a `use` tree, or
+                         `extern crate`. Only src/ is read, as boundaries.rs
+                         in the reference reads it
 
+Members, and the package each dependency names (by `path`, `package`, or
+key), are read by archlint_cargo.py; a listed crate is always a member.
 A message's first token after the code is the path the domain review reads.
-Members come from `workspace.members` globs, minus `exclude`, plus the listed
-crates. Crate names compare with `-` and `_` as one character. Rust test code
-is skipped as archlint_rust skips it. `tomllib` (Python 3.11+) is imported
+Crate names compare with `-` and `_` as one character. Rust test code is
+skipped as archlint_rust skips it. `tomllib` (Python 3.11+) is imported
 inside the functions that read TOML, so `layered` and `cqrs` still run on older
 Python. Pure stdlib.
 """
-import glob
 import os
+import posixpath
 import re
 
+import archlint_cargo
 import archlint_rust
+from archlint_cargo import dig as _dig, name as _name, parse as _parse, read as _read, rel as _rel
 
 NEEDS_TOMLLIB = "archlint: slices needs Python 3.11+"
 TABLE = "[workspace.metadata.domainforge]"
@@ -48,56 +59,21 @@ ROLES = ("domain", "features", "composition")
 REQUIRED = ("structure",) + ROLES
 LISTS = ROLES + ("domain_allow",)
 SKIP_DIRS = {"target", ".git"}
-DEPENDENCY_TABLES = ("dependencies", "dev-dependencies", "build-dependencies")
 FRAMEWORKS = frozenset(name.replace("_", "-") for name in (
     "axum", "axum-extra", "tower", "tower-http", "hyper", "tokio", "sqlx", "sea-orm", "diesel", "serde",
     "serde_json", "utoipa", "async-trait", "reqwest", "tracing", "tracing-subscriber"))
 APP_ROOTS = ("src/app.rs", "src/app/mod.rs")
 VISIBILITY = r"(?<![\w])(pub\b(?:\s*\([^)]*\))?)\s*"
 PUB_MOD_DB = re.compile(VISIBILITY + r"mod\s+(?:r#)?db\s*[;{]")
-PUB_USE_DB = re.compile(VISIBILITY + r"use\b[^;]*?(?<![\w])db\s*::")
+PUB_ITEM = re.compile(VISIBILITY + r"(use|type)\b([^;]*);")
 MOD_DB = re.compile(r"(?<![\w])mod\s+(?:r#)?db\s*[;{]")
-SQLX_PATH = re.compile(r"(?<![\w])sqlx\s*::|\b(?:use|extern\s+crate)\s+(?:::)?sqlx\b")
-
-
-def _tomllib():
-    try:
-        import tomllib
-    except ImportError:
-        return None
-    return tomllib
+USE = re.compile(r"\buse\b([^;]*);")
+PATH = re.compile(r"(?:::\s*)?(?:r#)?[A-Za-z_]\w*(?:\s*::\s*(?:r#)?[A-Za-z_]\w*)*")
+METADATA_HEADER = re.compile(r"\[\s*workspace\s*\.\s*metadata\s*\]\s*(?:#.*)?$")
 
 
 def available():
-    return _tomllib() is not None
-
-
-def _read(path):
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        return fh.read()
-
-
-def _dig(value, *keys):
-    for key in keys:
-        value = value.get(key) if isinstance(value, dict) else None
-    return value
-
-
-def _name(crate):
-    return crate.replace("_", "-")
-
-
-def _rel(path, root):
-    return os.path.relpath(path, root).replace(os.sep, "/")
-
-
-def _parse(text):
-    """(data, None), or (None, S0 reason) when the text is not TOML."""
-    tomllib = _tomllib()
-    try:
-        return tomllib.loads(text), None
-    except tomllib.TOMLDecodeError as error:
-        return None, f"is not valid TOML ({error})"
+    return archlint_cargo.tomllib() is not None
 
 
 def problems(table):
@@ -117,13 +93,25 @@ def problems(table):
     return reasons
 
 
+def _names_table(text):
+    """True when unparsable text spells the table: its header, or `domainforge =` under [workspace.metadata]."""
+    if "workspace.metadata.domainforge" in text:
+        return True
+    under = False
+    for line in (line.strip() for line in text.splitlines()):
+        under = bool(METADATA_HEADER.match(line)) if line.startswith("[") else under
+        if under and re.match(r"domainforge\s*=", line):
+            return True
+    return False
+
+
 def declares(text):
     """True when a Cargo.toml text holds the table, or names it but does not parse; False without tomllib."""
     if not available() or "domainforge" not in text:
         return False
     data, error = _parse(text)
     if error:
-        return "workspace.metadata.domainforge" in text
+        return _names_table(text)
     return _dig(data, "workspace", "metadata", "domainforge") is not None
 
 
@@ -152,47 +140,18 @@ def workspace_dirs(root):
     return [os.path.normpath(os.path.dirname(path)) for path, _ in _manifests(root)]
 
 
-def _members(folder, data):
-    patterns = [p for p in _dig(data, "workspace", "members") or [] if isinstance(p, str)]
-    excluded = {os.path.normpath(os.path.join(folder, p)) for p in _dig(data, "workspace", "exclude") or []
-                if isinstance(p, str)}
-    found = {os.path.normpath(p) for pattern in patterns for p in glob.glob(os.path.join(glob.escape(folder), pattern))}
-    if isinstance(data.get("package"), dict):
-        found.add(os.path.normpath(folder))
-    return {p for p in found - excluded if os.path.isfile(os.path.join(p, "Cargo.toml"))}
-
-
-class _Workspace:
+class _Slices(archlint_cargo.Workspace):
     def __init__(self, root, folder, data, table):
-        self.root = root
         self.roles = {key: [os.path.normpath(os.path.join(folder, p)) for p in table[key]] for key in ROLES}
         self.allow = {_name(crate) for crate in table.get("domain_allow", [])}
-        crates = _members(folder, data) | {p for key in ROLES for p in self.roles[key]}
-        self.crates = {p: _parse(_read(os.path.join(p, "Cargo.toml")))[0] or {} for p in sorted(crates)}
-        self.names = {p: _dig(m, "package", "name") or os.path.basename(p) for p, m in self.crates.items()}
-        self.inherited = _dig(data, "workspace", "dependencies") or {}
-
-    def manifest(self, crate):
-        return _rel(os.path.join(crate, "Cargo.toml"), self.root)
-
-    def dependencies(self, crate):
-        """(key, package or None) per entry of every dependency table, `workspace = true` resolved."""
-        manifest = self.crates[crate]
-        owners = [manifest] + [t for t in (_dig(manifest, "target") or {}).values() if isinstance(t, dict)]
-        for table in (owner.get(kind) for owner in owners for kind in DEPENDENCY_TABLES):
-            for key, spec in (table.items() if isinstance(table, dict) else ()):
-                if isinstance(spec, dict) and spec.get("workspace") is True:
-                    spec = self.inherited.get(key, spec)
-                package = spec.get("package") if isinstance(spec, dict) else None
-                yield key, package if isinstance(package, str) else None
+        super().__init__(root, folder, data, {p for key in ROLES for p in self.roles[key]})
 
 
 def _listed(workspace, crate, forbidden):
-    """Names of crate's dependencies whose key or package is in forbidden (normalized name -> shown name)."""
+    """Names of crate's dependencies whose package is in forbidden (normalized name -> shown name or None)."""
     for key, package in workspace.dependencies(crate):
-        hit = next((name for name in (key, package) if name and _name(name) in forbidden), None)
-        if hit:
-            yield forbidden[_name(hit)] if forbidden[_name(hit)] else hit
+        if _name(package) in forbidden:
+            yield forbidden[_name(package)] or (key if _name(key) == _name(package) else package)
 
 
 def _dependency_violations(ws):
@@ -206,30 +165,91 @@ def _dependency_violations(ws):
                   for crate in ws.roles["domain"] for name in _listed(ws, crate, forbidden)]
 
 
+def _module(rel):
+    """Module path of a file under src/: lib.rs is the crate root, app.rs and app/mod.rs are `app`."""
+    parts = rel[len("src/"):-len(".rs")].split("/")
+    return [] if parts == ["lib"] else parts[:-1] if parts[-1] == "mod" else parts
+
+
+def _resolve(segments, module):
+    """The crate-absolute path a path names from module; None for `::name`, another crate's root."""
+    if segments[0] == "":
+        return None
+    scope = [] if segments[0] == "crate" else list(module)
+    rest = segments[1:] if segments[0] in ("crate", "self") else segments
+    while rest and rest[0] == "super" and scope:
+        scope, rest = scope[:-1], rest[1:]
+    return scope + rest
+
+
+def _item_paths(kind, text):
+    if kind == "use":
+        return archlint_rust.use_paths(text)
+    return [re.split(r"\s*::\s*", path.replace("r#", "")) for path in PATH.findall(text.split("=", 1)[-1])]
+
+
+def _exports_db(shown, rel, code):
+    """S3 per `pub`/`pub(..)` `use` or `type` whose path resolves to app::db."""
+    out = []
+    for item in PUB_ITEM.finditer(code):
+        resolved = (_resolve(path, _module(rel)) for path in _item_paths(item.group(2), item.group(3)))
+        if any(path and path[:2] == ["app", "db"] for path in resolved):
+            out.append(f"S3 db-visibility: {shown} re-exports db with '{' '.join(item.group(1).split())} {item.group(2)}'")
+    return out
+
+
+def _in_db(rel):
+    return rel == "src/app/db.rs" or rel.startswith("src/app/db/")
+
+
 def _db_visibility(shown, rel, code):
+    out = []
     if rel in APP_ROOTS:
-        return ([f"S3 db-visibility: {shown} declares mod db with '{' '.join(m.group(1).split())}'"
-                 for m in PUB_MOD_DB.finditer(code)]
-                + [f"S3 db-visibility: {shown} re-exports db with '{' '.join(m.group(1).split())} use'"
-                   for m in PUB_USE_DB.finditer(code)])
-    if not rel.startswith("src/app/") and MOD_DB.search(code):
-        return [f"S3 db-visibility: {shown} declares mod db outside app"]
-    return []
+        out += [f"S3 db-visibility: {shown} declares mod db with '{' '.join(m.group(1).split())}'"
+                for m in PUB_MOD_DB.finditer(code)]
+    elif not rel.startswith("src/app/") and MOD_DB.search(code):
+        out.append(f"S3 db-visibility: {shown} declares mod db outside app")
+    if rel in ("src/lib.rs", "src/app.rs") or (rel.startswith("src/app/") and not _in_db(rel)):
+        out += _exports_db(shown, rel, code)
+    return out
 
 
-def _sql_outside_db(shown, rel, code):
-    inside = rel == "src/app/db.rs" or rel.startswith("src/app/db/")
-    return [] if inside or not SQLX_PATH.search(code) else [f"S4 sql-outside-db: {shown} names sqlx"]
+def _sqlx_names(ws, crate):
+    """`sqlx` and each dependency key of crate that renames it, in code form."""
+    return {"sqlx"} | {key.replace("-", "_") for key, package in ws.dependencies(crate) if _name(package) == "sqlx"}
+
+
+def _sql_outside_db(shown, rel, code, names):
+    if not rel.startswith("src/") or _in_db(rel):
+        return []
+    named = "|".join(sorted(map(re.escape, names)))
+    direct = re.search(rf"(?<![\w])(?:{named})\s*::|\bextern\s+crate\s+(?:{named})\b", code)
+    trees = (path for use in USE.finditer(code) for path in archlint_rust.use_paths(use.group(1)))
+    used = any(path[1 if path[0] == "" and len(path) > 1 else 0] in names for path in trees)
+    return [f"S4 sql-outside-db: {shown} names sqlx"] if direct or used else []
 
 
 def _source_violations(ws):
     out = []
     for crate in ws.roles["features"]:
+        names = _sqlx_names(ws, crate)
         for path in archlint_rust.rust_files(crate):
             shown, rel = _rel(path, ws.root), _rel(path, crate)
             code = archlint_rust.code_only(_read(path))
-            out += _db_visibility(shown, rel, code) + _sql_outside_db(shown, rel, code)
+            out += _db_visibility(shown, rel, code) + _sql_outside_db(shown, rel, code, names)
     return out
+
+
+def _path_problems(folder, table):
+    """S0 reasons for a listed path without a Cargo.toml, or under two roles (`./` and a final `/` ignored)."""
+    reasons = [f"lists '{p}' under '{key}', which has no Cargo.toml" for key in ROLES for p in table[key]
+               if not os.path.isfile(os.path.join(folder, p, "Cargo.toml"))]
+    seen = {}
+    for key in ROLES:
+        for path in dict.fromkeys(posixpath.normpath(p) for p in table[key]):
+            if seen.setdefault(path, key) != key:
+                reasons.append(f"'{path}' is listed under both '{seen[path]}' and '{key}'")
+    return reasons
 
 
 def _check_workspace(root, manifest, text):
@@ -237,13 +257,12 @@ def _check_workspace(root, manifest, text):
     table = None if error else _dig(data, "workspace", "metadata", "domainforge")
     reasons = [error] if error else problems(table)
     folder = os.path.dirname(manifest)
-    if not reasons:
-        reasons = [f"lists '{p}' under '{key}', which has no Cargo.toml" for key in ROLES for p in table[key]
-                   if not os.path.isfile(os.path.join(folder, p, "Cargo.toml"))]
+    reasons = reasons or _path_problems(folder, table)
     if reasons:
         return [f"S0 config: {_rel(manifest, root)} {reason}" for reason in reasons]
-    workspace = _Workspace(root, folder, data, table)
-    return _dependency_violations(workspace) + _source_violations(workspace)
+    ws = _Slices(root, folder, data, table)
+    broken = [f"S0 config: {ws.manifest(crate)} {reason}" for crate, reason in sorted(ws.broken.items())]
+    return broken + _dependency_violations(ws) + _source_violations(ws)
 
 
 def check(root):
