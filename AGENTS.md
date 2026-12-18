@@ -74,7 +74,7 @@ map lists the inlined files. Edit the skill source, never the generated block.
 These limits are intentionally measurable. They come from review focus and agent context size, not arbitrary style:
 
 - **300 lines/file** — a diff a reviewer can hold in working memory (~15-minute review unit)
-- **20 lines/method** — one responsibility, testable and nameable without scrolling. Two exceptions: a *match table*, a method whose body is one `match` or `switch` that maps each case in an arm of one or two lines; and *port code* that follows a baseline line for line and must stay comparable with it. The review cannot see port code; say so in the PR.
+- **20 lines/method** — one responsibility, testable and nameable without scrolling. Two exceptions: a *match table*, a method whose body is one `match` or `switch` that maps each case in an arm of one or two lines; and *ported code* that follows a baseline line for line and must stay comparable with it. The review skips only a Rust match table and cannot see ported code; say so in the PR.
 - **200 lines/skill** — one concept per agent context load; split when a skill teaches two ideas
 - **Command budgets** — each `commands/*.md` must fit `scripts/ci/command-budget.json` (`build-commands.py --check`). Raising a budget is a reviewed decision in the same diff: say what the added text is worth, or remove something else. Shared startup, plan input, verification, and the completion report live once in `skills/workflow/gates.md`.
 

@@ -28,8 +28,8 @@ outside the 2.x compatibility promise until promoted:
   layered by default, hexagonal, and a feature-slice workspace
   (`rust-axum-slices`). Clippy is the second tool: `unwrap_used` and
   `expect_used` are denied outside tests, except one `expect` under an
-  item-level `#[expect(clippy::expect_used, reason = "...")]`, whose reason a
-  reviewer checks. Boundaries are checked by a source scan
+  item-level `#[expect(clippy::expect_used, reason = "...")]`; the slices
+  reference also denies `allow_attributes_without_reason`. Boundaries are checked by a source scan
   in the layered reference (`tests/architecture.rs`) and by crate dependencies
   and `boundaries.rs` tests in the two hexagonal workspaces
   ([evidence](../verification/rust-axum-stack-2026-12-14.md); async ports and

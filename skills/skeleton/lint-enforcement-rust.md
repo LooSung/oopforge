@@ -134,7 +134,9 @@ allow-expect-in-tests = true
   starts with `#![allow(clippy::unwrap_used, clippy::expect_used)]`.
 - Outside tests, a single `#[expect(clippy::expect_used, reason = "<why this cannot fail>")]`
   on the item is allowed; an `expect` without such an attribute, or the
-  attribute without `reason`, is not. A reviewer checks the reason.
+  attribute without `reason`, is not. Clippy enforces the `reason` with
+  `allow_attributes_without_reason = "deny"`, which then also asks a reason on
+  every `#[allow]`, test files included (the slices reference sets it).
 - Run `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check`
   (`--workspace` and `--all` for hexagonal).
 
@@ -146,7 +148,7 @@ allow-expect-in-tests = true
 |---|---|
 | `DOMAIN_FRAMEWORK_IMPORT` | in a file under a `domain/` folder or named `domain.rs`: a `use` or `extern crate` of, or any path into, `axum`, `axum_extra`, `tower`, `tower_http`, `hyper`, `tokio`, `sqlx`, `sea_orm`, `diesel`, `serde`, `serde_json`, `utoipa`, `async_trait`, `reqwest`, `tracing`, or `tracing_subscriber`; `#[derive(serde::Serialize)]` counts, a local variable named `tower` does not |
 | `PUBLIC_MUTABLE_DOMAIN_FIELD` | a named field (`Struct.field`) or tuple field (`Money.0`) on any struct in a domain file — Aggregate, value object, or event — whose visibility reaches beyond the domain module: plain `pub` everywhere; in a layered domain also `pub(crate)`, `pub(in crate)`, and `super` paths that climb out of `domain` (`pub(super)` in `src/domain.rs` or `src/domain/mod.rs`, `pub(in super::super)` in `src/domain/x.rs`). Only `src/domain.rs` and `src/domain/` directly under `src/` are layered; a feature-nested `src/orders/domain/` is not, and a hexagonal `domain/src/` crate keeps restricted `pub(..)` inside the domain. `pub(in crate::domain)` and a path that is not an ancestor module are not reported. Widening `pub(crate)` to `pub` is a new finding. The path rule assumes standard module files (no `#[path]`), and macro expansion is not seen. In a `rust-axum-slices` workspace the reading is in `skeleton/lint-enforcement-rust-slices.md` |
-| `METHOD_TOO_LONG` | a `fn` with a body over 20 lines, from the `fn` line to its closing brace; a trait fn ending in `;` is not measured. A `fn` whose body is one match table (one `match` that maps each case in an arm of one or two lines) is skipped. The review cannot see port code that follows a baseline line for line; the PR says so |
+| `METHOD_TOO_LONG` | a `fn` with a body over 20 lines, from the `fn` line to its closing brace; a trait fn ending in `;` is not measured. A `fn` whose body is one match table (one `match` that maps each case in an arm of one or two lines; the exact reading is in `scripts/ci/review/method_length.py`) is skipped. The review cannot see ported code that follows a baseline line for line; the PR says so |
 | `FILE_TOO_LONG` | over 300 lines |
 | archlint | `layered` when a `controller/` folder exists, `cqrs` when a `*command_service.rs` or `*query_service.rs` does, `slices` when a `Cargo.toml` holds `[workspace.metadata.domainforge]` |
 

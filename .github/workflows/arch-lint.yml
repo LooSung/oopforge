@@ -19,7 +19,9 @@ jobs:
           python-version: '3.12'
 
       - name: Self-test the linter
-        run: python3 scripts/ci/test-archlint.py
+        run: |
+          python3 scripts/ci/test-archlint.py
+          python3 scripts/ci/test-archlint-slices.py
 
       - name: Enforce layered layout on the layered Java example
         # Only layered examples obey the layer-folder rule; hexagonal/clean
@@ -57,6 +59,10 @@ jobs:
           python3 scripts/ci/archlint.py cqrs examples/calculator-typescript-nestjs-hexagonal-cqrs/src
           python3 scripts/ci/archlint.py cqrs \
             examples/calculator-rust-hexagonal-cqrs/crates/application/src
+
+      - name: Enforce feature-slice rules on the Rust slices example
+        run: |
+          python3 scripts/ci/archlint.py slices examples/calculator-rust-slices
 
       # Second enforcement layer: the industry-standard import-linter on top of
       # the fast stdlib archlint, proving boundaries with a real off-the-shelf tool.

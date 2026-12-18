@@ -25,12 +25,13 @@ the Boundaries section of `lang/rust-axum.md`. The stack is experimental, as
 - **A derived struct accepts an array.** Verified: `[2,"ADD",3]` deserializes
   into the request struct; the object-first read answers 400 and keeps the
   last of two duplicate keys.
-<!-- PENDING-T3: keep, with "Verified:" and the axum version, only if the slices reference's `%FF` path test returns the 400 envelope; otherwise delete this trap. -->
-- **`Path<String>` refuses a segment that is not UTF-8.** A `%FF` segment fails
+- **`Path<String>` refuses a segment that is not UTF-8.** Verified on axum
+  0.8.9 in the slices reference: a `%FF` segment fails
   before the ID's `FromStr` runs; an ID extractor that maps the `PathRejection`
-  answers the 400 envelope, and a handler taking `Path<String>` answers `text/plain`.
-<!-- PENDING-T3: not among T3's planned tests; keep without "Verified:" only if the coordinator accepts it from serde's derive, otherwise delete this trap. -->
-- **`deny_unknown_fields` does not refuse an array.** A derived struct still
+  answers the 400 envelope; a handler taking `Path<String>` directly sends
+  axum's own rejection instead.
+- **`deny_unknown_fields` does not refuse an array.** Verified (serde 1.0.230
+  probe): a derived struct still
   reads `[..]` in field order. The object-first read refuses one only at the
   top level; a nested struct field still accepts an array.
 - **`/:id` panics.** Verified: axum 0.8 refuses `/:id` and `/*rest` at

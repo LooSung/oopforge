@@ -123,7 +123,6 @@ In the reference, `calculation` is insert-only. `memory` rejects: its
   (`max_connections(1)`, `min_connections(1)`, no idle timeout, no maximum
   lifetime); a replaced connection would drop the schema and the data.
 
-<!-- PENDING-T3: keep only if the slices reference merges one OpenApiRouter per feature and its route-table test passes; otherwise delete this paragraph. -->
 **One route table** (optional). Each feature returns its routes as one
 `OpenApiRouter`; the composition crate merges them once, so the router and the
 OpenAPI document come from the same table and the document builds without a
@@ -163,7 +162,7 @@ that as a finding.
 - A struct whose infallible constructor derives its fields returns no
   `Result`, so the review does not treat it as guarded.
 - The 20-line rule: the review skips a `fn` whose body is one match table, and
-  cannot see port code kept line for line with its baseline; say so in the PR.
+  cannot see ported code kept line for line with its baseline; say so in the PR.
 
 ## Prohibited
 
