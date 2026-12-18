@@ -6,6 +6,22 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Rust 기능 slice workspace (`rust-axum-slices`, experimental)** — 기능이 둘 이상이거나 여러 사람·에이전트가 병렬로 고치는 Rust Axum 서비스를 위한 세 번째 구조. 기능마다 crate 하나, 기능끼리는 서로를 의존하지 않고 조립 crate만 기능을 적는다. 기능의 SQL은 `app` 안 비공개 모듈 `db`에 두고, CI가 그 SQL을 서비스가 쓰는 DB 엔진으로 실제 실행할 때만 저장소 trait 없이 갈 수 있다(아니면 `lang/rust-axum-ports.md`의 저장소 trait을 유지). trait는 외부 서비스와 기능 간 협력에만 두고, 협력 실패를 빈 값으로 바꾸지 않는다. 기능마다 동시성 전략 하나를 적는다. 새 스킬 `lang/rust-axum-slices.md`, `skeleton/lint-enforcement-rust-slices.md`.
+- **구조 선택** — `lang/rust-axum.md`가 새 프로젝트에 셋 중 하나를 권한다: 기능 하나면 `rust-axum-layered`(기본), 기능 둘 이상이나 병렬 작업이면 `rust-axum-slices`, 출고되는 outbound 어댑터가 둘 이상이면 `rust-axum-hexagonal`. 기존 workspace를 이 기준으로 리뷰하지는 않는다.
+- **참조 예제 `examples/calculator-rust-slices`** — 계산과 메모리(M+) 두 기능, `sqlx` 0.9.1로 SQLite에서 SQL을 실제로 돌린다(`libsqlite3-sys` 0.40.0, RUSTSEC-2026-0459 이후 버전). 거절하는 조건부 쓰기(409 `memory_changed`), 경로표 하나(`OpenApiRouter`), `connect()`/`compose()` 분리, 규칙마다 심은 위반으로 자기 검사하는 `boundaries.rs`. examples CI에 들어간다.
+- **`archlint.py slices <root>`** — 루트 `Cargo.toml`의 `[workspace.metadata.domainforge]`(structure, domain, features, composition, domain_allow)를 읽어 `S0 config`, `S1 feature-dependency`, `S2 domain-dependency`, `S3 db-visibility`, `S4 sql-outside-db`를 낸다. Python 3.11 이상이 필요하고, 그 미만에서는 `slices`만 exit 2이고 `layered`·`cqrs`는 그대로 돈다. arch-lint CI가 예제에 돌린다.
+- **domain review의 slices 읽기** — slices workspace 안에서는 도메인을 설정 표로만 정하고, `domain_allow`를 빼고 framework import를 보고, `pub` 필드는 불변식을 지키는 struct(비공개 필드, `Result`/`Option` 팩토리, `TryFrom`·`FromStr` impl)에서만 보고한다. 규칙 ID `ARCHLINT_SLICES_CONFIG`, `ARCHLINT_FEATURE_DEPENDENCY`, `ARCHLINT_DOMAIN_DEPENDENCY`, `ARCHLINT_DB_VISIBILITY`, `ARCHLINT_SQL_OUTSIDE_DB`. layered·hexagonal 읽기는 그대로다.
+- `lang/rust-axum-ports.md`: RPITIT 포트와 `Dyn*` 쌍 대안(참조 없음), `connect()`/`compose()` 분리. `lang/rust-axum-traps.md`: 비-UTF-8 경로 조각, 배열을 받는 `deny_unknown_fields`.
+
+### Changed
+
+- **`expect_used`** — 테스트 밖에서도 deny를 유지하되, 이유를 적은 `#[expect(clippy::expect_used, reason = "..")]` 하나를 그 item에 붙이는 것은 허용한다. 이유 없는 `#[expect]`는 `allow_attributes_without_reason = "deny"`가 있는 곳(slices 참조)에서 Clippy가 막고, 그 밖에서는 리뷰가 본다. 테스트 밖의 `#[allow(clippy::expect_used)]`는 금지다.
+- **20줄 규칙** — 숫자는 그대로이고 예외 둘을 적었다: 한 `match`가 본문인 표 함수(arm마다 한두 줄), 기준 코드와 줄 단위로 맞춰야 하는 이식 코드. domain review의 `METHOD_TOO_LONG`은 Rust match 표만 건너뛴다(정확한 판정은 `scripts/ci/review/method_length.py`). 이식 코드는 리뷰가 볼 수 없으니 PR에 적는다.
+- `archlint.py layered`는 slices workspace 안의 `.rs`를 보지 않는다(다른 서비스에 `controller/`가 있는 monorepo에서 `app/service.rs`가 `L1 misplaced`로 나오던 오탐).
+- `templates/github/domainforge-domain-review.yml`이 v2.1.0을 가리킨다(slices 검사는 2.1.0부터 있다).
+
 ## [2.0.0] - 2026-12-16
 
 ### Changed (Breaking)

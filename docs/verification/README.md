@@ -49,6 +49,11 @@ experimental Rust Axum stacks.
 records the sqlx and SQLite probes behind the Rust Axum async port form and
 the adapter-owned transaction.
 
+[`rust-axum-slices-2026-12-18.md`](rust-axum-slices-2026-12-18.md) records the
+reference workspace's tests, the Clippy `#[expect]` and serde probes, the
+advisory check, the tools on two private workspaces, and one live Claude Code
+run behind the experimental `rust-axum-slices` stack.
+
 [`rust-review-eval-2026-12-14.md`](rust-review-eval-2026-12-14.md) records the two runs of the Rust review eval case, both of which failed.
 
 [`review-eval-format-2026-12-14.md`](review-eval-format-2026-12-14.md) records the runs behind the review finding format and grader edits: the LLM `format` grader passed none and was replaced by seven regex graders, which 12 of 16 fresh runs passed along with `findings`.

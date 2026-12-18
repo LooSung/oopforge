@@ -38,7 +38,7 @@ outside the 2.x compatibility promise until promoted:
   The layered and hexagonal references keep data in memory. The slices
   workspace is checked by its `boundaries.rs` tests and `archlint.py slices`,
   and its reference runs its SQL through `sqlx` 0.9 on SQLite; no reference
-  runs PostgreSQL. FuseForge 0.19.0 and later accept a Rust Axum backend; no
+  runs PostgreSQL ([evidence](../verification/rust-axum-slices-2026-12-18.md)). FuseForge 0.19.0 and later accept a Rust Axum backend; no
   coordinated run yet.
 
 Other JavaScript and TypeScript backends (Express, plain Node) and other Rust
