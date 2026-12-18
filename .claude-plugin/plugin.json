@@ -1,6 +1,6 @@
 {
     "name": "domainforge",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "description": "DDD와 클린 아키텍처를 신봉하는 OOP 개발 방법론 팩. Java + Python, 실험적으로 Kotlin, TypeScript NestJS, Rust Axum.",
     "author": {
         "name": "Mr.Louis",

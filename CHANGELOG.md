@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-18
+
 ### Added
 
 - **Rust 기능 slice workspace (`rust-axum-slices`, experimental)** — 기능이 둘 이상이거나 여러 사람·에이전트가 병렬로 고치는 Rust Axum 서비스를 위한 세 번째 구조. 기능마다 crate 하나, 기능끼리는 서로를 의존하지 않고 조립 crate만 기능을 적는다. 기능의 SQL은 `app` 안 비공개 모듈 `db`에 두고, CI가 그 SQL을 서비스가 쓰는 DB 엔진으로 실제 실행할 때만 저장소 trait 없이 갈 수 있다(아니면 `lang/rust-axum-ports.md`의 저장소 trait을 유지). trait는 외부 서비스와 기능 간 협력에만 두고, 협력 실패를 빈 값으로 바꾸지 않는다. 기능마다 동시성 전략 하나를 적는다. 새 스킬 `lang/rust-axum-slices.md`, `skeleton/lint-enforcement-rust-slices.md`.

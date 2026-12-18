@@ -15,6 +15,6 @@ permissions:
 
 jobs:
   domain-review:
-    uses: LooSung/domainforge/.github/workflows/reusable-domain-review.yml@v2.0.0
+    uses: LooSung/domainforge/.github/workflows/reusable-domain-review.yml@v2.1.0
     with:
-      domainforge_ref: v2.0.0
+      domainforge_ref: v2.1.0
