@@ -28,12 +28,12 @@ the Boundaries section of `lang/rust-axum.md`. The stack is experimental, as
 - **`Path<String>` refuses a segment that is not UTF-8.** Verified on axum
   0.8.9 in the slices reference: a `%FF` segment fails
   before the ID's `FromStr` runs; an ID extractor that maps the `PathRejection`
-  answers the 400 envelope; a handler taking `Path<String>` directly sends
-  axum's own rejection instead.
-- **`deny_unknown_fields` does not refuse an array.** Verified (serde 1.0.230
-  probe): a derived struct still
-  reads `[..]` in field order. The object-first read refuses one only at the
-  top level; a nested struct field still accepts an array.
+  answers the 400 envelope.
+- **`deny_unknown_fields` does not refuse an array.** Verified by a probe
+  recorded in `docs/verification/rust-axum-slices-2026-12-18.md` (serde 1.0.230):
+  a derived struct still reads `[..]` in field order. The object-first read
+  refuses one only at the top level; a nested struct field still accepts an
+  array.
 - **`/:id` panics.** Verified: axum 0.8 refuses `/:id` and `/*rest` at
   registration; write `/{id}` and `/{*rest}`.
 - **Native `async fn` ports are not `dyn`.** Verified: on Rust 1.100 an
@@ -46,7 +46,9 @@ the Boundaries section of `lang/rust-axum.md`. The stack is experimental, as
 - **`tests/` helpers in a workspace member trip the lints.** Verified: with
   `clippy.toml`'s `allow-unwrap-in-tests`, a non-`#[test]` helper in a
   member's `tests/` still fails `unwrap_used`; start that file with
-  `#![allow(clippy::unwrap_used, clippy::expect_used)]`.
+  `#![allow(clippy::unwrap_used, clippy::expect_used)]`, which under
+  `allow_attributes_without_reason` needs `reason = ".."` (the slices
+  reference's `boundaries.rs` gives one).
 - **`tracing` without a subscriber prints nothing.** Verified: an `error!`
   before `tracing_subscriber::fmt().init()` is lost. Call `init()` in `main`
   only; a test that reads logs scopes one with

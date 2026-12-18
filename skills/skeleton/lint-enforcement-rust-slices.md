@@ -12,9 +12,18 @@ stability: experimental
 For a `rust-axum-slices` workspace (`lang/rust-axum-slices.md`), right after
 the skeleton. The two layers of `skeleton/lint-enforcement-rust.md` stay:
 archlint and the domain review as the fast stdlib gate, cargo tests and Clippy
-as the standard tools, with the Clippy settings of that file. Copy
-`examples/calculator-rust-slices/crates/server/tests/boundaries.rs` and change
-only crate names.
+as the standard tools, with the Clippy settings of that file plus the one below.
+From `examples/calculator-rust-slices/`, copy `crates/server/tests/boundaries.rs`
+and `crates/server/tests/slices/mod.rs` (`boundaries.rs` declares `mod slices;`)
+and change only crate names.
+
+```toml
+# root Cargo.toml: the shared template plus one lint
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+allow_attributes_without_reason = "deny"   # every #[allow] and #[expect] gives a reason
+```
 
 ## The roles table
 
@@ -44,16 +53,17 @@ domain_allow = []                                  # optional: framework crates 
 
 | Code | Reported | Message |
 |---|---|---|
-| `S0` | no table anywhere, an unknown key, a wrong type, `structure` other than `slices`, a listed path without a `Cargo.toml` | `S0 config: <Cargo.toml> <reason>` |
-| `S1` | a member outside `composition` lists a feature crate, by key or `package`, in `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, or `[target.*]` | `S1 feature-dependency: <crate>/Cargo.toml lists feature crate '<name>'` |
-| `S2` | a domain crate lists a workspace crate that is not domain, or a framework crate (dev included): the review's framework list minus `domain_allow` | `S2 domain-dependency: <crate>/Cargo.toml lists '<dep>'` |
+| `S0` | no table anywhere, an unknown key, a wrong type, `structure` other than `slices`, a listed path without a `Cargo.toml`, a crate listed in two roles, a `Cargo.toml` that is not valid TOML | `S0 config: <Cargo.toml> <reason>` |
+| `S1` | a member outside `composition` lists a feature crate — by key, through `package` renames, or by `path` targets — in `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, or `[target.*]` | `S1 feature-dependency: <crate>/Cargo.toml lists feature crate '<name>'` |
+| `S2` | a domain crate lists a workspace crate that is not domain (`package` renames and `path` targets resolved), or a framework crate (dev included): the review's framework list minus `domain_allow`. It catches only the listed framework crates | `S2 domain-dependency: <crate>/Cargo.toml lists '<dep>'` |
 | `S3` | in a feature crate: `mod db` with `pub` or `pub(..)` in the `app` root (`src/app.rs`, `src/app/mod.rs`), a `pub` or `pub(..)` `use … db::` there, or a `db` module outside `app`. A feature without `db` passes | `S3 db-visibility: <file> <reason>` |
-| `S4` | `sqlx::` or `use sqlx` in a feature file outside `src/app/db.rs` and `src/app/db/` | `S4 sql-outside-db: <file> names sqlx` |
+| `S4` | `sqlx::` or `use sqlx` in a file under the feature crate's `src/`, outside `src/app/db.rs` and `src/app/db/`; `build.rs`, `benches/`, and `examples/` are not read | `S4 sql-outside-db: <file> names sqlx` |
 
 - Test code is skipped as in the other Rust modes: `tests/`, test files, and
   `#[cfg(test)]` modules.
-- `S2` is a deny-list, because a pure core may use crates such as `regex`. The
-  strict allow-list is the project's `boundaries.rs`; the reference allows none.
+- `S2` is a deny-list, because a pure core may use crates such as `regex`; an
+  I/O crate it does not list, such as `rusqlite`, passes it. The strict
+  allow-list is the project's `boundaries.rs`; the reference allows none.
 - `layered` skips the `.rs` files of a slices workspace, so a monorepo with a
   `controller/` elsewhere does not report `app/service.rs` as misplaced.
 
@@ -82,7 +92,7 @@ holds unchanged; inside it:
 |---|---|
 | domain file | under `src/` of a crate listed in `domain`, and nothing else: a `/domain/` folder that is not listed is not domain |
 | `DOMAIN_FRAMEWORK_IMPORT` | the framework list of `skeleton/lint-enforcement-rust.md` minus `domain_allow` |
-| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a `pub` field on a guarded struct only: one with a private field, or whose `impl` in the same file has a fn returning `Result<Self, _>`, `Option<Self>`, or the same with the struct's name. A plain record is not reported |
+| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a `pub` field on a guarded struct only: one with a private field (`pub(crate)` counts as private), or, in the same file, an inherent `impl` fn returning `Result<Self \| Name, _>` or `Option<Self \| Name>`, or an `impl TryFrom<..>` or `impl FromStr` for it. A plain record is not reported; a factory behind a `Result` alias, in a free function, or in another file is not seen |
 | `ARCHLINT_SLICES_CONFIG`, `ARCHLINT_FEATURE_DEPENDENCY`, `ARCHLINT_DOMAIN_DEPENDENCY`, `ARCHLINT_DB_VISIBILITY`, `ARCHLINT_SQL_OUTSIDE_DB` | `S0` to `S4`, run when a `Cargo.toml` holds the table |
 | `METHOD_TOO_LONG`, `FILE_TOO_LONG` | as in `skeleton/lint-enforcement-rust.md` |
 

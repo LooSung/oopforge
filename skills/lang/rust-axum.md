@@ -119,9 +119,10 @@ depend on, which structs keep every field private, and where an ID is minted
 
 The 20-line rule covers every Rust `fn` body except a match table (one `match`,
 one or two lines per arm) and ported code kept line for line with its baseline.
-Cargo lints deny `unwrap` and `expect` outside tests; one `expect` may stay under
-`#[expect(clippy::expect_used, reason = "...")]` on its item; Clippy's
-`allow_attributes_without_reason` refuses one without a reason. Read a `Mutex` with `lock().unwrap_or_else(PoisonError::into_inner)`.
+Cargo lints deny `unwrap` and `expect` outside tests; one item may carry a reasoned
+`#[expect(clippy::expect_used, reason = "...")]`. Clippy refuses it without a reason
+only where `allow_attributes_without_reason = "deny"` is set (the slices reference and its template);
+otherwise a reviewer checks it. Read a `Mutex` with `lock().unwrap_or_else(PoisonError::into_inner)`.
 
 ## Layered encapsulation
 
@@ -185,8 +186,7 @@ are in `lang/rust-axum-ports.md`.
 
 ## Traps
 
-The Axum traps the probes found and what the checks cannot see are in
-`lang/rust-axum-traps.md`.
+The Axum traps the probes found and what the checks cannot see: `lang/rust-axum-traps.md`.
 
 ## Prohibited
 

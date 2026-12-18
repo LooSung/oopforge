@@ -27,9 +27,10 @@ outside the 2.x compatibility promise until promoted:
   `lang/rust-axum-traps.md`, `lang/rust-axum-slices.md`) in three structures:
   layered by default, hexagonal, and a feature-slice workspace
   (`rust-axum-slices`). Clippy is the second tool: `unwrap_used` and
-  `expect_used` are denied outside tests, except one `expect` under an
-  item-level `#[expect(clippy::expect_used, reason = "...")]`; the slices
-  reference also denies `allow_attributes_without_reason`. Boundaries are checked by a source scan
+  `expect_used` are denied outside tests; one item may carry a reasoned
+  `#[expect(clippy::expect_used, reason = "...")]`. Only the slices reference
+  denies `allow_attributes_without_reason`, so only there Clippy refuses an
+  `#[expect]` without a reason. Boundaries are checked by a source scan
   in the layered reference (`tests/architecture.rs`) and by crate dependencies
   and `boundaries.rs` tests in the two hexagonal workspaces
   ([evidence](../verification/rust-axum-stack-2026-12-14.md); async ports and

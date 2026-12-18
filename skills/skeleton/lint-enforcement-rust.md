@@ -27,7 +27,7 @@ module names.
 | `rust-axum-layered` | `examples/calculator-rust-layered/tests/architecture.rs`, `Cargo.toml` `[lints]`, `clippy.toml` | each layer names only lower layers; no framework crate path in `domain/` |
 | `rust-axum-hexagonal` | `examples/calculator-rust-hexagonal/crates/app/tests/boundaries.rs`, the root `Cargo.toml` `[workspace.lints]`, `clippy.toml` | `domain` → `thiserror`, `uuid`; `application` → `domain` and those two; only `app` → `adapters`; every member inherits the lints |
 | CQRS variant | `examples/calculator-rust-hexagonal-cqrs/crates/app/tests/boundaries.rs` | the same, plus `command` and `query` never name each other |
-| `rust-axum-slices` | `examples/calculator-rust-slices/crates/server/tests/boundaries.rs`, the root `Cargo.toml` `[workspace.metadata.domainforge]` and `[workspace.lints]`, `clippy.toml` | `domain` lists nothing; no feature names another; `db` is private to `app`; `sqlx` only in `app::db` (`skeleton/lint-enforcement-rust-slices.md`) |
+| `rust-axum-slices` | `examples/calculator-rust-slices/crates/server/tests/boundaries.rs` and `crates/server/tests/slices/mod.rs`, the root `Cargo.toml` `[workspace.metadata.domainforge]` and `[workspace.lints]`, `clippy.toml` | `domain` lists nothing; no feature names another; `db` is private to `app`; `sqlx` only in `app::db` (`skeleton/lint-enforcement-rust-slices.md`) |
 
 ## Crate boundaries: `cargo metadata`
 
@@ -113,7 +113,7 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 unwrap_used = "deny"
-expect_used = "deny"   # outside tests, one reasoned #[expect] per item: see below
+expect_used = "deny"   # outside tests, one item may carry a reasoned #[expect]: see below
 
 # every member's Cargo.toml
 [lints]
@@ -131,14 +131,18 @@ allow-expect-in-tests = true
 - A member without `lints.workspace = true` gets no lints, and
   `-D warnings` still passes; the boundary test is what catches it.
 - A `tests/*.rs` file of a workspace member whose helper functions unwrap
-  starts with `#![allow(clippy::unwrap_used, clippy::expect_used)]`.
-- Outside tests, a single `#[expect(clippy::expect_used, reason = "<why this cannot fail>")]`
-  on the item is allowed; an `expect` without such an attribute, or the
-  attribute without `reason`, is not. Clippy enforces the `reason` with
-  `allow_attributes_without_reason = "deny"`, which then also asks a reason on
-  every `#[allow]`, test files included (the slices reference sets it).
+  starts with `#![allow(clippy::unwrap_used, clippy::expect_used)]`; under
+  `allow_attributes_without_reason` it needs `reason = ".."`.
+- Outside tests, one item may carry a reasoned
+  `#[expect(clippy::expect_used, reason = "<why this cannot fail>")]`; an
+  `expect` without such an attribute, or the attribute without `reason`, is
+  not. Clippy enforces the `reason` only where
+  `allow_attributes_without_reason = "deny"` is set — the slices reference and
+  its template (`skeleton/lint-enforcement-rust-slices.md`); otherwise a
+  reviewer checks it. That lint also asks a reason on every `#[allow]`, test
+  files included.
 - Run `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check`
-  (`--workspace` and `--all` for hexagonal).
+  (`--workspace` and `--all` for hexagonal and slices).
 
 ## Domain review for `.rs`
 
@@ -191,5 +195,5 @@ On the hexagonal reference, a dependency added to `domain` or a member without
 - Lints as crate attributes, or a member without `lints.workspace = true`.
 - Widening `DOMAIN_ALLOWED` or the layer lists to make a build pass; move the
   code instead.
-- `#[allow(clippy::unwrap_used)]` outside `tests/`, and an
-  `#[expect(clippy::expect_used)]` without `reason`.
+- `#[allow(clippy::unwrap_used)]` or `#[allow(clippy::expect_used)]` outside
+  `tests/`, and an `#[expect(clippy::expect_used)]` without `reason`.

@@ -155,12 +155,16 @@ that as a finding.
 - Per-feature table and SQL verb permissions, and lock order. They need an
   SQL parser, so they belong to a project's own check, such as a `cargo xtask`.
 - SQL inside a macro.
-- A dependency renamed with `path` alone in `Cargo.toml` can escape archlint
-  `S1`; the `cargo metadata` test in `boundaries.rs` still sees it.
-- A factory in another file: the review calls a struct guarded only for a
-  private field or a `Result` or `Option` factory in the same file's `impl`.
-- A struct whose infallible constructor derives its fields returns no
-  `Result`, so the review does not treat it as guarded.
+- The review calls a struct guarded only for a private field (`pub(crate)`
+  counts as private) or, in the same file, an inherent `impl` fn returning
+  `Result<Self | Name, _>` or `Option<Self | Name>`, or an `impl TryFrom<..>`
+  or `impl FromStr` for it. A factory behind a `Result` alias, in a free
+  function, or in another file is unseen, and so is an infallible constructor
+  that derives the fields.
+- `S2` catches only the listed framework crates; an I/O crate such as
+  `rusqlite` passes it. The strict allow-list is `boundaries.rs`.
+- `S4` reads only the feature crate's `src/`, as `boundaries.rs` does: `sqlx`
+  in `build.rs`, `benches/`, or `examples/` is unseen.
 - The 20-line rule: the review skips a `fn` whose body is one match table, and
   cannot see ported code kept line for line with its baseline; say so in the PR.
 
