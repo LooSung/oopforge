@@ -50,7 +50,9 @@ domain_allow = []                                  # optional: framework crates 
 ## archlint slices
 
 `python3 scripts/ci/archlint.py slices <workspace-root>` reads every
-`Cargo.toml` under the root that holds the table, skipping `target/`.
+`Cargo.toml` under the root that holds the table, skipping `target/`. A
+`members` glob never matches inside the workspace's `target/` or a `target/`
+that holds cargo's `CACHEDIR.TAG`, so a member folder named `target` is read.
 
 | Code | Reported | Message |
 |---|---|---|
@@ -58,7 +60,7 @@ domain_allow = []                                  # optional: framework crates 
 | `S1` | a member outside `composition` lists a feature crate by its `path`, directly or through `workspace = true` (`package` renames included), in `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, or `[target.*]`; a registry crate that shares a feature's name is not one | `S1 feature-dependency: <crate>/Cargo.toml lists feature crate '<name>'` |
 | `S2` | a domain crate lists a workspace crate that is not domain (`package` renames and `path` targets resolved), or a framework crate (dev included): the review's framework list minus `domain_allow`. It catches only the listed framework crates | `S2 domain-dependency: <crate>/Cargo.toml lists '<dep>'` |
 | `S3` | a feature crate's `app::db` visible outside `app` (below) | `S3 db-visibility: <file> declares mod <module> outside app`, `… declares mod <module> with '<vis>'`, or `… re-exports <path> with '<vis> use\|type'` |
-| `S4` | in a file under the feature crate's `src/`, outside `src/app/db.rs` and `src/app/db/`: `sqlx`, or a dependency key with `package = "sqlx"`, as a path's first segment (after an optional `::`), a `use` tree's root (braced too), or after `extern crate`. `foo::sqlx::x` is not; `build.rs`, `benches/`, and `examples/` are not read | `S4 sql-outside-db: <file> names sqlx`, or `… names sqlx as '<key>'` |
+| `S4` | in a file under the feature crate's `src/`, outside `src/app/db.rs` and `src/app/db/`: `sqlx` as any segment of a path or `use` tree (`store::sqlx::query`), or after `extern crate`; a dependency key with `package = "sqlx"` only as a path's first segment (after an optional `::`) or a `use` tree's root (braced too), not inside a nested group (`use a::{key::x}`). `x.sqlx::<T>()` is not a path. A key named `db` makes each `db::` path an `S4`. `build.rs`, `benches/`, and `examples/` are not read | `S4 sql-outside-db: <file> names sqlx`, or `… names sqlx as '<key>'` |
 
 - `S3` is the rule `db_items` (`crates/server/tests/slices/db_items.rs`)
   checks. It reads `src/lib.rs` and every file under `src/app/` except
@@ -79,12 +81,20 @@ domain_allow = []                                  # optional: framework crates 
   signatures included (`Vec<db::Row>`, `fn(&db::Store) -> db::Row`). A
   lifetime `'db`, a parameter or field named `db` without `::`, and a path
   through another crate (`store::db::Db`, `::db::Pool`) are not paths to it.
+- In a module under `app`, a path whose first segment is `db` is `app::db`,
+  as `use super::db;` makes it, so `use super::db;` then `pub use db::Store;`
+  in `app/service.rs` is reported. A child `mod db` of an `app` file named
+  as `db::X` is reported too, a false positive kept for that catch.
 - Where `S3` and `db_items` differ: `S3` reads a `type` to its `;` outside
   brackets (`fn([u8; 4]) -> db::Store`), where `db_items` stops at the first
-  `;`; and `db_items` reports items inside an inline `mod db { }` of `app`,
-  which `S3` skips as both skip `app/db.rs`.
+  `;`, but `S3` stops at a `{` inside `<>` (`Foo<{ N }, db::X>`), which
+  `db_items` reads past; and `db_items` reports items inside an inline
+  `mod db { }` of `app`, which `S3` skips as both skip `app/db.rs`, and inside
+  a `#[cfg(test)]` module, which `S3` skips as test code, so a test-only
+  re-export fails `boundaries.rs` alone.
 - Test code is skipped as in the other Rust modes: `tests/`, test files, and
-  `#[cfg(test)]` modules.
+  `#[cfg(test)]` module blocks. A `#[cfg(test)] mod db;` that loads a file is
+  read, so outside `app` it is an `S3`.
 - `S2` is a deny-list, because a pure core may use crates such as `regex`; an
   I/O crate it does not list, such as `rusqlite`, passes it. The strict
   allow-list is the project's `boundaries.rs`; the reference allows none.
@@ -124,8 +134,8 @@ holds unchanged; inside it:
 |---|---|
 | domain file | under `src/` of a crate listed in `domain`, and nothing else: a `/domain/` folder that is not listed is not domain |
 | `DOMAIN_FRAMEWORK_IMPORT` | the framework list of `skeleton/lint-enforcement-rust.md` minus `domain_allow` |
-| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a `pub` field on a guarded struct only: one with a private field (`pub(crate)` counts as private), or, in the same file, an inherent `impl` fn returning `Result<Self \| Name, _>` or `Option<Self \| Name>`, or an `impl TryFrom<..>` or `impl FromStr` for it. A plain record is not reported; a factory behind a `Result` alias, in a free function, or in another file is not seen, and an `impl a::Name` guards the file's struct of that name only when the written path ends in its module |
-| `ARCHLINT_SLICES_CONFIG`, `ARCHLINT_FEATURE_DEPENDENCY`, `ARCHLINT_DOMAIN_DEPENDENCY`, `ARCHLINT_DB_VISIBILITY`, `ARCHLINT_SQL_OUTSIDE_DB` | `S0` to `S4`, run when a `Cargo.toml` holds the table. A finding is new when its item is: the crate (`S1`, `S2`), the module or path (`S3`), the renamed key (`S4`), the first quoted key or path (`S0`). A second item in a file is new; the same item with other wording or visibility is not |
+| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a `pub` field on a guarded struct only: one with a private field (`pub(crate)` counts as private), or, in the same file, an inherent `impl` fn returning `Result<Self \| Name, _>` or `Option<Self \| Name>`, or an `impl TryFrom<..>` or `impl FromStr` for it. A plain record is not reported; a factory behind a `Result` alias, in a free function, or in another file is not seen, and an `impl a::Name` guards the file's struct of that name only when the written path ends in its module, or when the struct is at the top of the file |
+| `ARCHLINT_SLICES_CONFIG`, `ARCHLINT_FEATURE_DEPENDENCY`, `ARCHLINT_DOMAIN_DEPENDENCY`, `ARCHLINT_DB_VISIBILITY`, `ARCHLINT_SQL_OUTSIDE_DB` | `S0` to `S4`, run when a `Cargo.toml` holds the table. A finding is new when its item is: the crate (`S1`, `S2`), the module or path (`S3`), the renamed key (`S4`), the first quoted key or path (`S0`). A second item in a file is new; the same item with other wording or visibility is not, so in one file a `declares mod` and a `re-exports` of `app::db`, or a `type` and a `use` of one path, are one item |
 | `METHOD_TOO_LONG`, `FILE_TOO_LONG` | as in `skeleton/lint-enforcement-rust.md` |
 
 ## Prove the rules fire
@@ -137,6 +147,7 @@ reference, watch it fail, and remove it:
 |---|---|---|
 | `pub mod db;`, `pub(crate) mod db;`, or `pub use db::Store;` in `app.rs` | `S3` | `db_is_a_private_module_of_app` |
 | `pub use super::db::Store;` in `app/service.rs` | `S3` | `db_is_a_private_module_of_app` |
+| `use super::db;` then `pub use db::Store;` in `app/service.rs` | `S3` | `db_is_a_private_module_of_app` |
 | `calculation` in the `[dependencies]` of `memory` | `S1` | `features_never_depend_on_each_other` |
 | `use sqlx::Row;` in `http.rs` | `S4` | `sqlx_appears_only_in_app_db_of_a_feature` |
 | `serde` in the `[dependencies]` of `domain` | `S2` | `domain_has_no_dependencies` |
@@ -154,7 +165,8 @@ reference, watch it fail, and remove it:
   `python3 scripts/ci/test-archlint-slices.py`,
   `python3 scripts/ci/test-archlint-slices-cases.py`, and
   `python3 scripts/ci/archlint.py slices examples/calculator-rust-slices`;
-  `lint.yml` runs `python3 scripts/ci/test-review-slices.py`.
+  `lint.yml` runs `python3 scripts/ci/test-review-slices.py` and
+  `python3 scripts/ci/test-review-slices-cases.py`.
 - A target project runs `archlint.py slices .`, its cargo tests, and the CI
   job that runs its SQL on the engine it ships (`lang/rust-axum-slices.md`).
 

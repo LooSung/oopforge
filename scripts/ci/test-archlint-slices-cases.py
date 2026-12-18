@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Planted cases for `archlint.py slices` beyond test-archlint-slices.py, whose CLEAN workspace they extend.
 
-Each case names the review finding it covers (A# antigravity, C# claude; N# and
-agy# from the re-reviews) and failed on the code before its fix, except the one
-named a guard. A crash counts as that case's failure.
+Each case names the review finding it covers (A# antigravity, C# claude; N#,
+agy#, M1 and m# from the re-reviews) and failed on the code before its fix,
+except one named a guard. A crash counts as that case's failure.
 """
 import importlib.util
 import os
@@ -17,6 +17,7 @@ base = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(base)
 archlint, package, CLEAN, ROOT, TABLE = base.archlint, base.package, base.CLEAN, base.ROOT, base.TABLE
 INVALID = re.compile(r" is not valid TOML \(.*")
+TAG = "Signature: 8a477f597d28d172789f06886806bc55\n"
 
 
 def lint(root):
@@ -99,6 +100,20 @@ def test_db_visibility_scope(tmp):
         [s3("app.rs", "declares mod app::db", "pub(in crate::app)")])
 
 
+def test_db_through_imported_name(tmp):
+    expect(tmp, "M1: below the app root a path whose first segment is db names app::db, as use super::db; makes it", {
+        "crates/calculation/src/app/service.rs": "use super::db;\npub use db::Store;\npub struct CalculationService;\n",
+        "crates/calculation/src/app/handle.rs": "use crate::app::db;\npub type Handle = db::Probe;\n",
+        "crates/calculation/src/app.rs": APP + "pub mod extra {\n    use super::db;\n    pub use db::X;\n}\n"},
+        [s3("app/service.rs", "re-exports app::db::Store", "pub use"), s3("app.rs", "re-exports app::db::X", "pub use"),
+         s3("app/handle.rs", "re-exports app::db::Probe", "pub type")])
+    expect(tmp, "M1 guard: other first segments read as before; accepted: a child mod db of app/x.rs counts as app::db", {
+        "crates/calculation/src/app/service.rs": "use super::db as store;\npub use store::Probe;\npub use self::db::Own;\n"
+                                                 "pub use store::db::Db;\nmod db {\n    pub struct Own;\n}\n"
+                                                 "pub use db::Own as Mine;\npub struct CalculationService;\n"},
+        [s3("app/service.rs", "re-exports app::db::Own", "pub use")])
+
+
 PLANTED_DB = os.path.join(HERE, "..", "..", "examples", "calculator-rust-slices", "crates", "server", "tests", "slices",
                           "planted_db.rs")
 PLANTED_FILES = {"SERVICE": "src/app/service.rs", "APP": "src/app.rs", "&[]": "src/lib.rs"}
@@ -165,13 +180,34 @@ def test_sql_outside_db(tmp):
 
 def test_sql_first_segment(tmp):
     renames = '[dependencies]\nrepo = { package = "sqlx", version = "0.9" }\n[dev-dependencies]\nhelper = { package = "sqlx" }\n'
-    expect(tmp, "N3 agy3: sqlx or a key renaming it counts only as a path's first segment", {
+    expect(tmp, "N3 agy3 m1: a key renaming sqlx counts only as a path's first segment; sqlx itself in any segment", {
         "crates/calculation/Cargo.toml": calc(renames.replace("[dependencies]\n", "")),
         "crates/calculation/src/http.rs": "pub fn f(x: X) {\n    crate::shared::repo::run();\n    x.repo::<u8>();\n"
                                           "    crate::foo::sqlx::helper();\n    other_crate::sqlx::Ext::run();\n"
                                           "    crate::helper::thing();\n}\n",
         "crates/calculation/src/app/service.rs": "pub fn g() { ::repo::query(); }\npub struct CalculationService;\n"},
-        ["S4 sql-outside-db: crates/calculation/src/app/service.rs names sqlx as 'repo'"])
+        ["S4 sql-outside-db: crates/calculation/src/app/service.rs names sqlx as 'repo'",
+         "S4 sql-outside-db: crates/calculation/src/http.rs names sqlx"])
+
+
+def test_sql_any_segment(tmp):
+    expect(tmp, "m1: sqlx in a later segment of a path or use tree; my_sqlx::, sqlx_helpers::, .sqlx::<T>() are not", {
+        "crates/calculation/Cargo.toml": calc('repo = { package = "sqlx", version = "0.9" }\n'),
+        "crates/calculation/src/http.rs": 'pub fn f() {\n    store::sqlx::query::<store::sqlx::Sqlite>("");\n}\n',
+        "crates/calculation/src/app/service.rs": "use store::sqlx;\npub struct CalculationService;\n",
+        "crates/calculation/src/app/rows.rs": "use store::{sqlx::query};\n",
+        "crates/calculation/src/app/clean.rs": "pub fn g(x: X) {\n    store::repo::query();\n    my_sqlx::x();\n"
+                                               "    sqlx_helpers::y();\n    x.sqlx::<u8>();\n}\n"},
+        [f"S4 sql-outside-db: crates/calculation/src/{rel} names sqlx" for rel in ("http.rs", "app/service.rs", "app/rows.rs")])
+
+
+def test_sql_key_in_braced_use(tmp):
+    expect(tmp, "m3: a renamed key in a nested braced use is no first segment; at a braced root or after use<> it is", {
+        "crates/calculation/Cargo.toml": calc('repo = { package = "sqlx", version = "0.9" }\n'),
+        "crates/calculation/src/http.rs": "use crate::shared::{repo::run, other::{repo}};\n",
+        "crates/calculation/src/app/service.rs": "use {repo::Row};\npub struct CalculationService;\n",
+        "crates/calculation/src/app/rows.rs": "pub fn f(x: &u8) -> impl Sized + use<'_> {\n    repo::query();\n    x\n}\n"},
+        [f"S4 sql-outside-db: crates/calculation/src/{path} names sqlx as 'repo'" for path in ("app/service.rs", "app/rows.rs")])
 
 
 def test_unreadable_manifests(tmp):
@@ -230,8 +266,19 @@ def test_member_resolution(tmp):
         "Cargo.toml": nested + TABLE,
         "nested/deep/bad/Cargo.toml": package("bad", lists_deep),
         "nested/deep/ignored/Cargo.toml": package("ignored", lists_deep),
+        "crates/calculation/target/CACHEDIR.TAG": TAG,
         "crates/calculation/target/package/x/Cargo.toml": package("x", lists_deep.replace("../../../crates", "../../../.."))},
         ["S1 feature-dependency: nested/deep/bad/Cargo.toml lists feature crate 'memory'"])
+
+
+def test_member_named_target(tmp):
+    expect(tmp, "m5: a member folder named target is read; the root target/ and a target/ with CACHEDIR.TAG are not", {
+        "Cargo.toml": ROOT.replace('members = ["crates/*"]', 'members = ["crates/*", "**/y"]') + TABLE,
+        "crates/target/Cargo.toml": package("tgt", '[dependencies]\nmemory = { path = "../memory" }\n'),
+        "target/package/y/Cargo.toml": package("y", '[dependencies]\nmemory = { path = "../../../crates/memory" }\n'),
+        "crates/web/target/CACHEDIR.TAG": TAG,
+        "crates/web/target/package/y/Cargo.toml": package("y2", '[dependencies]\nmemory = { path = "../../../../memory" }\n')},
+        ["S1 feature-dependency: crates/target/Cargo.toml lists feature crate 'memory'"])
 
 
 def main():
@@ -241,9 +288,9 @@ def main():
     print("archlint slices cases:")
     with tempfile.TemporaryDirectory() as tmp:
         for test in (test_db_visibility, test_db_visibility_by_module, test_db_visibility_scope,
-                     test_matches_reference_db_items, test_renames,
-                     test_sql_outside_db, test_sql_first_segment, test_unreadable_manifests, test_roles, test_members,
-                     test_member_resolution):
+                     test_db_through_imported_name, test_matches_reference_db_items, test_renames,
+                     test_sql_outside_db, test_sql_first_segment, test_sql_any_segment, test_sql_key_in_braced_use,
+                     test_unreadable_manifests, test_roles, test_members, test_member_resolution, test_member_named_target):
             test(tmp)
     print("RESULT:", "PASS" if not base.FAILURES else f"FAIL ({base.FAILURES})")
     return 1 if base.FAILURES else 0

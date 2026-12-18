@@ -3,8 +3,8 @@
 archlint_slices.py passes each file of a feature crate as `code_only` text. An
 item's module is its file's (`lib.rs` is the crate root, `app.rs` and
 `app/mod.rs` are `app`, `app/x.rs` is `app::x`) plus the inline `mod x { }`
-blocks around it. The db module, `src/app/db.rs`, `src/app/db/`, and an inline
-`mod db { }` of app, is read by neither rule. This is the reading of
+blocks around it. Neither rule reads `src/app/db.rs` or `src/app/db/`; S3 also
+skips an inline `mod db { }` of app, which S4 reads. This is the reading of
 `db_items` in the reference's `crates/server/tests/slices/db_items.rs`.
 
 S3 db-visibility. Only items at module level count, not ones in a `fn`,
@@ -24,13 +24,17 @@ Reported, naming the module or path:
     itself (`pub use db;`, `self::db as leaked`, `super::db::X`,
     `crate::app::{db::X}`, `db::*`); a `type` names a path through it
     (`db::Store`, in generics and fn-pointer signatures too), read to its `;`
-    outside brackets (`[u8; 4]`). A lifetime, parameter, or field named `db`
-    without `::` is not a path, nor is one through another crate
-    (`store::db::Db`, `::db::Pool`).
-S4 sql-outside-db. `sqlx`, or a dependency key that renames it, as the first
-segment of a path (after an optional leading `::`), the root of a `use` tree,
-or after `extern crate`: `names sqlx`, or `names sqlx as '<key>'`.
-`foo::sqlx::x` and `x.key::<T>()` are not. Only src/ is read.
+    outside brackets (`[u8; 4]`). In a module under app, a path whose first
+    segment is `db` names `app::db`, as `use super::db;` makes it; so a
+    child `mod db` of `app/x.rs` named as `db::X` counts too. A lifetime,
+    parameter, or field named `db` without `::` is not a path, nor is one
+    through another crate (`store::db::Db`, `::db::Pool`).
+S4 sql-outside-db. `sqlx` as any segment of a path or `use` tree
+(`store::sqlx::query`), or after `extern crate`: `names sqlx`. A dependency
+key that renames it only as a path's first segment (after an optional leading
+`::`) outside `use` statements, or the root of a `use` tree:
+`names sqlx as '<key>'`. `x.sqlx::<T>()`, `foo::key::x`, and
+`use a::{key::x}` are not. Only src/ is read.
 Pure stdlib.
 """
 import re
@@ -41,7 +45,8 @@ VISIBILITY = r"(?<![\w])(?:(pub\b(?:\s*\(([^)]*)\))?)\s*)?"
 MOD_DB = re.compile(VISIBILITY + r"mod\s+(?:r#)?db\s*[;{]")
 PATH_ITEM = re.compile(VISIBILITY + r"(use|type)\b")
 PATH = re.compile(r"(?<![\w'])(?:::\s*)?(?:r#)?[A-Za-z_]\w*(?:\s*::\s*(?:r#)?[A-Za-z_]\w*)*")
-USE = re.compile(r"\buse\b([^;]*);")
+USE = re.compile(r"\buse\b(?!\s*<)([^;]*);")
+SQLX = re.compile(r"(?<![\w.])sqlx\s*::|\bextern\s+crate\s+sqlx\b")
 RE_EXPORTING = ("src/lib.rs", "src/app.rs")
 DB = ["app", "db"]
 
@@ -109,13 +114,18 @@ def _mod_db(shown, rel, code):
     return out
 
 
+def _item_path(path, module):
+    """`_resolve` for a path an item names; in a module under app a first segment `db` is app's db."""
+    return DB + path[1:] if module[:1] == ["app"] and path[:1] == ["db"] else _resolve(path, module)
+
+
 def _db_paths(kind, text, module):
     """`app::db..` paths that a `use` tree, or the right side of a `type`, names from module."""
     if kind == "use":
         paths, least = archlint_rust.use_paths(text), 2
     else:
         paths, least = [re.split(r"\s*::\s*", p.replace("r#", "")) for p in PATH.findall(text.split("=", 1)[-1])], 3
-    resolved = (_resolve(path, module) for path in paths)
+    resolved = (_item_path(path, module) for path in paths)
     return ["::".join(path) for path in resolved if path and path[:2] == DB and len(path) >= least]
 
 
@@ -146,14 +156,23 @@ def db_visibility(shown, rel, code):
     return _mod_db(shown, rel, code) + (_re_exports(shown, rel, code) if re_exporting else [])
 
 
+def _first_segments(code, keys):
+    """Each of keys that code names as a path's first segment outside `use` statements, or after `extern crate`."""
+    if not keys:
+        return set()
+    named = "|".join(sorted(map(re.escape, keys)))
+    outside_use = USE.sub(lambda use: re.sub(r"[^\n]", " ", use.group()), code)
+    direct = re.finditer(rf"(?<![\w:.])(?:::\s*)?({named})\s*::|\bextern\s+crate\s+({named})\b", outside_use)
+    return {match.group(1) or match.group(2) for match in direct}
+
+
 def sql_outside_db(shown, rel, code, names):
-    """S4 messages of one file: each of names (`sqlx` and its renames, code form) it uses."""
+    """S4 messages of one file: `sqlx` in any segment, and each key of names that renames it as a first one."""
     if not rel.startswith("src/") or in_db(rel):
         return []
-    named = "|".join(sorted(map(re.escape, names)))
-    direct = re.finditer(rf"(?<![\w:.])(?:::\s*)?({named})\s*::|\bextern\s+crate\s+({named})\b", code)
-    found = {match.group(1) or match.group(2) for match in direct}
-    trees = (path for use in USE.finditer(code) for path in archlint_rust.use_paths(use.group(1)))
-    found |= {path[1 if path[0] == "" and len(path) > 1 else 0] for path in trees} & set(names)
+    trees = [path for use in USE.finditer(code) for path in archlint_rust.use_paths(use.group(1))]
+    keys = set(names) - {"sqlx"}
+    found = {"sqlx"} if SQLX.search(code) or any("sqlx" in path for path in trees) else set()
+    found |= _first_segments(code, keys) | ({path[1 if path[0] == "" and len(path) > 1 else 0] for path in trees} & keys)
     return [f"S4 sql-outside-db: {shown} names sqlx" + ("" if name == "sqlx" else f" as '{name}'")
             for name in sorted(found)]

@@ -168,12 +168,18 @@ that as a finding.
 - `S2` catches only the listed framework crates; an I/O crate such as
   `rusqlite` passes it. The strict allow-list is `boundaries.rs`.
 - `S4` reads only the feature crate's `src/`, as `boundaries.rs` does: `sqlx`
-  in `build.rs`, `benches/`, or `examples/` is unseen.
+  in `build.rs`, `benches/`, or `examples/` is unseen. A renamed key counts
+  only as a path's first segment, so a shared crate's `pub use sqlx as
+  driver;` called as `store::driver::query` is unseen by both checks.
 - `S3` reads paths, not signatures: a `pub fn` or `pub` field in `app` that
   returns or holds a `db` type (`pub fn store() -> db::Store`) hands it out
   unseen. So does a chain through a name that is not `db`: a private
-  `use db::Store;` or `use db::*;` in `app.rs`, then `pub type Handle =
-  Store;`. An item a macro expands to is unseen too.
+  `use db::Store;` or `use super::db as store;`, then `pub type Handle =
+  Store;` or `pub use store::X;`. A path that starts with `db` is read as
+  `app::db` anywhere under `app`, so `use super::db;` then
+  `pub use db::Store;` is caught, and so is a child `mod db` of an `app`
+  file re-exported as `db::X`, a false positive. An item a macro expands to
+  is unseen too.
 - The 20-line rule: the review skips a `fn` whose body is one match table, and
   cannot see ported code kept line for line with its baseline; say so in the PR.
 

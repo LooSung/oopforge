@@ -3,8 +3,10 @@
 `parse` gives (data, None), or (None, "is not valid TOML (..)"). `Workspace`
 reads a workspace root's members: the `workspace.members` globs, the crates it
 is given, and every `path` dependency inside the workspace folder that has a
-Cargo.toml, transitively, as cargo adds them. A `**` in a glob spans folders,
-skipping `target/`. An `exclude` entry, a glob or a folder at or above the
+Cargo.toml, transitively, as cargo adds them. A `**` in a glob spans folders;
+no glob matches inside cargo's build output: the workspace's `target/`, or a
+`target/` that holds cargo's `CACHEDIR.TAG`. So a member folder named `target`
+is read. An `exclude` entry, a glob or a folder at or above the
 crate, drops all but the crates given. A member
 Cargo.toml that is not TOML is kept in `broken` and read as empty. A
 dependency names a workspace crate when its `path` points at one, else its
@@ -63,10 +65,17 @@ def _strings(value):
     return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
 
 
+def _build_output(folder, path):
+    """True for path inside folder's `target/`, or inside any `target/` that holds cargo's CACHEDIR.TAG."""
+    parts = rel(path, folder).split("/")
+    return any(part == "target" and (not index or os.path.isfile(os.path.join(folder, *parts[:index + 1], "CACHEDIR.TAG")))
+               for index, part in enumerate(parts))
+
+
 def _expand(folder, patterns):
-    """Folders the globs match below folder; `**` spans folders, never into `target/`."""
+    """Folders the globs match below folder; `**` spans folders, never into cargo's build output."""
     found = (p for pattern in patterns for p in glob.glob(os.path.join(glob.escape(folder), pattern), recursive=True))
-    return {os.path.normpath(p) for p in found if "target" not in rel(p, folder).split("/")}
+    return {os.path.normpath(p) for p in found if not _build_output(folder, p)}
 
 
 def _excluder(folder, data):

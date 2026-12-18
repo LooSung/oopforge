@@ -87,7 +87,7 @@ impl Walk<'_> {
             _ => (type_paths(&words), 3),
         };
         let module = self.module();
-        let resolved = paths.iter().filter_map(|path| resolve(path, &module));
+        let resolved = paths.iter().filter_map(|path| item_path(path, &module));
         let reaches_db = resolved
             .filter(|path| path.len() >= shortest)
             .any(|path| path[..2] == ["app", "db"]);
@@ -172,6 +172,19 @@ pub fn resolve(path: &[String], module: &[String]) -> Option<Vec<String>> {
         }
     }
     Some(scope)
+}
+
+/// [`resolve`] for a path an item names. In a module under `app` a first segment `db` is
+/// `app::db`, as `use super::db;` makes it, so a child `mod db` of an `app` file counts too.
+fn item_path(path: &[String], module: &[String]) -> Option<Vec<String>> {
+    let under_app = module.first().is_some_and(|top| top == "app");
+    match path.split_first() {
+        Some((first, rest)) if under_app && first == "db" => {
+            let db = ["app", "db"].map(String::from);
+            Some(db.into_iter().chain(rest.iter().cloned()).collect())
+        }
+        _ => resolve(path, module),
+    }
 }
 
 /// Each full path of a use tree: `db::{self, Store as S}` gives `db::self` and `db::Store`.

@@ -13,6 +13,8 @@ const PLANTED: &[(&[&str], &str)] = &[
     (SERVICE, "pub(crate) use super::db::{Store as S, self};"),
     (SERVICE, "pub(in crate) use crate::app::db::*;"),
     (SERVICE, "pub mod db;"),
+    (SERVICE, "pub(crate) use db::Store;"),
+    (SERVICE, "pub type Handle = db::Probe;"),
     (APP, "pub type S = crate::app::db::Store;"),
     (APP, "pub type Rows = Vec<db::Row>;"),
     (APP, "pub type F = fn(&db::Store) -> db::Row;"),
@@ -24,7 +26,9 @@ const PLANTED: &[(&[&str], &str)] = &[
 
 /// Visible only inside `app`, or not a path to `app::db`.
 const KEPT: &[(&[&str], &str)] = &[
-    (SERVICE, "pub(crate) use db::Store;"),
+    (SERVICE, "pub use self::db::Own;"),
+    (SERVICE, "pub use store::db::Db;"),
+    (SERVICE, "pub type F = fn(db: u8);"),
     (SERVICE, "pub(super) use super::db::Store;"),
     (SERVICE, "pub(in crate::app) use super::db::Store;"),
     (SERVICE, "pub(super) mod db;"),
@@ -50,6 +54,20 @@ fn catches_db_reexports_in_app_submodules_inline_mods_and_lib() {
     assert_eq!(db_exposures(inline), ["pub use super::db::Store;"]);
     let nested = "pub mod a { mod b { pub(crate) use crate::app::db::X; } }";
     assert_eq!(db_exposures(nested), ["pub(crate) use crate::app::db::X;"]);
+}
+
+/// Below the app root a path that starts with `db` names `app::db`, as `use super::db;` makes
+/// it. A child module of that name in an `app` file is read the same way.
+#[test]
+fn catches_db_reached_through_an_imported_db_name() {
+    let service = "use super::db;\npub use db::Store;\npub type Handle = db::Probe;\n";
+    let found = db_items(service, SERVICE);
+    assert_eq!(
+        found,
+        ["pub use db::Store;", "pub type Handle = db::Probe;"]
+    );
+    let inline = "pub mod extra {\n    use super::db;\n    pub use db::X;\n}\nmod db;\n";
+    assert_eq!(db_exposures(inline), ["pub use db::X;"]);
 }
 
 #[test]
