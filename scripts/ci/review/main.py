@@ -17,6 +17,7 @@ from .changeset import parse_unified_diff
 from .delivery import correction_prompt, machine_json, summary_markdown
 from .detectors import scan
 from .model import ReviewReport, ReviewRun, RuleCatalog
+from .rust_workspace import collect
 
 
 def _git(args, root: str) -> Optional[str]:
@@ -48,12 +49,17 @@ def _collect(ref: str, paths, root: str) -> Dict[str, str]:
     return files
 
 
+def _manifests(ref: str, paths, root: str) -> Dict[str, str]:
+    """Cargo.toml at ref in each ancestor folder of a changed `.rs` file (rust_workspace.py)."""
+    return collect(paths, lambda path: _read_at(ref, path, root))
+
+
 def review_pull_request(base: str, head: str, root: str) -> ReviewReport:
     catalog = RuleCatalog.defaults()
     changeset = parse_unified_diff(_diff(base, head, root))
     changed = changeset.files()
-    head_violations = scan(_collect(head, changed, root), catalog)
-    base_violations = scan(_collect(base, changed, root), catalog)
+    head_violations = scan(_collect(head, changed, root), catalog, _manifests(head, changed, root))
+    base_violations = scan(_collect(base, changed, root), catalog, _manifests(base, changed, root))
     head_violations.extend(scan_tree(root, head, catalog))
     base_violations.extend(scan_tree(root, base, catalog))
     run = ReviewRun.open(base, head, changeset)

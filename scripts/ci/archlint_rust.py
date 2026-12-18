@@ -15,7 +15,9 @@ is allowed.
 
 Test code is skipped: `target/` and `tests/` directories, `tests.rs`,
 `*_test.rs`, `*_tests.rs`, files with an inner `#![cfg(test)]`, and
-`#[cfg(test)] mod name { ... }` blocks inside a file.
+`#[cfg(test)] mod name { ... }` blocks inside a file. `rust_files` and
+`check_layered` also leave out the folders in `skip`: `archlint.py layered`
+passes the rust-axum-slices workspaces there (archlint_slices.py).
 Pure stdlib.
 """
 import os
@@ -138,8 +140,12 @@ def is_test_file(path, text):
     return bool(TEST_FILE.match(os.path.basename(path)) or TEST_CRATE.search(text))
 
 
-def rust_files(root):
+def rust_files(root, skip=()):
+    skip = {os.path.normpath(folder) for folder in skip}
     for d, dirs, fs in os.walk(root):
+        if os.path.normpath(d) in skip:
+            dirs[:] = []
+            continue
         dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
         for f in fs:
             path = os.path.join(d, f)
@@ -163,16 +169,16 @@ def layer_tag(path):
     return match.group(1).lower() if match else None
 
 
-def check_layered(root):
+def check_layered(root, skip=()):
     v, by_dir = [], {}
-    for path in rust_files(root):
+    for path in rust_files(root, skip):
         tag = layer_tag(path)
         if tag:
             by_dir.setdefault(_home(path), set()).add(tag)
     for d, tags in by_dir.items():
         if len(tags) >= 2:
             v.append(f"L1 flat-package: {os.path.relpath(d, root)} mixes layers {sorted(tags)} in one folder")
-    for path in rust_files(root):
+    for path in rust_files(root, skip):
         tag, rel = layer_tag(path), os.path.relpath(path, root)
         if tag and os.path.basename(_home(path)) != tag:
             v.append(f"L1 misplaced: {rel} should be under {tag}/")

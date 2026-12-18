@@ -4,9 +4,15 @@ Per-file detectors:
   - FILE_TOO_LONG                 code file > 300 lines
   - SKILL_FILE_TOO_LONG           skills/**/*.md > 200 lines
   - DOMAIN_FRAMEWORK_IMPORT       a file under a `domain/` folder imports a framework
-  - METHOD_TOO_LONG               Python/Java/Kotlin/TypeScript/Rust method > 20 lines
+  - METHOD_TOO_LONG               Python/Java/Kotlin/TypeScript/Rust method > 20 lines;
+                                  a Rust match table is skipped (method_length.py)
   - PUBLIC_MUTABLE_DOMAIN_FIELD   public field on a mutable domain dataclass
   - ARCHLINT_CONTROLLER_REPOSITORY presentation imports a repository directly
+
+A `.rs` file in a rust-axum-slices workspace (rust_workspace.py, from the
+Cargo.toml texts passed as `manifests`) is a domain file only under a listed
+domain crate; there the import check drops `domain_allow` crates and the field
+check reads guarded structs only (lang_rust.guarded_public_fields).
 
 Per-language patterns live in lang_<language>.py; project-root archlint reuse
 lives in archlint_adapter.py.
@@ -18,6 +24,7 @@ from typing import Dict, List, Optional, Tuple
 
 from . import lang_java, lang_kotlin, lang_python, lang_rust, lang_typescript
 from .method_length import scan_methods
+from .rust_workspace import SlicesWorkspaces
 from .model import (
     ARCHLINT_CONTROLLER_REPOSITORY,
     CodeLocation,
@@ -57,7 +64,9 @@ def _is_skill_file(path: str) -> bool:
     return "/skills/" in _norm(path) and path.endswith(".md")
 
 
-def _is_domain_file(path: str) -> bool:
+def _is_domain_file(path: str, workspaces: SlicesWorkspaces) -> bool:
+    if workspaces.contains(path):
+        return workspaces.is_domain(path)
     rust_module_root = _norm(path).endswith("/domain.rs")
     return ("/domain/" in _norm(path) or rust_module_root) and _is_code_file(path)
 
@@ -109,12 +118,12 @@ def _detect_skill_too_long(path: str, content: str) -> List[Violation]:
     )]
 
 
-def _detect_domain_framework_import(path: str, content: str) -> List[Violation]:
+def _detect_domain_framework_import(path: str, content: str, allowed=frozenset()) -> List[Violation]:
     pattern = _language(path).FRAMEWORK_IMPORT
     out: List[Violation] = []
     for idx, line in enumerate(_code(path, content).splitlines(), start=1):
         match = pattern.match(line)
-        if not match:
+        if not match or match.group(1) in allowed:
             continue
         symbol = match.group(1)
         out.append(Violation(
@@ -130,7 +139,7 @@ def _detect_domain_framework_import(path: str, content: str) -> List[Violation]:
 def _detect_method_too_long(path: str, content: str) -> List[Violation]:
     out: List[Violation] = []
     for method in scan_methods(path, content):
-        if method.length <= METHOD_LIMIT:
+        if method.length <= METHOD_LIMIT or method.match_table:
             continue
         out.append(Violation(
             METHOD_TOO_LONG,
@@ -152,7 +161,8 @@ def _public_fields(path: str, content: str) -> Dict[str, Tuple[int, int, Optiona
     return {name: (line, line, None) for name, line in language.public_mutable_fields(content).items()}
 
 
-def _detect_public_mutable_domain(path: str, content: str) -> List[Violation]:
+def _detect_public_mutable_domain(path: str, content: str, guarded_only: bool = False) -> List[Violation]:
+    fields = lang_rust.guarded_public_fields(content) if guarded_only else _public_fields(path, content)
     return [
         Violation(
             PUBLIC_MUTABLE_DOMAIN_FIELD,
@@ -162,7 +172,7 @@ def _detect_public_mutable_domain(path: str, content: str) -> List[Violation]:
                     f"callers can bypass the invariant.",
             magnitude=reach,
         )
-        for name, (start, end, reach) in _public_fields(path, content).items()
+        for name, (start, end, reach) in fields.items()
     ]
 
 
@@ -182,23 +192,31 @@ def _detect_presentation_repository(path: str, content: str) -> List[Violation]:
     return out
 
 
-def scan(files: Dict[str, str], catalog: RuleCatalog) -> List[Violation]:
-    """files maps path -> content at one ref. Absent files are simply omitted."""
+def _scan_file(path: str, content: str, catalog: RuleCatalog, workspaces: SlicesWorkspaces) -> List[Violation]:
+    out: List[Violation] = []
+    domain, slices = _is_domain_file(path, workspaces), workspaces.contains(path)
+    if catalog.is_enabled(FILE_TOO_LONG) and _is_code_file(path):
+        out.extend(_detect_file_too_long(path, content))
+    if catalog.is_enabled(SKILL_FILE_TOO_LONG) and _is_skill_file(path):
+        out.extend(_detect_skill_too_long(path, content))
+    if catalog.is_enabled(DOMAIN_FRAMEWORK_IMPORT) and domain:
+        out.extend(_detect_domain_framework_import(path, content, workspaces.domain_allow(path)))
+    if catalog.is_enabled(METHOD_TOO_LONG) and _is_code_file(path):
+        out.extend(_detect_method_too_long(path, content))
+    if catalog.is_enabled(PUBLIC_MUTABLE_DOMAIN_FIELD) and domain:
+        out.extend(_detect_public_mutable_domain(path, content, slices))
+    if (catalog.is_enabled(ARCHLINT_CONTROLLER_REPOSITORY)
+            and _is_presentation_file(path)):
+        out.extend(_detect_presentation_repository(path, content))
+    return out
+
+
+def scan(files: Dict[str, str], catalog: RuleCatalog,
+         manifests: Optional[Dict[str, str]] = None) -> List[Violation]:
+    """files maps path -> content at one ref; manifests maps Cargo.toml paths at that ref to their text."""
+    workspaces = SlicesWorkspaces(manifests or {})
     out: List[Violation] = []
     for path, content in files.items():
-        if catalog.excludes(path) or _is_test_source(path, content):
-            continue
-        if catalog.is_enabled(FILE_TOO_LONG) and _is_code_file(path):
-            out.extend(_detect_file_too_long(path, content))
-        if catalog.is_enabled(SKILL_FILE_TOO_LONG) and _is_skill_file(path):
-            out.extend(_detect_skill_too_long(path, content))
-        if catalog.is_enabled(DOMAIN_FRAMEWORK_IMPORT) and _is_domain_file(path):
-            out.extend(_detect_domain_framework_import(path, content))
-        if catalog.is_enabled(METHOD_TOO_LONG) and _is_code_file(path):
-            out.extend(_detect_method_too_long(path, content))
-        if catalog.is_enabled(PUBLIC_MUTABLE_DOMAIN_FIELD) and _is_domain_file(path):
-            out.extend(_detect_public_mutable_domain(path, content))
-        if (catalog.is_enabled(ARCHLINT_CONTROLLER_REPOSITORY)
-                and _is_presentation_file(path)):
-            out.extend(_detect_presentation_repository(path, content))
+        if not (catalog.excludes(path) or _is_test_source(path, content)):
+            out.extend(_scan_file(path, content, catalog, workspaces))
     return out

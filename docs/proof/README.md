@@ -119,6 +119,12 @@ Task-specific findings keep separate IDs:
 `MISSING_DOMAIN_BEHAVIOR`, `MISSING_INJECTABLE_TIME`,
 `MISSING_DOMAIN_TEST`, `MISSING_USE_CASE_TEST`, and `MISSING_API_TEST`.
 
+The domain review alone emits five more IDs, from `archlint.py slices` in a
+`rust-axum-slices` workspace: `ARCHLINT_SLICES_CONFIG`,
+`ARCHLINT_FEATURE_DEPENDENCY`, `ARCHLINT_DOMAIN_DEPENDENCY`,
+`ARCHLINT_DB_VISIBILITY`, and `ARCHLINT_SQL_OUTSIDE_DB`. The evaluator does
+not run archlint, so a proof evaluation never contains them.
+
 Reference gates, domain review, and this evaluator preserve these common IDs.
 `scripts/ci/test-proof-evaluator.py`, `scripts/ci/test-proof-runner.py`, and the
 domain-review self-tests block drift in CI.

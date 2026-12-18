@@ -12,9 +12,13 @@ Modes:
            read-shaped types (Response/Summary/Dto/View/ReadModel); a public
            Kotlin or TypeScript command function declares its return type.
            Rust rules and conventions live in archlint_rust.py.
+  slices   A rust-axum-slices workspace, read from the
+           [workspace.metadata.domainforge] table of its Cargo.toml (S0-S4 in
+           archlint_slices.py; needs Python 3.11+). `layered` leaves out the
+           .rs files inside such a workspace.
 
 Usage:
-  archlint.py <layered|cqrs> <root> [<root> ...]
+  archlint.py <layered|cqrs|slices> <root> [<root> ...]
 
 Exit code 0 = clean, 1 = violations found, 2 = bad invocation.
 Pure stdlib (no runtime dependencies).
@@ -24,6 +28,7 @@ import re
 import sys
 
 import archlint_rust
+import archlint_slices
 
 JVM_LAYER_SUFFIX = {"Controller": "controller", "Service": "service", "Repository": "repository"}
 JVM_EXTENSIONS = (".java", ".kt")
@@ -236,6 +241,8 @@ def check_cqrs_python(root):
 
 
 def lint(mode, root):
+    if mode == "slices":
+        return archlint_slices.check(root)
     violations = []
     if any(True for _ in jvm_files(root)):
         violations += check_layered_jvm(root) if mode == "layered" else check_cqrs_jvm(root)
@@ -243,15 +250,19 @@ def lint(mode, root):
         violations += check_layered_ts(root) if mode == "layered" else check_cqrs_ts(root)
     if any(True for _ in python_files(root)):
         violations += check_layered_python(root) if mode == "layered" else check_cqrs_python(root)
-    if any(True for _ in archlint_rust.rust_files(root)):
-        violations += (archlint_rust.check_layered(root) if mode == "layered"
+    skip = archlint_slices.workspace_dirs(root) if mode == "layered" else ()
+    if any(True for _ in archlint_rust.rust_files(root, skip)):
+        violations += (archlint_rust.check_layered(root, skip) if mode == "layered"
                        else archlint_rust.check_cqrs(root, MUTATING, READ_SHAPED))
     return violations
 
 
 def main(argv):
-    if len(argv) < 3 or argv[1] not in ("layered", "cqrs"):
+    if len(argv) < 3 or argv[1] not in ("layered", "cqrs", "slices"):
         print(__doc__)
+        return 2
+    if argv[1] == "slices" and not archlint_slices.available():
+        print(archlint_slices.NEEDS_TOMLLIB, file=sys.stderr)
         return 2
     mode, roots = argv[1], argv[2:]
     total = 0

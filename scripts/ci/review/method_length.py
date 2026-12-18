@@ -1,4 +1,20 @@
-"""Shared stdlib-only Python, Java, Kotlin, TypeScript, and Rust method span scanner."""
+"""Shared stdlib-only Python, Java, Kotlin, TypeScript, and Rust method span scanner.
+
+A Rust span is marked `match_table`, which METHOD_TOO_LONG does not report, when
+its body is a match table. Read on the `code_only` text (comments, strings, and
+`#[cfg(test)]` modules blanked; their lines still count):
+  1. the body is one `match` expression, before it at most one statement that
+     ends in `;` on its own single line (such as `let` or `use Kind::*;`), and
+     after it nothing but an optional `;`;
+  2. `match`, its scrutinee, and the `{` that opens the arms are on one line;
+  3. the arms split at top-level commas and at the `}` closing an arm whose body
+     is a `{ }` block; every arm has a top-level `=>` and spans at most two
+     lines, from its first token to its comma or closing `}`.
+Anything else is measured as before: a second statement, code after the match,
+a wrapper such as `Ok(match ..)`, a multi-line scrutinee, an arm of three or
+more lines (comment lines inside it count), or a piece without `=>`, such as a
+closure's `|a, b|` split at its comma. Other languages have no exception.
+"""
 from __future__ import annotations
 
 import ast
@@ -13,6 +29,7 @@ class MethodSpan:
     name: str
     start: int
     end: int
+    match_table: bool = False
 
     @property
     def length(self) -> int:
@@ -69,6 +86,8 @@ _TS_FUNCTION = re.compile(
 )
 _TS_BODY = re.compile(r"[ \t]*(?::[ \t]*[^{;=\n]+?)?[ \t]*(?:=>)?[ \t]*\{")
 _TS_CONTROL = {"if", "for", "while", "switch", "catch", "return", "await", "typeof", "new"}
+_TABLE_HEAD = re.compile(r"\s*(?:[^;\n]*;[ \t]*\n)?\s*match\b[^{\n]*\{")
+_ARM_DEPTH = {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}
 _JAVA_NOISE = re.compile(
     r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'",
     re.DOTALL,
@@ -196,6 +215,36 @@ def _typescript_methods(content: str) -> list[MethodSpan]:
     return methods
 
 
+def _arms(clean: str, opening: int, closing: int) -> list[tuple[int, int, bool]]:
+    """(first, last, has `=>`) of each arm between a match's braces."""
+    arms, start, depth, arrow, block = [], None, 0, False, False
+    for index in range(opening + 1, closing):
+        char = clean[index]
+        if start is None and (char.isspace() or char == ","):
+            continue
+        if start is None:
+            start, arrow, block = index, False, False
+        if depth == 0 and clean.startswith("=>", index):
+            arrow, block = True, clean[index + 2:closing].lstrip().startswith("{")
+        depth += _ARM_DEPTH.get(char, 0)
+        if depth == 0 and (char == "," or (char == "}" and block)):
+            arms.append((start, index, arrow))
+            start = None
+    if start is not None:
+        arms.append((start, len(clean[:closing].rstrip()) - 1, arrow))
+    return arms
+
+
+def _is_match_table(clean: str, opening: int, closing: int) -> bool:
+    """The fn body between these braces is a match table (module docstring)."""
+    head = _TABLE_HEAD.match(clean, opening + 1, closing)
+    table_end = None if head is None else _matching_brace(clean, head.end() - 1)
+    if table_end is None or table_end >= closing or clean[table_end + 1:closing].strip() not in ("", ";"):
+        return False
+    arms = _arms(clean, head.end() - 1, table_end)
+    return bool(arms) and all(arrow and clean.count("\n", first, last) < 2 for first, last, arrow in arms)
+
+
 def _rust_methods(content: str) -> list[MethodSpan]:
     """Fns with a body; a trait fn that ends in `;` is not measured."""
     clean = _rust_code(content)
@@ -210,7 +259,7 @@ def _rust_methods(content: str) -> list[MethodSpan]:
         arity = len([part for part in params.split(",") if part.strip()])
         start = clean.count("\n", 0, match.start()) + 1
         end = clean.count("\n", 0, brace) + 1
-        methods.append(MethodSpan(f"{match.group('name')}/{arity}", start, end))
+        methods.append(MethodSpan(f"{match.group('name')}/{arity}", start, end, _is_match_table(clean, body, brace)))
     return methods
 
 

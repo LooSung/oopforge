@@ -1,9 +1,10 @@
 """Adapter: reuse scripts/ci/archlint.py on a git ref via a detached worktree.
 
 Layered checks run only when controller/ or router/ folders exist. CQRS
-checks run only when command/query service files exist. Hexagonal trees
-without those signals are skipped so ports-and-adapters layout is not
-scored as a flat-package miss.
+checks run only when command/query service files exist. Slices checks run only
+when a Cargo.toml declares `[workspace.metadata.domainforge]` (never without
+tomllib, Python < 3.11). Hexagonal trees without those signals are skipped so
+ports-and-adapters layout is not scored as a flat-package miss.
 """
 from __future__ import annotations
 
@@ -17,9 +18,14 @@ from typing import List
 from .model import (
     ARCHLINT_COMMAND_RETURNS_READ,
     ARCHLINT_CONTROLLER_REPOSITORY,
+    ARCHLINT_DB_VISIBILITY,
+    ARCHLINT_DOMAIN_DEPENDENCY,
+    ARCHLINT_FEATURE_DEPENDENCY,
     ARCHLINT_FLAT_PACKAGE,
     ARCHLINT_LAYER_MISPLACED,
     ARCHLINT_QUERY_MUTATION,
+    ARCHLINT_SLICES_CONFIG,
+    ARCHLINT_SQL_OUTSIDE_DB,
     CodeLocation,
     LineRange,
     RuleCatalog,
@@ -32,6 +38,7 @@ if _CI_DIR not in sys.path:
     sys.path.insert(0, _CI_DIR)
 
 import archlint  # noqa: E402
+import archlint_slices  # noqa: E402
 
 _RULES = (
     ("L1 flat-package", ARCHLINT_FLAT_PACKAGE),
@@ -41,6 +48,16 @@ _RULES = (
     ("C1 query-mutation", ARCHLINT_QUERY_MUTATION),
     ("C2 command-returns-read", ARCHLINT_COMMAND_RETURNS_READ),
     ("C2 command-implicit-return", ARCHLINT_COMMAND_RETURNS_READ),
+    ("S0 config", ARCHLINT_SLICES_CONFIG),
+    ("S1 feature-dependency", ARCHLINT_FEATURE_DEPENDENCY),
+    ("S2 domain-dependency", ARCHLINT_DOMAIN_DEPENDENCY),
+    ("S3 db-visibility", ARCHLINT_DB_VISIBILITY),
+    ("S4 sql-outside-db", ARCHLINT_SQL_OUTSIDE_DB),
+)
+_CQRS_SUFFIXES = (
+    "CommandService.java", "CommandService.kt", "CommandService.ts", "command_service.py",
+    "QueryService.java", "QueryService.kt", "QueryService.ts", "query_service.py",
+    "command_service.rs", "query_service.rs",
 )
 
 
@@ -53,24 +70,23 @@ def _walk(root: str, catalog: RuleCatalog):
         yield dirpath, dirnames, filenames
 
 
+def _declares_slices(dirpath: str, filenames: List[str]) -> bool:
+    if "Cargo.toml" not in filenames:
+        return False
+    with open(os.path.join(dirpath, "Cargo.toml"), encoding="utf-8", errors="replace") as fh:
+        return archlint_slices.declares(fh.read())
+
+
 def select_modes(root: str, catalog: RuleCatalog) -> List[str]:
-    modes: List[str] = []
-    suffixes = (
-        "CommandService.java", "CommandService.kt", "CommandService.ts", "command_service.py",
-        "QueryService.java", "QueryService.kt", "QueryService.ts", "query_service.py",
-        "command_service.rs", "query_service.rs",
-    )
-    layered = cqrs = False
-    for _, dirnames, filenames in _walk(root, catalog):
+    found = set()
+    for dirpath, dirnames, filenames in _walk(root, catalog):
         if "controller" in dirnames or "router" in dirnames:
-            layered = True
-        if any(name.endswith(suffixes) for name in filenames):
-            cqrs = True
-    if layered:
-        modes.append("layered")
-    if cqrs:
-        modes.append("cqrs")
-    return modes
+            found.add("layered")
+        if any(name.endswith(_CQRS_SUFFIXES) for name in filenames):
+            found.add("cqrs")
+        if _declares_slices(dirpath, filenames):
+            found.add("slices")
+    return [mode for mode in ("layered", "cqrs", "slices") if mode in found]
 
 
 def _rule_for(message: str) -> str | None:

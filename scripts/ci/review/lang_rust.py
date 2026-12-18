@@ -26,6 +26,11 @@ an inline mod is keyed by its path (`a::S.n`). Visibility counts only at a
 field's start, after attributes, so `ty!(pub(crate))` in a type is not a field.
 The path rule assumes standard module files (no `#[path]`), and macro expansion
 is not seen.
+
+In a rust-axum-slices domain crate (rust_workspace.py) only guarded structs are
+read: a field lacks plain `pub` (none or `pub(..)`), or an inherent `impl Name` in
+the file has a fn returning `Result<Self | Name ..>` (`Result<Self>` too) or
+`Option<Self | Name>`. Trait impls such as `FromStr` do not count.
 """
 from __future__ import annotations
 
@@ -67,6 +72,9 @@ _DEPTH = {"(": 1, "<": 1, "[": 1, "{": 1, ")": -1, ">": -1, "]": -1, "}": -1}
 _INLINE_MOD = re.compile(r"\bmod\s+(?:r#)?(\w+)\s*\{")
 _LAYERED_DOMAIN = re.compile(r"(?<!/domain)/src/(?=domain(?:/|\.rs$))")
 _KEYWORDS = ("crate", "self", "super", "")
+_IMPL = re.compile(r"^[ \t]*impl\b\s*", re.M)
+_TYPE = re.compile(r"\s*(?:\w+\s*::\s*)*(\w+)")
+_RETURNS_SELF = r"(?:::)?(?:\w+\s*::\s*)*(?:Result|Option)\s*<\s*(?:Self|{})\b(?!\s*::)"
 CRATE_WIDE, PUBLIC = 1, 2
 
 
@@ -177,3 +185,37 @@ def public_mutable_fields(content: str) -> Dict[str, int]:
 def public_mutable_fields_at(path: str, content: str) -> Dict[str, Tuple[int, int, int]]:
     """Field -> (first line, name line, reach); `reach` orders PUBLIC above CRATE_WIDE so widening is new."""
     return _fields(content, _file_module(path))
+
+
+def _factories(text: str) -> set:
+    """Types whose inherent `impl` in text has a fn returning Result or Option of Self or the type."""
+    found = set()
+    for head in _IMPL.finditer(text):
+        start = angle_end(text, head.end()) + 1 if text.startswith("<", head.end()) else head.end()
+        opening, name = text.find("{", start), _TYPE.match(text, start)
+        if opening < 0 or not name or re.search(r";|\bfor\b", text[start:opening]):
+            continue
+        returns = re.compile(_RETURNS_SELF.format(re.escape(name.group(1))))
+        signatures = (signature(text, fn) for fn in FN_HEAD.finditer(text, opening, matching(text, opening)))
+        if any(sig and sig[3] and returns.match(sig[3]) for sig in signatures):
+            found.add(name.group(1))
+    return found
+
+
+def _guarded(text: str) -> set:
+    factories, guarded = _factories(text), set()
+    for header in _STRUCT.finditer(text):
+        opening = _body_opening(text, header.end())
+        closing = None if opening is None else matching(text, opening, "{}" if text[opening] == "{" else "()")
+        hidden = closing is not None and any(
+            start < closing and not ((plain := _PUB_TUPLE.match(text, start)) and plain.group(1) is None)
+            for start in _field_starts(text, opening, closing))
+        if hidden or header.group(1) in factories:
+            guarded.add("::".join(_inline_modules(text, header.start()) + [header.group(1)]))
+    return guarded
+
+
+def guarded_public_fields(content: str) -> Dict[str, Tuple[int, int, int]]:
+    """Plain-`pub` fields of guarded structs, read as a whole-crate domain (no layered reach)."""
+    guarded = _guarded(code_only(content))
+    return {name: field for name, field in _fields(content, None).items() if name.rsplit(".", 1)[0] in guarded}
