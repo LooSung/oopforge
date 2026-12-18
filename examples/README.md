@@ -19,6 +19,7 @@ One domain — a **calculator with history** — implemented across architecture
 | [calculator-rust-layered](calculator-rust-layered/) | Axum, Rust (experimental) | 3-tier modules in one crate |
 | [calculator-rust-hexagonal](calculator-rust-hexagonal/) | Axum, Rust (experimental) | hexagonal (ports & adapters), one crate per ring |
 | [calculator-rust-hexagonal-cqrs](calculator-rust-hexagonal-cqrs/) | Axum, Rust (experimental) | hexagonal **+ CQRS** overlay |
+| [calculator-rust-slices](calculator-rust-slices/) | Axum, Rust (experimental) | feature slices: one crate per feature, its SQL private to it, on SQLite |
 
 ## How to read them
 
@@ -56,11 +57,15 @@ for r in layered hexagonal hexagonal-cqrs; do
     cargo clippy --workspace --all-targets --locked -- -D warnings &&
     cargo test --workspace --locked)
 done
+(cd examples/calculator-rust-slices && cargo fmt --all --check &&
+  cargo clippy --workspace --all-targets --locked -- -D warnings &&
+  cargo test --workspace --locked)
 ```
 
 ## Enforced in CI
 
-- `scripts/ci/archlint.py` checks the layered and CQRS examples.
+- `scripts/ci/archlint.py` checks the layered and CQRS examples, and its
+  `slices` mode the feature-slice workspace.
 - import-linter checks both plain Python layered and hexagonal dependency
   boundaries. For the hexagonal example this means domain independence,
   application independence, and no presentation-to-infrastructure import.
@@ -70,7 +75,8 @@ done
 - The Rust examples run `cargo fmt --check`, Clippy with `-D warnings`, and
   `cargo test`. A source scan (`tests/architecture.rs`) checks the layered
   one; crate dependencies and `crates/app/tests/boundaries.rs` check the two
-  hexagonal workspaces.
+  hexagonal workspaces, and `crates/server/tests/boundaries.rs` the slices
+  workspace, which also runs its SQL on SQLite.
 - Gradle tests run ArchUnit for both plain Java layered and hexagonal examples.
   The hexagonal checks keep the domain framework-free and the application
   independent of adapters.
