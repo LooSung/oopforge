@@ -60,6 +60,7 @@ jobs:
           python3 scripts/ci/test-review.py
           python3 scripts/ci/test-review-extended.py
           python3 scripts/ci/test-review-slices.py
+          python3 scripts/ci/test-review-slices-cases.py
           python3 scripts/ci/test-review-method-exceptions.py
 
       - name: Smoke test

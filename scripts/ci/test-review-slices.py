@@ -168,7 +168,7 @@ MESSAGES = {
         (ARCHLINT_FEATURE_DEPENDENCY, "a/crates/f/Cargo.toml"),
     "S2 domain-dependency: a/crates/domain/Cargo.toml lists 'tokio'":
         (ARCHLINT_DOMAIN_DEPENDENCY, "a/crates/domain/Cargo.toml"),
-    "S3 db-visibility: a/crates/f/src/app.rs declares mod db with 'pub'": (ARCHLINT_DB_VISIBILITY, "a/crates/f/src/app.rs"),
+    "S3 db-visibility: a/crates/f/src/app.rs declares mod app::db with 'pub'": (ARCHLINT_DB_VISIBILITY, "a/crates/f/src/app.rs"),
     "S4 sql-outside-db: a/crates/f/src/http.rs names sqlx": (ARCHLINT_SQL_OUTSIDE_DB, "a/crates/f/src/http.rs"),
 }
 

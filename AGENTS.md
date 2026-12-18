@@ -49,6 +49,7 @@ python3 scripts/ci/test-proof-runner.py
 python3 scripts/ci/test-review.py
 python3 scripts/ci/test-review-extended.py
 python3 scripts/ci/test-review-slices.py
+python3 scripts/ci/test-review-slices-cases.py
 python3 scripts/ci/test-review-method-exceptions.py
 python3 scripts/ci/test-archlint.py
 python3 scripts/ci/test-archlint-slices.py
@@ -64,7 +65,7 @@ and `lint-imports` in two Python examples (`.github/workflows/arch-lint.yml`),
 and a change under `examples/` runs each example's own tests
 (`.github/workflows/examples.yml`). Run the matching steps from those files when
 you touch `examples/`, `scripts/ci/archlint.py`, `scripts/ci/archlint_rust.py`, or
-`scripts/ci/archlint_slices.py`, or `scripts/ci/archlint_cargo.py` (the Rust rules `archlint.py` imports).
+`scripts/ci/archlint_slices.py`, `scripts/ci/archlint_slices_source.py`, or `scripts/ci/archlint_cargo.py` (the Rust rules `archlint.py` imports).
 
 After editing a workflow skill or `skills/principles/oop-discipline.md`,
 regenerate commands with `python3 scripts/ci/build-commands.py`; its `COMMANDS`

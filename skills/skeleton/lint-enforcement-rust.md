@@ -27,7 +27,7 @@ module names.
 | `rust-axum-layered` | `examples/calculator-rust-layered/tests/architecture.rs`, `Cargo.toml` `[lints]`, `clippy.toml` | each layer names only lower layers; no framework crate path in `domain/` |
 | `rust-axum-hexagonal` | `examples/calculator-rust-hexagonal/crates/app/tests/boundaries.rs`, the root `Cargo.toml` `[workspace.lints]`, `clippy.toml` | `domain` → `thiserror`, `uuid`; `application` → `domain` and those two; only `app` → `adapters`; every member inherits the lints |
 | CQRS variant | `examples/calculator-rust-hexagonal-cqrs/crates/app/tests/boundaries.rs` | the same, plus `command` and `query` never name each other |
-| `rust-axum-slices` | `examples/calculator-rust-slices/crates/server/tests/boundaries.rs` and `crates/server/tests/slices/mod.rs`, the root `Cargo.toml` `[workspace.metadata.domainforge]` and `[workspace.lints]`, `clippy.toml` | `domain` lists nothing; no feature names another; `db` is private to `app`; `sqlx` only in `app::db` (`skeleton/lint-enforcement-rust-slices.md`) |
+| `rust-axum-slices` | `examples/calculator-rust-slices/crates/server/tests/boundaries.rs` and the `crates/server/tests/slices/` directory (`mod.rs`, `code.rs`, `db_items.rs`, `planted_db.rs`), the root `Cargo.toml` `[workspace.metadata.domainforge]` and `[workspace.lints]`, `clippy.toml` | `domain` lists nothing; no feature names another; `db` is private to `app`; `sqlx` only in `app::db` (`skeleton/lint-enforcement-rust-slices.md`) |
 
 ## Crate boundaries: `cargo metadata`
 

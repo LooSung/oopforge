@@ -75,12 +75,12 @@ EXPECTED_PLANTED = [
     "S2 domain-dependency: crates/domain/Cargo.toml lists 'web'",
     "S2 domain-dependency: crates/domain/Cargo.toml lists 'tokio'",
     "S2 domain-dependency: crates/domain/Cargo.toml lists 'async_trait'",
-    "S3 db-visibility: crates/calculation/src/app.rs declares mod db with 'pub(crate)'",
-    "S3 db-visibility: crates/calculation/src/app.rs re-exports db with 'pub use'",
-    "S3 db-visibility: crates/calculation/src/app.rs re-exports db with 'pub(super) use'",
+    "S3 db-visibility: crates/calculation/src/app.rs declares mod app::db with 'pub(crate)'",
+    "S3 db-visibility: crates/calculation/src/app.rs re-exports app::db::Store with 'pub use'",
+    "S3 db-visibility: crates/calculation/src/app.rs re-exports app::db::rows::read with 'pub(super) use'",
     "S3 db-visibility: crates/memory/src/lib.rs declares mod db outside app",
-    "S3 db-visibility: crates/memory/src/http.rs declares mod db outside app",
-    "S3 db-visibility: crates/memory/src/app.rs declares mod db with 'pub'",
+    "S3 db-visibility: crates/memory/src/http.rs declares mod http::cache::db outside app",
+    "S3 db-visibility: crates/memory/src/app.rs declares mod app::db with 'pub'",
     "S4 sql-outside-db: crates/calculation/src/http.rs names sqlx",
     "S4 sql-outside-db: crates/memory/src/http.rs names sqlx",
 ]
@@ -191,7 +191,7 @@ def test_per_feature_core(tmp):
     expect_exact("contract crate listing a feature is S1 and S2; app/mod.rs root and app/db/ dir read", "slices", root, [
         "S1 feature-dependency: crates/contracts/Cargo.toml lists feature crate 'billing'",
         "S2 domain-dependency: crates/contracts/Cargo.toml lists 'billing'",
-        "S3 db-visibility: crates/billing/src/app/mod.rs re-exports db with 'pub(crate) use'"])
+        "S3 db-visibility: crates/billing/src/app/mod.rs re-exports app::db::Ledger with 'pub(crate) use'"])
 
 
 def test_layered_skips_slices(tmp):

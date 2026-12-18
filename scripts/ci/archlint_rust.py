@@ -18,7 +18,8 @@ Test code is skipped: `target/` and `tests/` directories, `tests.rs`,
 `#[cfg(test)] mod name { ... }` blocks inside a file. `rust_files` and
 `check_layered` also leave out the folders in `skip`: `archlint.py layered`
 passes the rust-axum-slices workspaces there (archlint_slices.py), which
-also reads `use` trees with `use_paths`.
+also reads `use` trees with `use_paths`, the inline `mod x { }` blocks around an
+item with `inline_modules`, and a `type` to its `;` with `top_level_end`.
 Pure stdlib.
 """
 import os
@@ -47,6 +48,7 @@ FN_HEAD = re.compile(
 TRAIT_IMPL = re.compile(r"^[ \t]*(?:unsafe[ \t]+)?impl\b[^{;]*\bfor\b(?!\s*<)[^{;]*\{", re.M)
 RETURN_TYPE = re.compile(r"\s*->\s*(.*?)\s*(?:\bwhere\b.*)?$", re.S)
 DEPTH = {"(": 1, "[": 1, ")": -1, "]": -1}
+INLINE_MOD = re.compile(r"\bmod\s+(?:r#)?(\w+)\s*\{")
 
 
 def _blank(match):
@@ -104,7 +106,7 @@ def angle_end(text, opening):
     return len(text) - 1
 
 
-def _top_level_end(text, index):
+def top_level_end(text, index):
     """Index of the first `{` or `;` outside brackets and parentheses, e.g. after `-> [u8; 4]`."""
     depth = 0
     for index in range(index, len(text)):
@@ -123,9 +125,14 @@ def signature(code, head):
     if not code.startswith("(", index):
         return None
     close = matching(code, index, "()")
-    end = _top_level_end(code, close + 1)
+    end = top_level_end(code, close + 1)
     ret = RETURN_TYPE.match(code[close + 1:end])
     return index, close, end, ret.group(1) if ret else None
+
+
+def inline_modules(text, index):
+    """Names of the inline `mod x { }` blocks around index, outermost first."""
+    return [mod.group(1) for mod in INLINE_MOD.finditer(text, 0, index) if matching(text, mod.end() - 1) > index]
 
 
 def references_repository(code):

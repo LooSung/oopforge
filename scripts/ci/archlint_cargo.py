@@ -3,12 +3,15 @@
 `parse` gives (data, None), or (None, "is not valid TOML (..)"). `Workspace`
 reads a workspace root's members: the `workspace.members` globs, the crates it
 is given, and every `path` dependency inside the workspace folder that has a
-Cargo.toml, transitively, as cargo adds them. An `exclude` entry, a glob or a
-folder at or above the crate, drops all but the crates given. A member
+Cargo.toml, transitively, as cargo adds them. A `**` in a glob spans folders,
+skipping `target/`. An `exclude` entry, a glob or a folder at or above the
+crate, drops all but the crates given. A member
 Cargo.toml that is not TOML is kept in `broken` and read as empty. A
 dependency names a workspace crate when its `path` points at one, else its
 `package`, else its key; `workspace = true` reads [workspace.dependencies],
-whose paths are relative to the root. A value of an unexpected type
+whose paths are relative to the root. `member_dependencies` keeps only the
+entries whose `path` names a member, so a registry crate that shares a
+member's name is not that member. A value of an unexpected type
 (`target = 1`, `package.name = 3`, `members = "x"`) is read as absent.
 `tomllib` (Python 3.11+) is imported inside `parse`, so importing this module
 works on older Python. Pure stdlib.
@@ -61,7 +64,9 @@ def _strings(value):
 
 
 def _expand(folder, patterns):
-    return {os.path.normpath(p) for pattern in patterns for p in glob.glob(os.path.join(glob.escape(folder), pattern))}
+    """Folders the globs match below folder; `**` spans folders, never into `target/`."""
+    found = (p for pattern in patterns for p in glob.glob(os.path.join(glob.escape(folder), pattern), recursive=True))
+    return {os.path.normpath(p) for p in found if "target" not in rel(p, folder).split("/")}
 
 
 def _excluder(folder, data):
@@ -133,6 +138,12 @@ class Workspace:
                     yield key, self.inherited[key], self.folder
                 else:
                     yield key, spec, crate
+
+    def member_dependencies(self, crate):
+        """(key, package) per dependency entry whose `path` names a member."""
+        for key, spec, base in self._specs(crate):
+            if _target(spec, base) in self.names:
+                yield key, self.names[_target(spec, base)]
 
     def dependencies(self, crate):
         """(key, package) per entry of every dependency table: a workspace crate by `path`, else `package`, else key."""

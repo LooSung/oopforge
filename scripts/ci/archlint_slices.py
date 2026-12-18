@@ -18,24 +18,22 @@ Every Cargo.toml under <root> with that table is checked (`target/` skipped):
                          without a Cargo.toml, or one listed under two roles
   S1 feature-dependency  a member outside `composition` lists another feature
                          crate in [dependencies], [dev-dependencies],
-                         [build-dependencies], or [target.*]
+                         [build-dependencies], or [target.*]: by a `path`, or
+                         `workspace = true` whose entry has one, that names
+                         the member. A registry crate of the same name is not
   S2 domain-dependency   a domain crate lists, in the same tables, a workspace
                          crate outside `domain` or a crate of FRAMEWORKS that
                          `domain_allow` does not name
-  S3 db-visibility       in a feature crate: `mod db` in the app root
-                         (src/app.rs, src/app/mod.rs) with `pub` or `pub(..)`;
-                         `mod db` declared outside src/app/; or a `pub`/`pub(..)`
-                         `use` or `type` whose path resolves to the local
-                         `app::db` (`db::X`, `self::db`, `super::db::X`,
-                         `crate::app::db`, braced trees, `as`), in src/lib.rs,
-                         the app root, or a file under src/app/ outside db.
-                         A path through another crate (`store::db::Db`) is not
-                         one. A feature without db passes
-  S4 sql-outside-db      a file under a feature's src/, outside src/app/db.rs
-                         and src/app/db/, names `sqlx` or a key that renames it
-                         (`package = "sqlx"`): a path, a `use` tree, or
-                         `extern crate`. Only src/ is read, as boundaries.rs
-                         in the reference reads it
+  S3 db-visibility       in a feature crate: `mod db` outside the app module;
+                         or, with a visibility that reaches outside `app`, a
+                         `mod db` under app, or a `use`/`type` in src/lib.rs
+                         or app that names a path to `app::db`
+  S4 sql-outside-db      a file under a feature's src/, outside the db module,
+                         names `sqlx` or a key that renames it
+                         (`package = "sqlx"`)
+
+S3 and S4 read the sources in archlint_slices_source.py, whose docstring gives
+each exact reading and message.
 
 Members, and the package each dependency names (by `path`, `package`, or
 key), are read by archlint_cargo.py; a listed crate is always a member.
@@ -51,6 +49,7 @@ import re
 
 import archlint_cargo
 import archlint_rust
+import archlint_slices_source as source
 from archlint_cargo import dig as _dig, name as _name, parse as _parse, read as _read, rel as _rel
 
 NEEDS_TOMLLIB = "archlint: slices needs Python 3.11+"
@@ -62,13 +61,6 @@ SKIP_DIRS = {"target", ".git"}
 FRAMEWORKS = frozenset(name.replace("_", "-") for name in (
     "axum", "axum-extra", "tower", "tower-http", "hyper", "tokio", "sqlx", "sea-orm", "diesel", "serde",
     "serde_json", "utoipa", "async-trait", "reqwest", "tracing", "tracing-subscriber"))
-APP_ROOTS = ("src/app.rs", "src/app/mod.rs")
-VISIBILITY = r"(?<![\w])(pub\b(?:\s*\([^)]*\))?)\s*"
-PUB_MOD_DB = re.compile(VISIBILITY + r"mod\s+(?:r#)?db\s*[;{]")
-PUB_ITEM = re.compile(VISIBILITY + r"(use|type)\b([^;]*);")
-MOD_DB = re.compile(r"(?<![\w])mod\s+(?:r#)?db\s*[;{]")
-USE = re.compile(r"\buse\b([^;]*);")
-PATH = re.compile(r"(?:::\s*)?(?:r#)?[A-Za-z_]\w*(?:\s*::\s*(?:r#)?[A-Za-z_]\w*)*")
 METADATA_HEADER = re.compile(r"\[\s*workspace\s*\.\s*metadata\s*\]\s*(?:#.*)?$")
 
 
@@ -147,9 +139,9 @@ class _Slices(archlint_cargo.Workspace):
         super().__init__(root, folder, data, {p for key in ROLES for p in self.roles[key]})
 
 
-def _listed(workspace, crate, forbidden):
-    """Names of crate's dependencies whose package is in forbidden (normalized name -> shown name or None)."""
-    for key, package in workspace.dependencies(crate):
+def _listed(dependencies, forbidden):
+    """Names of (key, package) dependencies whose package is in forbidden (normalized name -> shown name or None)."""
+    for key, package in dependencies:
         if _name(package) in forbidden:
             yield forbidden[_name(package)] or (key if _name(key) == _name(package) else package)
 
@@ -160,73 +152,14 @@ def _dependency_violations(ws):
     forbidden = {**{name: None for name in FRAMEWORKS - ws.allow}, **outside}
     out = [f"S1 feature-dependency: {ws.manifest(crate)} lists feature crate '{name}'"
            for crate in ws.crates if crate not in ws.roles["composition"]
-           for name in _listed(ws, crate, features) if _name(name) != _name(ws.names[crate])]
+           for name in _listed(ws.member_dependencies(crate), features) if _name(name) != _name(ws.names[crate])]
     return out + [f"S2 domain-dependency: {ws.manifest(crate)} lists '{name}'"
-                  for crate in ws.roles["domain"] for name in _listed(ws, crate, forbidden)]
-
-
-def _module(rel):
-    """Module path of a file under src/: lib.rs is the crate root, app.rs and app/mod.rs are `app`."""
-    parts = rel[len("src/"):-len(".rs")].split("/")
-    return [] if parts == ["lib"] else parts[:-1] if parts[-1] == "mod" else parts
-
-
-def _resolve(segments, module):
-    """The crate-absolute path a path names from module; None for `::name`, another crate's root."""
-    if segments[0] == "":
-        return None
-    scope = [] if segments[0] == "crate" else list(module)
-    rest = segments[1:] if segments[0] in ("crate", "self") else segments
-    while rest and rest[0] == "super" and scope:
-        scope, rest = scope[:-1], rest[1:]
-    return scope + rest
-
-
-def _item_paths(kind, text):
-    if kind == "use":
-        return archlint_rust.use_paths(text)
-    return [re.split(r"\s*::\s*", path.replace("r#", "")) for path in PATH.findall(text.split("=", 1)[-1])]
-
-
-def _exports_db(shown, rel, code):
-    """S3 per `pub`/`pub(..)` `use` or `type` whose path resolves to app::db."""
-    out = []
-    for item in PUB_ITEM.finditer(code):
-        resolved = (_resolve(path, _module(rel)) for path in _item_paths(item.group(2), item.group(3)))
-        if any(path and path[:2] == ["app", "db"] for path in resolved):
-            out.append(f"S3 db-visibility: {shown} re-exports db with '{' '.join(item.group(1).split())} {item.group(2)}'")
-    return out
-
-
-def _in_db(rel):
-    return rel == "src/app/db.rs" or rel.startswith("src/app/db/")
-
-
-def _db_visibility(shown, rel, code):
-    out = []
-    if rel in APP_ROOTS:
-        out += [f"S3 db-visibility: {shown} declares mod db with '{' '.join(m.group(1).split())}'"
-                for m in PUB_MOD_DB.finditer(code)]
-    elif not rel.startswith("src/app/") and MOD_DB.search(code):
-        out.append(f"S3 db-visibility: {shown} declares mod db outside app")
-    if rel in ("src/lib.rs", "src/app.rs") or (rel.startswith("src/app/") and not _in_db(rel)):
-        out += _exports_db(shown, rel, code)
-    return out
+                  for crate in ws.roles["domain"] for name in _listed(ws.dependencies(crate), forbidden)]
 
 
 def _sqlx_names(ws, crate):
     """`sqlx` and each dependency key of crate that renames it, in code form."""
     return {"sqlx"} | {key.replace("-", "_") for key, package in ws.dependencies(crate) if _name(package) == "sqlx"}
-
-
-def _sql_outside_db(shown, rel, code, names):
-    if not rel.startswith("src/") or _in_db(rel):
-        return []
-    named = "|".join(sorted(map(re.escape, names)))
-    direct = re.search(rf"(?<![\w])(?:{named})\s*::|\bextern\s+crate\s+(?:{named})\b", code)
-    trees = (path for use in USE.finditer(code) for path in archlint_rust.use_paths(use.group(1)))
-    used = any(path[1 if path[0] == "" and len(path) > 1 else 0] in names for path in trees)
-    return [f"S4 sql-outside-db: {shown} names sqlx"] if direct or used else []
 
 
 def _source_violations(ws):
@@ -236,7 +169,7 @@ def _source_violations(ws):
         for path in archlint_rust.rust_files(crate):
             shown, rel = _rel(path, ws.root), _rel(path, crate)
             code = archlint_rust.code_only(_read(path))
-            out += _db_visibility(shown, rel, code) + _sql_outside_db(shown, rel, code, names)
+            out += source.db_visibility(shown, rel, code) + source.sql_outside_db(shown, rel, code, names)
     return out
 
 

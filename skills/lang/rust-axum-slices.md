@@ -52,6 +52,10 @@ Dependencies point one way: `server → feature → web, store → domain`.
 - `http` holds the routes and the request and response types, and calls only
   `app`. An `http` that names `app::db` does not compile: `E0603`, module
   `db` is private.
+- Nothing in `app` or `lib.rs` hands `db` out: no `pub` on `mod db`, and no
+  `use` or `type` of a path into `app::db` with a visibility that reaches
+  outside `app`. `pub(super) use super::db::Store;` in `app/service.rs` stays
+  inside `app`; `pub(crate)` there does not.
 
 ## Domain crate
 
@@ -142,8 +146,8 @@ A slices workspace review does not report: the missing layer folders; a
 missing repository trait when the SQL section's CI condition holds; `pub`
 fields on a plain record.
 
-It reports: a feature that depends on another feature; a `db` module that is
-not private; `sqlx` outside `db`; a trait made only to swap the database for a
+It reports: a feature that depends on another feature; a `db` module, or a
+path into it, visible outside `app`; `sqlx` outside `db`; a trait made only to swap the database for a
 fake; SQL tested only against a fake; a `sqlx` cause dropped without a log.
 archlint and the domain review find the first three
 (`skeleton/lint-enforcement-rust-slices.md`); the rest are reviewer judgments.
@@ -165,13 +169,18 @@ that as a finding.
   `rusqlite` passes it. The strict allow-list is `boundaries.rs`.
 - `S4` reads only the feature crate's `src/`, as `boundaries.rs` does: `sqlx`
   in `build.rs`, `benches/`, or `examples/` is unseen.
+- `S3` reads paths, not signatures: a `pub fn` or `pub` field in `app` that
+  returns or holds a `db` type (`pub fn store() -> db::Store`) hands it out
+  unseen. So does a chain through a name that is not `db`: a private
+  `use db::Store;` or `use db::*;` in `app.rs`, then `pub type Handle =
+  Store;`. An item a macro expands to is unseen too.
 - The 20-line rule: the review skips a `fn` whose body is one match table, and
   cannot see ported code kept line for line with its baseline; say so in the PR.
 
 ## Prohibited
 
-- A feature crate that lists another feature crate; a `pub` or `pub(..)`
-  `db`; `sqlx` outside `app::db`.
+- A feature crate that lists another feature crate; `app::db`, or a path into
+  it, visible outside `app`; `sqlx` outside `app::db`.
 - In a feature whose SQL runs in CI, a trait made only to replace the database
   with a fake.
 - SQL built at runtime; a `sqlx` error mapped without logging its cause.

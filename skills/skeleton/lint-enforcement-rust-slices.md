@@ -14,8 +14,9 @@ the skeleton. The two layers of `skeleton/lint-enforcement-rust.md` stay:
 archlint and the domain review as the fast stdlib gate, cargo tests and Clippy
 as the standard tools, with the Clippy settings of that file plus the one below.
 From `examples/calculator-rust-slices/`, copy `crates/server/tests/boundaries.rs`
-and `crates/server/tests/slices/mod.rs` (`boundaries.rs` declares `mod slices;`)
-and change only crate names.
+and the whole `crates/server/tests/slices/` directory (`mod.rs`, `code.rs`,
+`db_items.rs`, `planted_db.rs`; `boundaries.rs` declares `mod slices;`) and
+change only crate names.
 
 ```toml
 # root Cargo.toml: the shared template plus one lint
@@ -54,11 +55,34 @@ domain_allow = []                                  # optional: framework crates 
 | Code | Reported | Message |
 |---|---|---|
 | `S0` | no table anywhere, an unknown key, a wrong type, `structure` other than `slices`, a listed path without a `Cargo.toml`, a crate listed in two roles, a `Cargo.toml` that is not valid TOML | `S0 config: <Cargo.toml> <reason>` |
-| `S1` | a member outside `composition` lists a feature crate — by key, through `package` renames, or by `path` targets — in `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, or `[target.*]` | `S1 feature-dependency: <crate>/Cargo.toml lists feature crate '<name>'` |
+| `S1` | a member outside `composition` lists a feature crate by its `path`, directly or through `workspace = true` (`package` renames included), in `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, or `[target.*]`; a registry crate that shares a feature's name is not one | `S1 feature-dependency: <crate>/Cargo.toml lists feature crate '<name>'` |
 | `S2` | a domain crate lists a workspace crate that is not domain (`package` renames and `path` targets resolved), or a framework crate (dev included): the review's framework list minus `domain_allow`. It catches only the listed framework crates | `S2 domain-dependency: <crate>/Cargo.toml lists '<dep>'` |
-| `S3` | in a feature crate: `mod db` with `pub` or `pub(..)` in the `app` root (`src/app.rs`, `src/app/mod.rs`), a `pub` or `pub(..)` `use … db::` there, or a `db` module outside `app`. A feature without `db` passes | `S3 db-visibility: <file> <reason>` |
-| `S4` | `sqlx::` or `use sqlx` in a file under the feature crate's `src/`, outside `src/app/db.rs` and `src/app/db/`; `build.rs`, `benches/`, and `examples/` are not read | `S4 sql-outside-db: <file> names sqlx` |
+| `S3` | a feature crate's `app::db` visible outside `app` (below) | `S3 db-visibility: <file> declares mod <module> outside app`, `… declares mod <module> with '<vis>'`, or `… re-exports <path> with '<vis> use\|type'` |
+| `S4` | in a file under the feature crate's `src/`, outside `src/app/db.rs` and `src/app/db/`: `sqlx`, or a dependency key with `package = "sqlx"`, as a path's first segment (after an optional `::`), a `use` tree's root (braced too), or after `extern crate`. `foo::sqlx::x` is not; `build.rs`, `benches/`, and `examples/` are not read | `S4 sql-outside-db: <file> names sqlx`, or `… names sqlx as '<key>'` |
 
+- `S3` is the rule `db_items` (`crates/server/tests/slices/db_items.rs`)
+  checks. It reads `src/lib.rs` and every file under `src/app/` except
+  `app/db.rs` and `app/db/`, module-level items only (not in a `fn`, `impl`,
+  or macro body), each from its own module: the file's plus any inline
+  `mod x { }` around it. A visibility reaches outside `app` when the module
+  it resolves to is not `app` or inside it: `pub`, `pub(crate)`, and
+  `pub(in crate)` always; `pub(super)`, `pub(self)`, and `pub(in path)`
+  resolve from the item's module, and a private item's scope is that module.
+  So `pub(super)` counts at the top of the app root, not in `app/service.rs`,
+  and a private `use` or `type` counts only in `lib.rs`.
+- `S3` reports a `mod db` outside the `app` module, in any file; any `pub` on
+  `mod db` at the top of the app root; below it, a `mod db` that reaches
+  outside `app`; a `use` that reaches outside `app` and names `app::db` or a
+  path in it (`pub use db;`, `self::db as x`, `super::db::X`,
+  `crate::app::{db::X}`, `db::*`); a `type` that reaches outside `app` and
+  names a path through `app::db` anywhere after `=`, generics and fn-pointer
+  signatures included (`Vec<db::Row>`, `fn(&db::Store) -> db::Row`). A
+  lifetime `'db`, a parameter or field named `db` without `::`, and a path
+  through another crate (`store::db::Db`, `::db::Pool`) are not paths to it.
+- Where `S3` and `db_items` differ: `S3` reads a `type` to its `;` outside
+  brackets (`fn([u8; 4]) -> db::Store`), where `db_items` stops at the first
+  `;`; and `db_items` reports items inside an inline `mod db { }` of `app`,
+  which `S3` skips as both skip `app/db.rs`.
 - Test code is skipped as in the other Rust modes: `tests/`, test files, and
   `#[cfg(test)]` modules.
 - `S2` is a deny-list, because a pure core may use crates such as `regex`; an
@@ -72,15 +96,23 @@ domain_allow = []                                  # optional: framework crates 
 `crates/server/tests/boundaries.rs` reads
 `cargo metadata --no-deps --offline` and the sources:
 
-1. `domain_has_no_dependencies`, dev-dependencies included.
+1. `domain_has_no_dependencies`, dev-dependencies included, and
+   `shared_crates_keep_to_their_lists` for `web` and `store`.
 2. `features_never_depend_on_each_other` and `only_server_depends_on_features`,
    with the roles read from the table.
-3. `db_is_a_private_module_of_app`: `mod db;` without `pub`, and no
-   `pub use db::` in the `app` root.
-4. `sqlx_appears_only_in_app_db_of_a_feature`.
+3. `db_is_a_private_module_of_app`: `mod db;` without `pub` in the `app` root,
+   none of the `S3` items above in `lib.rs` or an `app` file (`db_items`), no
+   `mod db` in `lib.rs`, and no `src/db.rs` or `src/db/`.
+4. `sqlx_appears_only_in_app_db_of_a_feature`, over every member but `store`:
+   any identifier `sqlx`, so stricter than `S4` on paths, and blind to a
+   renamed key.
 5. `every_member_inherits_the_workspace_lints`.
-6. A self-check: each check is a pure function over text, fed one seeded
-   violation per rule.
+6. `every_role_path_names_one_member`. A role path matches a member as cargo
+   matches it (`./crates/domain/` is `crates/domain`), and every check on the
+   workspace fails first when a role path names no member, so none passes by
+   reading nothing.
+7. Self-checks: each check is a pure function over text, fed seeded
+   violations; `slices/planted_db.rs` holds the `db` cases beyond the app root.
 
 ## Domain review in a slices workspace
 
@@ -92,8 +124,8 @@ holds unchanged; inside it:
 |---|---|
 | domain file | under `src/` of a crate listed in `domain`, and nothing else: a `/domain/` folder that is not listed is not domain |
 | `DOMAIN_FRAMEWORK_IMPORT` | the framework list of `skeleton/lint-enforcement-rust.md` minus `domain_allow` |
-| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a `pub` field on a guarded struct only: one with a private field (`pub(crate)` counts as private), or, in the same file, an inherent `impl` fn returning `Result<Self \| Name, _>` or `Option<Self \| Name>`, or an `impl TryFrom<..>` or `impl FromStr` for it. A plain record is not reported; a factory behind a `Result` alias, in a free function, or in another file is not seen |
-| `ARCHLINT_SLICES_CONFIG`, `ARCHLINT_FEATURE_DEPENDENCY`, `ARCHLINT_DOMAIN_DEPENDENCY`, `ARCHLINT_DB_VISIBILITY`, `ARCHLINT_SQL_OUTSIDE_DB` | `S0` to `S4`, run when a `Cargo.toml` holds the table |
+| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a `pub` field on a guarded struct only: one with a private field (`pub(crate)` counts as private), or, in the same file, an inherent `impl` fn returning `Result<Self \| Name, _>` or `Option<Self \| Name>`, or an `impl TryFrom<..>` or `impl FromStr` for it. A plain record is not reported; a factory behind a `Result` alias, in a free function, or in another file is not seen, and an `impl a::Name` guards the file's struct of that name only when the written path ends in its module |
+| `ARCHLINT_SLICES_CONFIG`, `ARCHLINT_FEATURE_DEPENDENCY`, `ARCHLINT_DOMAIN_DEPENDENCY`, `ARCHLINT_DB_VISIBILITY`, `ARCHLINT_SQL_OUTSIDE_DB` | `S0` to `S4`, run when a `Cargo.toml` holds the table. A finding is new when its item is: the crate (`S1`, `S2`), the module or path (`S3`), the renamed key (`S4`), the first quoted key or path (`S0`). A second item in a file is new; the same item with other wording or visibility is not |
 | `METHOD_TOO_LONG`, `FILE_TOO_LONG` | as in `skeleton/lint-enforcement-rust.md` |
 
 ## Prove the rules fire
@@ -104,6 +136,7 @@ reference, watch it fail, and remove it:
 | Seed | archlint | `boundaries.rs` or the compiler |
 |---|---|---|
 | `pub mod db;`, `pub(crate) mod db;`, or `pub use db::Store;` in `app.rs` | `S3` | `db_is_a_private_module_of_app` |
+| `pub use super::db::Store;` in `app/service.rs` | `S3` | `db_is_a_private_module_of_app` |
 | `calculation` in the `[dependencies]` of `memory` | `S1` | `features_never_depend_on_each_other` |
 | `use sqlx::Row;` in `http.rs` | `S4` | `sqlx_appears_only_in_app_db_of_a_feature` |
 | `serde` in the `[dependencies]` of `domain` | `S2` | `domain_has_no_dependencies` |
@@ -118,7 +151,8 @@ reference, watch it fail, and remove it:
   `cargo test --workspace --locked`, which runs `boundaries.rs` and the SQL on
   SQLite.
 - `.github/workflows/arch-lint.yml` runs
-  `python3 scripts/ci/test-archlint-slices.py` and
+  `python3 scripts/ci/test-archlint-slices.py`,
+  `python3 scripts/ci/test-archlint-slices-cases.py`, and
   `python3 scripts/ci/archlint.py slices examples/calculator-rust-slices`;
   `lint.yml` runs `python3 scripts/ci/test-review-slices.py`.
 - A target project runs `archlint.py slices .`, its cargo tests, and the CI

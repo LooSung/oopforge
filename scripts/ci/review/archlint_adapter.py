@@ -6,10 +6,16 @@ when a Cargo.toml declares `[workspace.metadata.domainforge]` (never without
 tomllib, Python < 3.11). Hexagonal trees without those signals are skipped so
 ports-and-adapters layout is not scored as a flat-package miss.
 
-A finding's subject is its path, rule, and the rest of the message (the crate,
-function, or reason it names), so a second violation in one file is new. A
-trailing `(..)` detail, the TOML decoder's position in an S0 message, is left
-out: it moves when lines shift, and the broken file is the same finding.
+A finding's subject is its path, rule, and one stable item the message names,
+never the free text around it: the crate for S1 and S2, the module or path for
+S3, the sqlx key for S4 (none for `sqlx` itself), the first quoted config key
+or path for S0, and the method for C2. L1, L2, and C1 have no item beyond
+their path. So a second item in one file is new, and a violation whose item
+stays (a flat folder that mixes fewer layers, an S3 visibility or a C2 return
+type that changes) is not. A flat folder's magnitude is the number of layers it
+mixes, so one more layer there is worsened, and new. A trailing `(..)` detail,
+the TOML decoder's position in an S0 message, is dropped before the item is
+read.
 """
 from __future__ import annotations
 
@@ -61,6 +67,15 @@ _RULES = (
     ("S4 sql-outside-db", ARCHLINT_SQL_OUTSIDE_DB),
 )
 _DETAIL = re.compile(r" \(.*\)$")
+_QUOTED = re.compile(r"'([^']*)'")
+_ITEMS = {
+    ARCHLINT_SLICES_CONFIG: _QUOTED,
+    ARCHLINT_FEATURE_DEPENDENCY: _QUOTED,
+    ARCHLINT_DOMAIN_DEPENDENCY: _QUOTED,
+    ARCHLINT_DB_VISIBILITY: re.compile(r" (?:re-exports|declares mod) (\S+)"),
+    ARCHLINT_SQL_OUTSIDE_DB: _QUOTED,
+    ARCHLINT_COMMAND_RETURNS_READ: re.compile(r"^\S*?::(\w+)"),
+}
 _CQRS_SUFFIXES = (
     "CommandService.java", "CommandService.kt", "CommandService.ts", "command_service.py",
     "QueryService.java", "QueryService.kt", "QueryService.ts", "query_service.py",
@@ -108,6 +123,13 @@ def _path_for(message: str) -> str:
     return rest.split(" ", 1)[0].split("::", 1)[0]
 
 
+def _item_for(rule_id: str, message: str) -> str:
+    """The stable item a message names after its code (see the module docstring); empty when the rule has none."""
+    pattern, rest = _ITEMS.get(rule_id), _DETAIL.sub("", message.split(": ", 1)[1])
+    found = pattern.search(rest) if pattern else None
+    return found.group(1) if found else ""
+
+
 def parse_messages(messages: List[str], catalog: RuleCatalog) -> List[Violation]:
     out: List[Violation] = []
     for message in messages:
@@ -120,8 +142,9 @@ def parse_messages(messages: List[str], catalog: RuleCatalog) -> List[Violation]
         out.append(Violation(
             rule_id,
             CodeLocation(path, LineRange(1, 1)),
-            subject_key=f"{path}::{rule_id}::{_DETAIL.sub('', message.split(': ', 1)[1])}",
+            subject_key=f"{path}::{rule_id}::{_item_for(rule_id, message)}",
             message=message,
+            magnitude=message.count("'") // 2 if rule_id == ARCHLINT_FLAT_PACKAGE else None,
             scope=SCOPE_FILE,
         ))
     return out

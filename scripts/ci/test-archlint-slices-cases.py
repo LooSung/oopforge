@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Planted cases for `archlint.py slices` beyond test-archlint-slices.py, whose CLEAN workspace they extend.
 
-Each case names the review finding it covers (A# antigravity, C# claude) and
-failed on the code before the fix. A crash counts as that case's failure.
+Each case names the review finding it covers (A# antigravity, C# claude; N# and
+agy# from the re-reviews) and failed on the code before its fix, except the one
+named a guard. A crash counts as that case's failure.
 """
 import importlib.util
 import os
@@ -46,14 +47,87 @@ S3_FILES = {
     "crates/calculation/src/lib.rs": "mod app;\npub mod http;\npub use crate::app::{db::Store, CalculationService};\n",
     "crates/memory/src/app.rs": "mod db;\nmod service;\npub use store::db::Db;\npub use ::db::Pool;\npub use service::db::X;\n",
 }
-S3_WANT = [f"S3 db-visibility: crates/{path} re-exports db with '{how}'" for path, how in (
-    ("calculation/src/app.rs", "pub use"), ("calculation/src/app.rs", "pub(crate) use"),
-    ("calculation/src/app.rs", "pub type"), ("calculation/src/app/service.rs", "pub use"),
-    ("calculation/src/app/nested/deep.rs", "pub use"), ("calculation/src/lib.rs", "pub use"))]
+S3_WANT = [f"S3 db-visibility: crates/{path} re-exports {item} with '{how}'" for path, item, how in (
+    ("calculation/src/app.rs", "app::db", "pub use"), ("calculation/src/app.rs", "app::db", "pub(crate) use"),
+    ("calculation/src/app.rs", "app::db::Store", "pub type"), ("calculation/src/app/service.rs", "app::db::Store", "pub use"),
+    ("calculation/src/app/nested/deep.rs", "app::db::rows::read", "pub use"),
+    ("calculation/src/lib.rs", "app::db::Store", "pub use"))]
 
 
 def test_db_visibility(tmp):
     expect(tmp, "A2 C1 A9 S3: re-export of app::db from app files and lib.rs, not via another crate", S3_FILES, S3_WANT)
+
+
+APP = "mod db;\nmod service;\npub use service::CalculationService;\n"
+
+
+def s3(path, item, how):
+    return f"S3 db-visibility: crates/calculation/src/{path} {item} with '{how}'"
+
+
+def test_db_visibility_by_module(tmp):
+    expect(tmp, "N1: a re-export inside an inline mod of app.rs resolves from that mod", {
+        "crates/calculation/src/app.rs": APP + "pub mod extra { pub use super::db::leak_probe; }\n"},
+        [s3("app.rs", "re-exports app::db::leak_probe", "pub use")])
+    expect(tmp, "N2: in app/service.rs pub(super), pub(in crate::app), pub(self) stay in app; pub(crate) leaves", {
+        "crates/calculation/src/app/service.rs": "pub(super) use super::db::Store;\npub(in crate::app) use super::db::Pool;\n"
+                                                 "pub(self) use super::db::Row;\npub(crate) use super::db::Leak;\n"},
+        [s3("app/service.rs", "re-exports app::db::Leak", "pub(crate) use")])
+    expect(tmp, "N7 agy1: a lifetime 'db or a fn-pointer parameter named db is not a path", {
+        "crates/calculation/src/app.rs": APP + "pub type Text<'db> = std::borrow::Cow<'db, str>;\n"
+                                               "pub type Tx<'db> = store::Tx<'db>;\n"
+                                               "pub type Callback = fn(db: &store::Db) -> Result<(), String>;\n"}, [])
+    expect(tmp, "agy4: a pub type is read to its ; outside brackets, fn-pointer signatures included", {
+        "crates/calculation/src/app.rs": APP + "pub type A = ([u8; 4], db::Pool);\npub type F = fn([u8; 4]) -> db::Store;\n"},
+        [s3("app.rs", "re-exports app::db::Pool", "pub type"), s3("app.rs", "re-exports app::db::Store", "pub type")])
+    expect(tmp, "agy4: pub mod db below the app root counts when it reaches outside app", {
+        "crates/calculation/src/app/sub.rs": "pub mod db;\npub mod other { pub(crate) mod db {} }\n"
+                                             "mod inner { pub(super) mod db {} }\n"},
+        [s3("app/sub.rs", "declares mod app::sub::db", "pub"),
+         s3("app/sub.rs", "declares mod app::sub::other::db", "pub(crate)")])
+
+
+def test_db_visibility_scope(tmp):
+    expect(tmp, "S3 scope: a private use in lib.rs leaves app; pub(self) and pub(in crate::app) in the app root and "
+                "items in a fn body do not", {
+        "crates/calculation/src/lib.rs": "mod app;\npub mod http;\nuse crate::app::db::Store;\n",
+        "crates/calculation/src/app.rs": APP + "pub(self) use db::Hidden;\npub(in crate::app) use db::Kept;\n"
+                                               "pub fn f() {\n    pub use self::db::Inner;\n}\n"},
+        [s3("lib.rs", "re-exports app::db::Store", "use")])
+    expect(tmp, "S3 guard: any pub on mod db at the top of the app root counts (816901e), pub(in crate::app) too", {
+        "crates/calculation/src/app.rs": "pub(in crate::app) mod db;\nmod service;\npub use service::CalculationService;\n"},
+        [s3("app.rs", "declares mod app::db", "pub(in crate::app)")])
+
+
+PLANTED_DB = os.path.join(HERE, "..", "..", "examples", "calculator-rust-slices", "crates", "server", "tests", "slices",
+                          "planted_db.rs")
+PLANTED_FILES = {"SERVICE": "src/app/service.rs", "APP": "src/app.rs", "&[]": "src/lib.rs"}
+
+
+def reference_lines(name):
+    """(file, line) of the reference's `const <name>` table in planted_db.rs."""
+    with open(PLANTED_DB) as fh:
+        text = fh.read()
+    table = text[text.index(f"const {name}"):]
+    rows = re.finditer(r'\(\s*(SERVICE|APP|&\[\]),\s*"((?:[^"\\]|\\.)*)",?\s*\)', table[:table.index("];")])
+    return [(PLANTED_FILES[row.group(1)], row.group(2).replace('\\"', '"')) for row in rows]
+
+
+def flagged(tmp, index, rel, line):
+    """True when archlint reports S3 for line written as the feature file rel of the CLEAN workspace."""
+    path = f"crates/calculation/{rel}"
+    root = base.write_tree(os.path.join(tmp, f"reference-{index}"), {**CLEAN, path: line + "\n"})
+    return any(message.startswith(f"S3 db-visibility: {path} ") for message in lint(root))
+
+
+def test_matches_reference_db_items(tmp):
+    planted, kept = reference_lines("PLANTED"), reference_lines("KEPT")
+    rows = [(rel, line, want) for want, table in ((True, planted), (False, kept)) for rel, line in table]
+    wrong = [line for index, (rel, line, want) in enumerate(rows) if flagged(tmp, index, rel, line) != want]
+    base.check(f"S3 reads what boundaries.rs db_items reads: its {len(planted)} planted lines reported, "
+               f"its {len(kept)} kept lines not", rows and not wrong)
+    if wrong:
+        print("    differs on:", wrong)
 
 
 def test_renames(tmp):
@@ -86,7 +160,18 @@ def test_sql_outside_db(tmp):
         "crates/memory/src/app.rs": "use crate::db_driver_free::Thing;\npub struct MemoryService;\n"}, [
         "S4 sql-outside-db: crates/calculation/src/http.rs names sqlx",
         "S4 sql-outside-db: crates/calculation/src/app/service.rs names sqlx",
-        "S4 sql-outside-db: crates/memory/src/http.rs names sqlx"])
+        "S4 sql-outside-db: crates/memory/src/http.rs names sqlx as 'db_driver'"])
+
+
+def test_sql_first_segment(tmp):
+    renames = '[dependencies]\nrepo = { package = "sqlx", version = "0.9" }\n[dev-dependencies]\nhelper = { package = "sqlx" }\n'
+    expect(tmp, "N3 agy3: sqlx or a key renaming it counts only as a path's first segment", {
+        "crates/calculation/Cargo.toml": calc(renames.replace("[dependencies]\n", "")),
+        "crates/calculation/src/http.rs": "pub fn f(x: X) {\n    crate::shared::repo::run();\n    x.repo::<u8>();\n"
+                                          "    crate::foo::sqlx::helper();\n    other_crate::sqlx::Ext::run();\n"
+                                          "    crate::helper::thing();\n}\n",
+        "crates/calculation/src/app/service.rs": "pub fn g() { ::repo::query(); }\npub struct CalculationService;\n"},
+        ["S4 sql-outside-db: crates/calculation/src/app/service.rs names sqlx as 'repo'"])
 
 
 def test_unreadable_manifests(tmp):
@@ -133,14 +218,32 @@ def test_members(tmp):
         "crates/old/inner/Cargo.toml": package("inner", lists_memory.replace("../memory", "../../memory"))}, [])
 
 
+def test_member_resolution(tmp):
+    expect(tmp, "N6: a registry crate named like a feature is not S1; a workspace entry with a path is", {
+        "Cargo.toml": ROOT.replace("calc = {", 'memo = { path = "crates/memory" }\ncalc = {') + TABLE,
+        "crates/web/Cargo.toml": package("web", '[dependencies]\nmemory = "1"\n'),
+        "crates/store/Cargo.toml": package("store", '[dependencies]\nmemo = { workspace = true }\n')},
+        ["S1 feature-dependency: crates/store/Cargo.toml lists feature crate 'memory'"])
+    nested = ROOT.replace('members = ["crates/*"]', 'members = ["crates/**", "nested/**"]\nexclude = ["nested/**/ignored"]')
+    lists_deep = '[dependencies]\nmemory = { path = "../../../crates/memory" }\n'
+    expect(tmp, "agy6: ** in members and exclude spans folders; target/ is skipped", {
+        "Cargo.toml": nested + TABLE,
+        "nested/deep/bad/Cargo.toml": package("bad", lists_deep),
+        "nested/deep/ignored/Cargo.toml": package("ignored", lists_deep),
+        "crates/calculation/target/package/x/Cargo.toml": package("x", lists_deep.replace("../../../crates", "../../../.."))},
+        ["S1 feature-dependency: nested/deep/bad/Cargo.toml lists feature crate 'memory'"])
+
+
 def main():
     if not base.archlint_slices.available():
         print("archlint slices cases: SKIP (needs Python 3.11+ for tomllib)")
         return 0
     print("archlint slices cases:")
     with tempfile.TemporaryDirectory() as tmp:
-        for test in (test_db_visibility, test_renames, test_sql_outside_db, test_unreadable_manifests, test_roles,
-                     test_members):
+        for test in (test_db_visibility, test_db_visibility_by_module, test_db_visibility_scope,
+                     test_matches_reference_db_items, test_renames,
+                     test_sql_outside_db, test_sql_first_segment, test_unreadable_manifests, test_roles, test_members,
+                     test_member_resolution):
             test(tmp)
     print("RESULT:", "PASS" if not base.FAILURES else f"FAIL ({base.FAILURES})")
     return 1 if base.FAILURES else 0
