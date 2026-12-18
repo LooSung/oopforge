@@ -178,7 +178,9 @@ that as a finding.
   Store;` or `pub use store::X;`. A path that starts with `db` is read as
   `app::db` anywhere under `app`, so `use super::db;` then
   `pub use db::Store;` is caught, and so is a child `mod db` of an `app`
-  file re-exported as `db::X`, a false positive. An item a macro expands to
+  file re-exported as `db::X`, a false positive; so is another crate's
+  module imported as `db` (`use store::db;`): import it under another name
+  (`use store::db as store_db;`). An item a macro expands to
   is unseen too.
 - The 20-line rule: the review skips a `fn` whose body is one match table, and
   cannot see ported code kept line for line with its baseline; say so in the PR.

@@ -84,7 +84,9 @@ that holds cargo's `CACHEDIR.TAG`, so a member folder named `target` is read.
 - In a module under `app`, a path whose first segment is `db` is `app::db`,
   as `use super::db;` makes it, so `use super::db;` then `pub use db::Store;`
   in `app/service.rs` is reported. A child `mod db` of an `app` file named
-  as `db::X` is reported too, a false positive kept for that catch.
+  as `db::X` is reported too, a false positive kept for that catch, and so is
+  another crate's module imported as `db` (`use store::db;` then
+  `pub type Pool = db::Pool;`): import it as `store_db` instead.
 - Where `S3` and `db_items` differ: `S3` reads a `type` to its `;` outside
   brackets (`fn([u8; 4]) -> db::Store`), where `db_items` stops at the first
   `;`, but `S3` stops at a `{` inside `<>` (`Foo<{ N }, db::X>`), which

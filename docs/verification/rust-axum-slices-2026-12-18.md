@@ -21,7 +21,7 @@ From `examples/calculator-rust-slices`:
 |---|---|
 | `cargo fmt --all --check` | exit 0 |
 | `cargo clippy --workspace --all-targets --locked -- -D warnings` | exit 0 |
-| `cargo test --workspace --locked` | 54 passed, 0 failed |
+| `cargo test --workspace --locked` | 58 passed, 0 failed |
 | `python3 scripts/ci/archlint.py slices examples/calculator-rust-slices` (from the pack root) | `PASS (slices)` |
 
 What the tests show:
@@ -46,7 +46,8 @@ What the tests show:
 - `crates/server/tests/boundaries.rs` reads `cargo metadata` and the
   `[workspace.metadata.domainforge]` table: the domain crate has no
   dependencies, features never list each other, only `server` lists features,
-  `db` is a private module of `app`, `sqlx` appears only in `app::db`, every
+  `db` is a private module of `app` and neither `lib.rs` nor any `app` file re-exports
+  it past `app`, `sqlx` appears only in `app::db`, every
   member inherits the workspace lints, and every role path names one member.
   Each check is also run on planted violations.
 
@@ -85,7 +86,8 @@ nested.
 
 From the pack root, all exit 0: `test-archlint.py`, `test-archlint-slices.py`,
 `test-archlint-slices-cases.py`, `test-review.py`, `test-review-extended.py`,
-`test-review-slices.py`, `test-review-method-exceptions.py`, and the
+`test-review-slices.py`, `test-review-slices-cases.py`,
+`test-review-method-exceptions.py`, and the
 `archlint.py layered` and `cqrs` runs of `.github/workflows/arch-lint.yml`,
 whose output is byte-identical to v2.0.0. With Python 3.9, `slices` exits 2
 with `archlint: slices needs Python 3.11+` and `layered` and `cqrs` still run.
