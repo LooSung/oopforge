@@ -43,7 +43,7 @@ impl ApiError {
         "The request could not be completed.",
     );
 
-    /// For a feature's own codes, such as `404 calculation_not_found`.
+    /// For a feature's own codes, such as `409 memory_changed`.
     pub const fn new(status: StatusCode, code: &'static str, message: &'static str) -> Self {
         Self {
             status,

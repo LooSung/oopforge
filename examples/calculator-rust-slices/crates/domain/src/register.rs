@@ -20,6 +20,15 @@ impl Register {
         finite(sum, DomainError::NonFiniteResult).map(Self::Holding)
     }
 
+    /// For the feature's private `app::db` only. A `REAL` column stores an infinity, so the
+    /// finite check runs again.
+    pub fn restore(stored: Option<f64>) -> Result<Self, DomainError> {
+        match stored {
+            None => Ok(Self::Empty),
+            Some(value) => finite(value, DomainError::NonFiniteResult).map(Self::Holding),
+        }
+    }
+
     pub fn value(self) -> Option<f64> {
         match self {
             Self::Empty => None,

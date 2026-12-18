@@ -78,8 +78,9 @@ domain_allow = []
   one row with `INSERT OR IGNORE`. `server::connect` opens the pool and calls
   both; a second call changes nothing.
 - **`restore` re-checks only what the table cannot hold.** A `REAL` column
-  stores an infinity, so `Calculation::restore` checks finiteness again; a
-  `CHECK` constraint keeps the operator names. Only `app::db` calls it.
+  stores an infinity, so `Calculation::restore` and `Register::restore` check
+  finiteness again; a `CHECK` constraint keeps the operator names. Only
+  `app::db` calls them. A stored infinity in the memory row answers 500.
 - **The cause is logged where it is dropped.** `From<sqlx::Error>` in each
   `app/db.rs` logs the cause with `tracing::error!` and maps it to the
   feature's `Failed`; no body carries it. `crates/calculation/tests/cause_log.rs`
@@ -130,7 +131,7 @@ finite), and 500 `internal_error`. An unknown path or method keeps axum's
 
 | File | Checks |
 |---|---|
-| `crates/domain/tests/` | `Calculation::perform` and `restore`, `Register::plus`, `CalculationId` parsing |
+| `crates/domain/tests/` | `Calculation::perform` and `restore`, `Register::plus` and `restore`, `CalculationId` parsing |
 | `crates/calculation/src/app/db.rs` | A second row with the same ID is refused (private functions) |
 | `crates/calculation/tests/` | Keep and read back every column, unknown ID, `prepare` twice, the cause log |
 | `crates/memory/src/app/db.rs` | A write from a stale read is refused and changes nothing |

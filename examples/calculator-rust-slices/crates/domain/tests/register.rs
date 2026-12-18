@@ -34,3 +34,13 @@ fn rejects_a_non_finite_amount_or_sum() {
         assert_eq!(register.plus(amount), Err(error), "{register:?} + {amount}");
     }
 }
+
+#[test]
+fn restores_a_stored_value_and_refuses_one_that_is_not_finite() {
+    assert_eq!(Register::restore(None), Ok(Register::Empty));
+    assert_eq!(Register::restore(Some(2.5)), Ok(Register::Holding(2.5)));
+    for stored in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+        let refused = Register::restore(Some(stored));
+        assert_eq!(refused, Err(DomainError::NonFiniteResult), "{stored}");
+    }
+}

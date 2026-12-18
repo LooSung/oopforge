@@ -14,7 +14,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use slices::{
-    Workspace, db_exposures, declares_db, inherits_workspace_lints, names_sqlx, outside, workspace,
+    Member, Workspace, db_exposures, declares_db, inherits_workspace_lints, names_sqlx, outside,
+    workspace,
 };
 
 const WEB_ALLOWED: &[&str] = &[
@@ -148,6 +149,42 @@ fn catches_planted_dependency_violations() {
     assert_eq!(outside(planted.named("domain"), &[]), ["serde"]);
 }
 
+const PLANTED_SPELLINGS: &str = r#"{
+  "workspace_root": "/w",
+  "metadata": {"domainforge": {"domain": ["./crates/domain/"],
+    "features": ["crates/./a", "crates/missing"], "composition": ["crates/server"]}},
+  "packages": [
+    {"name": "domain", "manifest_path": "/w/crates/domain/Cargo.toml",
+     "dependencies": [{"name": "serde"}]},
+    {"name": "a", "manifest_path": "/w/crates/a/Cargo.toml", "dependencies": []},
+    {"name": "server", "manifest_path": "/w/crates/server/Cargo.toml",
+     "dependencies": [{"name": "a"}]}
+  ]
+}"#;
+
+#[test]
+fn matches_role_paths_by_component_and_reports_one_that_names_no_member() {
+    let planted = workspace(PLANTED_SPELLINGS);
+
+    let domain: Vec<&Member> = planted.in_role(&planted.domain).collect();
+    let features: Vec<&str> = planted
+        .in_role(&planted.features)
+        .map(|m| m.name.as_str())
+        .collect();
+
+    assert_eq!(domain.len(), 1);
+    assert_eq!(outside(domain[0], &[]), ["serde"]);
+    assert_eq!(features, ["a"]);
+    assert_eq!(planted.unmatched_roles(), ["crates/missing"]);
+}
+
+#[test]
+fn every_role_path_names_one_member() {
+    let this = this_workspace();
+
+    assert_eq!(this.unmatched_roles(), Vec::<String>::new());
+}
+
 #[test]
 fn catches_a_db_module_that_is_not_private() {
     let exposed = [
@@ -187,7 +224,19 @@ fn recognizes_both_spellings_of_the_lints_inheritance() {
     assert!(!inherits_workspace_lints("[features]\nworkspace = true\n"));
 }
 
+/// Every check on this workspace starts here, so a role path that names no member fails
+/// them all instead of letting them loop over nothing.
 fn this_workspace() -> Workspace {
+    let this = workspace(&cargo_metadata());
+    let unmatched = this.unmatched_roles();
+    assert!(
+        unmatched.is_empty(),
+        "role paths with no member: {unmatched:?}"
+    );
+    this
+}
+
+fn cargo_metadata() -> String {
     let output = Command::new(env!("CARGO"))
         .args([
             "metadata",
@@ -201,7 +250,7 @@ fn this_workspace() -> Workspace {
         .expect("cargo metadata runs");
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(output.status.success(), "{stderr}");
-    workspace(&String::from_utf8(output.stdout).unwrap())
+    String::from_utf8(output.stdout).unwrap()
 }
 
 /// `src/app.rs`, or `src/app/mod.rs` in the older layout.

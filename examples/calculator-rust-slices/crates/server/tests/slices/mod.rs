@@ -9,7 +9,7 @@
 //! workspace and on a planted violation. Roles come from `[workspace.metadata.domainforge]`,
 //! the table `scripts/ci/archlint.py slices` reads too.
 
-use std::path::Path;
+use std::path::{Component, Path};
 
 use serde_json::Value;
 
@@ -70,8 +70,18 @@ fn role(table: &Value, key: &str) -> Vec<String> {
         .expect("a role list in the metadata table");
     listed
         .iter()
-        .map(|dir| dir.as_str().unwrap().to_owned())
+        .map(|dir| normalized(dir.as_str().unwrap()))
         .collect()
+}
+
+/// `./crates/domain/` and `crates/domain` name the same member, as they do for cargo.
+pub fn normalized(dir: &str) -> String {
+    let parts = Path::new(dir).components();
+    let named = parts.filter(|part| !matches!(part, Component::CurDir));
+    let names: Vec<String> = named
+        .map(|part| part.as_os_str().to_string_lossy().into())
+        .collect();
+    names.join("/")
 }
 
 impl Workspace {
@@ -83,6 +93,18 @@ impl Workspace {
         self.members
             .iter()
             .filter(|member| dirs.contains(&member.dir))
+    }
+
+    /// Role paths that do not name exactly one member. Such a path would leave every check of
+    /// its role looping over nothing, and passing.
+    pub fn unmatched_roles(&self) -> Vec<String> {
+        let listed = self
+            .domain
+            .iter()
+            .chain(&self.features)
+            .chain(&self.composition);
+        let matches = |dir: &String| self.members.iter().filter(|m| &m.dir == dir).count();
+        listed.filter(|dir| matches(dir) != 1).cloned().collect()
     }
 
     /// `"<member> lists <feature>"` for each member that `chosen` selects.
