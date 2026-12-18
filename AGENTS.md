@@ -28,7 +28,7 @@ Sister packs: [Compforge](https://github.com/LooSung/compforge) (frontend) and
 | `skills/stability.json` | Skill maturity, explained in `docs/reference/skill-stability.md` |
 | `commands/` | Claude Code commands. The inlined workflow block in `craft`, `refactor`, `test`, and `crucible` is **generated** from the skill sources by `scripts/ci/build-commands.py`; the rest is hand-written |
 | `.claude-plugin/`, `.codex-plugin/` | Harness packaging only; `.claude-plugin/marketplace.json` is the `forge` catalog of all three packs, kept identical across the three repositories except for which entry is `./` |
-| `examples/` | Fifteen runnable calculators: Java, Python, and experimental Kotlin, TypeScript NestJS, and Rust Axum × layered, hexagonal, hexagonal-CQRS |
+| `examples/` | Sixteen runnable calculators: Java, Python, and experimental Kotlin, TypeScript NestJS, and Rust Axum × layered, hexagonal, hexagonal-CQRS, plus a Rust feature-slice workspace |
 | `templates/github/` | Reusable domain review for target projects |
 | `scripts/setup/`, `scripts/ci/` | Install lifecycle, CI checks, and `archlint.py` |
 | `scripts/proof/` | Control-versus-DomainForge comparison runner and evaluator; protocol in `docs/proof/README.md` |
@@ -48,19 +48,22 @@ python3 scripts/ci/test-proof-evaluator.py
 python3 scripts/ci/test-proof-runner.py
 python3 scripts/ci/test-review.py
 python3 scripts/ci/test-review-extended.py
+python3 scripts/ci/test-review-slices.py
+python3 scripts/ci/test-review-method-exceptions.py
 python3 scripts/ci/test-archlint.py
+python3 scripts/ci/test-archlint-slices.py
 ./scripts/ci/smoke-test.sh              # clean-HOME install lifecycle
 ./scripts/ci/harness-smoke.sh static    # packaging contract, skill registry
 for f in scripts/setup/*.sh scripts/setup/lib/common.sh scripts/ci/*.sh; do bash -n "$f"; done
 shellcheck scripts/setup/*.sh scripts/setup/lib/common.sh scripts/ci/*.sh
 ```
 
-Every PR also runs `scripts/ci/archlint.py` (`layered`, `cqrs`) on the examples
+Every PR also runs `scripts/ci/archlint.py` (`layered`, `cqrs`, `slices`) on the examples
 and `lint-imports` in two Python examples (`.github/workflows/arch-lint.yml`),
 and a change under `examples/` runs each example's own tests
 (`.github/workflows/examples.yml`). Run the matching steps from those files when
-you touch `examples/`, `scripts/ci/archlint.py`, or `scripts/ci/archlint_rust.py`
-(the Rust rules `archlint.py` imports).
+you touch `examples/`, `scripts/ci/archlint.py`, `scripts/ci/archlint_rust.py`, or
+`scripts/ci/archlint_slices.py` (the Rust rules `archlint.py` imports).
 
 After editing a workflow skill or `skills/principles/oop-discipline.md`,
 regenerate commands with `python3 scripts/ci/build-commands.py`; its `COMMANDS`
@@ -71,7 +74,7 @@ map lists the inlined files. Edit the skill source, never the generated block.
 These limits are intentionally measurable. They come from review focus and agent context size, not arbitrary style:
 
 - **300 lines/file** — a diff a reviewer can hold in working memory (~15-minute review unit)
-- **20 lines/method** — one responsibility, testable and nameable without scrolling
+- **20 lines/method** — one responsibility, testable and nameable without scrolling. Two exceptions: a *match table*, a method whose body is one `match` or `switch` that maps each case in an arm of one or two lines; and *port code* that follows a baseline line for line and must stay comparable with it. The review cannot see port code; say so in the PR.
 - **200 lines/skill** — one concept per agent context load; split when a skill teaches two ideas
 - **Command budgets** — each `commands/*.md` must fit `scripts/ci/command-budget.json` (`build-commands.py --check`). Raising a budget is a reviewed decision in the same diff: say what the added text is worth, or remove something else. Shared startup, plan input, verification, and the completion report live once in `skills/workflow/gates.md`.
 

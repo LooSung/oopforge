@@ -77,6 +77,8 @@ marker with the upgrade path for anything you intentionally defer.
 | Integration test (incl. DB) | **required** | Testcontainers, pytest-docker |
 | E2E | optional | RestAssured, httpx |
 
+A stack whose language skill keeps SQL in a concrete private store (`lang/rust-axum-slices.md`) covers that store with the DB integration test; its use-case tests fake only the traits the stack keeps.
+
 ## Prohibited
 - **No implementing multiple use cases at once** — one at a time, next after merge.
 - **No committing domain logic without tests**

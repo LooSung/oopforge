@@ -100,10 +100,12 @@ Backend stack and skeleton:
 - Rust Axum Hard Rule forms (experimental): `lang/rust-axum.md`
 - Rust Axum ports, async I/O, transactions, and wiring (experimental): `lang/rust-axum-ports.md`
 - Rust Axum traps and what the checks cannot see (experimental): `lang/rust-axum-traps.md`
+- Rust Axum feature-slice workspace (experimental): `lang/rust-axum-slices.md`
 - Package structure / skeleton: `skeleton/backend-skeleton.md`
 - Lint enforcement (architecture tests): `skeleton/lint-enforcement.md`
 - TypeScript NestJS lint enforcement (experimental): `skeleton/lint-enforcement-typescript.md`
 - Rust Axum lint enforcement (experimental): `skeleton/lint-enforcement-rust.md`
+- Rust Axum slices lint enforcement (experimental): `skeleton/lint-enforcement-rust-slices.md`
 
 Conditional workflow:
 - Testing: `workflow/test.md`

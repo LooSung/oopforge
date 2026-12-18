@@ -147,6 +147,8 @@ crates/
 The Rust hexagonal skeleton has no `provided/`: a use case with one
 implementation is called directly (`lang/rust-axum-ports.md`). CQRS replaces
 `required/ service/` with `command/` and `query/`.
+`rust-axum-slices` has no tree here: its crate tree, feature crate, and
+composition crate are in `lang/rust-axum-slices.md`.
 The skeleton leaves `todo!()` bodies. Verified: `cargo check` passes on them
 with unused-variable and dead-code warnings, and
 `cargo clippy --all-targets -- -D warnings` fails until Implement uses the
@@ -161,7 +163,7 @@ Right after creating the structure, print the directory tree and verify and repo
 - [ ] **They are not split only by filename suffix (`*Controller`, `*Service`, `*Repository`) inside one folder.** — that is a violation.
 - [ ] Each file is inside its own layer folder (controller files in `controller/`).
 - [ ] The test folder mirrors the production structure.
-- [ ] Rust: `archlint.py layered src` passes (layered), or `cargo metadata --no-deps` shows `domain` with `thiserror` and `uuid` only and every member has `[lints] workspace = true` (hexagonal).
+- [ ] Rust: `archlint.py layered src` passes (layered), or `cargo metadata --no-deps` shows `domain` with `thiserror` and `uuid` only and every member has `[lints] workspace = true` (hexagonal), or `archlint.py slices <root>` passes (slices).
 
 To enforce the self-check via the build (import-linter/ArchUnit), follow `skills/skeleton/lint-enforcement.md`.
 

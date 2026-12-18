@@ -27,12 +27,13 @@ Structure creation is handled by `skills/skeleton/backend-skeleton.md`.
 | `typescript-nestjs-hexagonal` | experimental: hexagonal inside a NestJS feature module |
 | `rust-axum-layered` | experimental: 3-tier, one crate with a folder module per layer |
 | `rust-axum-hexagonal` | experimental: hexagonal, a cargo workspace of `domain`, `application`, `adapters`, `app` crates; the CQRS variant splits `application` into `command/` and `query/` |
+| `rust-axum-slices` | experimental: a cargo workspace with one crate per feature, a shared `domain` crate, and a composition crate that alone lists the features |
 
 Experimental stacks are outside the 2.x compatibility promise: say so when
 offering one, and never pick one for the user. Language rules live in
 `lang/kotlin-spring.md`, `lang/typescript-nestjs.md`, `lang/rust-axum.md` (with
-`lang/rust-axum-ports.md` and `lang/rust-axum-traps.md`), and
-`lang/python-pydantic.md`.
+`lang/rust-axum-ports.md` and `lang/rust-axum-traps.md`; slices add
+`lang/rust-axum-slices.md`), and `lang/python-pydantic.md`.
 
 ## Selection criteria
 

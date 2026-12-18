@@ -18,6 +18,9 @@ Use this checklist after an agent generates or refactors code with DomainForge.
   run it in the adopter's CI, and configure that concrete lint/test check as a
   required status check in branch protection. Making the default domain-review
   job required does not turn its findings into failures.
+- A `rust-axum-slices` workspace reads the port, adapter, and fake items below
+  through `skills/lang/rust-axum-slices.md` (Review): SQL in a private `app::db`
+  that CI runs on the real engine stands in for the repository port and its fake.
 
 ## Domain layer
 

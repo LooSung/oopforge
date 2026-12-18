@@ -24,14 +24,21 @@ outside the 2.x compatibility promise until promoted:
   dependency-cruiser and oxlint
   ([evidence](../verification/nestjs-stack-2026-11-25.md)).
 - Rust with Axum (`lang/rust-axum.md`, `lang/rust-axum-ports.md`,
-  `lang/rust-axum-traps.md`), layered by default, with Clippy as the second tool
-  (`unwrap_used` and `expect_used` denied outside tests). Boundaries are checked by a source scan
+  `lang/rust-axum-traps.md`, `lang/rust-axum-slices.md`) in three structures:
+  layered by default, hexagonal, and a feature-slice workspace
+  (`rust-axum-slices`). Clippy is the second tool: `unwrap_used` and
+  `expect_used` are denied outside tests, except one `expect` under an
+  item-level `#[expect(clippy::expect_used, reason = "...")]`, whose reason a
+  reviewer checks. Boundaries are checked by a source scan
   in the layered reference (`tests/architecture.rs`) and by crate dependencies
   and `boundaries.rs` tests in the two hexagonal workspaces
   ([evidence](../verification/rust-axum-stack-2026-12-14.md); async ports and
-  transactions: [evidence](../verification/rust-axum-async-ports-2026-12-16.md)). The references
-  keep data in memory; there is no database reference, and FuseForge does not
-  support a Rust backend.
+  transactions: [evidence](../verification/rust-axum-async-ports-2026-12-16.md)).
+  The layered and hexagonal references keep data in memory. The slices
+  workspace is checked by its `boundaries.rs` tests and `archlint.py slices`,
+  and its reference runs its SQL through `sqlx` 0.9 on SQLite; no reference
+  runs PostgreSQL. FuseForge 0.19.0 and later accept a Rust Axum backend; no
+  coordinated run yet.
 
 Other JavaScript and TypeScript backends (Express, plain Node) and other Rust
 web frameworks are not supported. A Next.js app — pages, components, route

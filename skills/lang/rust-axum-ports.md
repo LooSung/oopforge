@@ -18,6 +18,8 @@ The stack is experimental, as `lang/rust-axum.md` says.
 - A port is a `Send + Sync` trait in `application` (layered: `repository/`),
   held as `Arc<dyn Port>`. The in-memory references use synchronous ports,
   because nothing awaits.
+- `rust-axum-slices` keeps SQL out of ports when CI runs it on the real
+  engine (`lang/rust-axum-slices.md`).
 - A port that does real async I/O stays `Arc<dyn Port>`, with
   `#[async_trait]` on the trait and on every impl, in `application`, never
   `domain`. The generic form (`-> impl Future<Output = _> + Send`, static
@@ -25,6 +27,11 @@ The stack is experimental, as `lang/rust-axum.md` says.
   parameter on the service, the router state, and the handlers; with `dyn`
   they did not change. Take generics only when static dispatch is worth that
   (`docs/verification/rust-axum-async-ports-2026-12-16.md`).
+- An alternative when a port is also called statically or proc-macros must be
+  avoided: declare the port with `-> impl Future<Output = _> + Send`, add a
+  `Dyn*` twin that returns a boxed future, and a blanket impl that only
+  delegates under the same method names. The dyn path still allocates one
+  `Box` per call, as `#[async_trait]` does. Not built in a reference.
 - `#[async_trait]` makes `async-trait` a normal dependency of `application`:
   add it to `APPLICATION_ALLOWED` in `crates/app/tests/boundaries.rs`. Async
   use case tests need `tokio` as a dev-dependency, and that check counts
@@ -82,6 +89,10 @@ The stack is experimental, as `lang/rust-axum.md` says.
   `CalculatorApp::compose()`, `compose()` — so `tests/` build the wiring that
   `main` serves. `main` installs the subscriber, binds, and runs
   `axum::serve(..).with_graceful_shutdown(..)`.
+- With a database, split the root in two: `connect()` opens the pool and
+  applies the schema, and `compose(db) -> Router` only wires. Tests call
+  `compose` on a database they opened, and only `main` reads the database URL
+  (`lang/rust-axum-slices.md`).
 - Router state is the `Arc` the handlers need. With two ports, give each
   sub-router its own `with_state` and `merge` them (the CQRS reference).
 - axum 0.8 extractors implement `FromRequestParts` with a plain `async fn`.

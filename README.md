@@ -107,7 +107,8 @@ Not sure which one? Use `craft`. It picks the smallest path.
 Stacks: `java-spring-layered`, `java-spring-hexagonal`, `python-fastapi-layered`,
 and `python-fastapi-clean`; experimental `kotlin-spring-layered`,
 `kotlin-spring-hexagonal`, `typescript-nestjs-layered`,
-`typescript-nestjs-hexagonal`, `rust-axum-layered`, and `rust-axum-hexagonal`.
+`typescript-nestjs-hexagonal`, `rust-axum-layered`, `rust-axum-hexagonal`, and
+`rust-axum-slices`.
 Skeletons include OpenAPI/Swagger UI; the Rust references serve the OpenAPI
 document without Swagger UI. Domain Events and the outbox are core; Production
 Readiness is opt-in for deployment requests.
@@ -151,7 +152,7 @@ Blocking gates are opt-in; see the
 ## Learn more
 
 - [Library loan walkthrough](docs/guides/library-loan/README.md): Discovery → Test, step by step
-- [Examples](examples/README.md): fifteen runnable calculators (Java, Python, and experimental Kotlin, TypeScript NestJS, and Rust Axum × layered, hexagonal, hexagonal-CQRS)
+- [Examples](examples/README.md): sixteen runnable calculators (Java, Python, and experimental Kotlin, TypeScript NestJS, and Rust Axum × layered, hexagonal, hexagonal-CQRS, plus a Rust feature-slice workspace)
 - Setup: [Claude Code](docs/setup/claude-code.md) · [Codex](docs/setup/codex.md) ·
   [Antigravity](docs/setup/antigravity.md) · [Install, update, remove](docs/setup/install.md)
 - [Support scope](docs/reference/support-scope.md) ·

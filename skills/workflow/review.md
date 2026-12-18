@@ -84,7 +84,7 @@ A pack file you could not open goes under **Not checked**: its rules were not ap
     - the pack reviewer, run locally on the same range CI uses:
       `PYTHONPATH={pack}/scripts/ci python3 -m review.main --base <base> --head <head> --root <target>`;
     - the architecture linter for a matching layout:
-      `python3 {pack}/scripts/ci/archlint.py <layered|cqrs> <root>`;
+      `python3 {pack}/scripts/ci/archlint.py <layered|cqrs|slices> <root>`;
     - the harness bug reviewer (Claude Code: `/code-review`), without fix or
       comment flags. Merge its results into the levels below and drop duplicates.
 

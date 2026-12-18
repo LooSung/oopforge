@@ -12,7 +12,7 @@ stability: experimental
 For a `rust-axum-*` stack, right after the skeleton. It uses the same two
 layers as `lint-enforcement.md`:
 
-1. **Fast stdlib gate** — `scripts/ci/archlint.py layered|cqrs` and the domain
+1. **Fast stdlib gate** — `scripts/ci/archlint.py layered|cqrs|slices` and the domain
    review read `.rs` files.
 2. **Standard tools** — cargo itself: a boundary test inside `cargo test` (the
    ArchUnit and import-linter role) and Clippy configured in Cargo `[lints]`.
@@ -27,6 +27,7 @@ module names.
 | `rust-axum-layered` | `examples/calculator-rust-layered/tests/architecture.rs`, `Cargo.toml` `[lints]`, `clippy.toml` | each layer names only lower layers; no framework crate path in `domain/` |
 | `rust-axum-hexagonal` | `examples/calculator-rust-hexagonal/crates/app/tests/boundaries.rs`, the root `Cargo.toml` `[workspace.lints]`, `clippy.toml` | `domain` → `thiserror`, `uuid`; `application` → `domain` and those two; only `app` → `adapters`; every member inherits the lints |
 | CQRS variant | `examples/calculator-rust-hexagonal-cqrs/crates/app/tests/boundaries.rs` | the same, plus `command` and `query` never name each other |
+| `rust-axum-slices` | `examples/calculator-rust-slices/crates/server/tests/boundaries.rs`, the root `Cargo.toml` `[workspace.metadata.domainforge]` and `[workspace.lints]`, `clippy.toml` | `domain` lists nothing; no feature names another; `db` is private to `app`; `sqlx` only in `app::db` (`skeleton/lint-enforcement-rust-slices.md`) |
 
 ## Crate boundaries: `cargo metadata`
 
@@ -112,7 +113,7 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 unwrap_used = "deny"
-expect_used = "deny"
+expect_used = "deny"   # outside tests, one reasoned #[expect] per item: see below
 
 # every member's Cargo.toml
 [lints]
@@ -131,6 +132,9 @@ allow-expect-in-tests = true
   `-D warnings` still passes; the boundary test is what catches it.
 - A `tests/*.rs` file of a workspace member whose helper functions unwrap
   starts with `#![allow(clippy::unwrap_used, clippy::expect_used)]`.
+- Outside tests, a single `#[expect(clippy::expect_used, reason = "<why this cannot fail>")]`
+  on the item is allowed; an `expect` without such an attribute, or the
+  attribute without `reason`, is not. A reviewer checks the reason.
 - Run `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check`
   (`--workspace` and `--all` for hexagonal).
 
@@ -141,10 +145,10 @@ allow-expect-in-tests = true
 | Rule | Rust reading |
 |---|---|
 | `DOMAIN_FRAMEWORK_IMPORT` | in a file under a `domain/` folder or named `domain.rs`: a `use` or `extern crate` of, or any path into, `axum`, `axum_extra`, `tower`, `tower_http`, `hyper`, `tokio`, `sqlx`, `sea_orm`, `diesel`, `serde`, `serde_json`, `utoipa`, `async_trait`, `reqwest`, `tracing`, or `tracing_subscriber`; `#[derive(serde::Serialize)]` counts, a local variable named `tower` does not |
-| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a named field (`Struct.field`) or tuple field (`Money.0`) on any struct in a domain file — Aggregate, value object, or event — whose visibility reaches beyond the domain module: plain `pub` everywhere; in a layered domain also `pub(crate)`, `pub(in crate)`, and `super` paths that climb out of `domain` (`pub(super)` in `src/domain.rs` or `src/domain/mod.rs`, `pub(in super::super)` in `src/domain/x.rs`). Only `src/domain.rs` and `src/domain/` directly under `src/` are layered; a feature-nested `src/orders/domain/` is not, and a hexagonal `domain/src/` crate keeps restricted `pub(..)` inside the domain. `pub(in crate::domain)` and a path that is not an ancestor module are not reported. Widening `pub(crate)` to `pub` is a new finding. The path rule assumes standard module files (no `#[path]`), and macro expansion is not seen |
-| `METHOD_TOO_LONG` | a `fn` with a body over 20 lines, from the `fn` line to its closing brace; a trait fn ending in `;` is not measured |
+| `PUBLIC_MUTABLE_DOMAIN_FIELD` | a named field (`Struct.field`) or tuple field (`Money.0`) on any struct in a domain file — Aggregate, value object, or event — whose visibility reaches beyond the domain module: plain `pub` everywhere; in a layered domain also `pub(crate)`, `pub(in crate)`, and `super` paths that climb out of `domain` (`pub(super)` in `src/domain.rs` or `src/domain/mod.rs`, `pub(in super::super)` in `src/domain/x.rs`). Only `src/domain.rs` and `src/domain/` directly under `src/` are layered; a feature-nested `src/orders/domain/` is not, and a hexagonal `domain/src/` crate keeps restricted `pub(..)` inside the domain. `pub(in crate::domain)` and a path that is not an ancestor module are not reported. Widening `pub(crate)` to `pub` is a new finding. The path rule assumes standard module files (no `#[path]`), and macro expansion is not seen. In a `rust-axum-slices` workspace the reading is in `skeleton/lint-enforcement-rust-slices.md` |
+| `METHOD_TOO_LONG` | a `fn` with a body over 20 lines, from the `fn` line to its closing brace; a trait fn ending in `;` is not measured. A `fn` whose body is one match table (one `match` that maps each case in an arm of one or two lines) is skipped. The review cannot see port code that follows a baseline line for line; the PR says so |
 | `FILE_TOO_LONG` | over 300 lines |
-| archlint | `layered` when a `controller/` folder exists, `cqrs` when a `*command_service.rs` or `*query_service.rs` does |
+| archlint | `layered` when a `controller/` folder exists, `cqrs` when a `*command_service.rs` or `*query_service.rs` does, `slices` when a `Cargo.toml` holds `[workspace.metadata.domainforge]` |
 
 Test-only files, `#[cfg(test)]` modules, and paths containing `/tests/` or
 `/target/` are skipped. The review never blocks; the cargo tests and Clippy
@@ -177,12 +181,13 @@ On the hexagonal reference, a dependency added to `domain` or a member without
   `cargo clippy --workspace --all-targets --locked -- -D warnings`, and
   `cargo test --workspace --locked`, which includes the boundary tests.
 - `.github/workflows/arch-lint.yml` runs archlint `layered` on the layered
-  reference's `src/` and `cqrs` on the CQRS reference's
-  `crates/application/src`.
+  reference's `src/`, `cqrs` on the CQRS reference's `crates/application/src`,
+  and `slices` on the slices reference (`skeleton/lint-enforcement-rust-slices.md`).
 
 ## Prohibited
 
 - Lints as crate attributes, or a member without `lints.workspace = true`.
 - Widening `DOMAIN_ALLOWED` or the layer lists to make a build pass; move the
   code instead.
-- `#[allow(clippy::unwrap_used)]` outside `tests/`.
+- `#[allow(clippy::unwrap_used)]` outside `tests/`, and an
+  `#[expect(clippy::expect_used)]` without `reason`.

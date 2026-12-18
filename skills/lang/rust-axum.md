@@ -14,7 +14,7 @@ stack is **experimental**: the references, `archlint.py`, the domain review,
 the cargo boundary tests, and Clippy cover it, but it sits outside the 2.x
 compatibility promise. Enforcement is in `skeleton/lint-enforcement-rust.md`;
 ports and wiring are in `lang/rust-axum-ports.md`; the Axum traps and what the
-checks cannot see are in `lang/rust-axum-traps.md`.
+checks cannot see are in `lang/rust-axum-traps.md`; slices in `lang/rust-axum-slices.md`.
 
 ## Toolchain
 
@@ -30,8 +30,8 @@ checks cannot see are in `lang/rust-axum-traps.md`.
 | `utoipa`, `utoipa-axum` | 6, 0.3 | resolve with one axum 0.8.9 |
 | `jiff` | 1, `default-features = false`, `std` | timestamps, in adapters only |
 
-- A real database: `sqlx` 0.9 needs Rust 1.94 or later. The references keep
-  every store in memory and do not run it.
+- A real database: `sqlx` 0.9 needs Rust 1.94 or later. The layered and hexagonal
+  references keep every store in memory; the slices reference runs `sqlx` 0.9 on SQLite.
 - No `chrono`: RUSTSEC-2026-0543 marks it unmaintained. The domain keeps
   `std::time::SystemTime`; the web adapter formats it with `jiff`.
 - No validator crate: the serde types are the validation (Boundaries below).
@@ -42,24 +42,24 @@ checks cannot see are in `lang/rust-axum-traps.md`.
 
 ## Default structure
 
-Once the user has chosen Rust Axum, recommend `rust-axum-layered`, and
-recommend `rust-axum-hexagonal` only when one of these holds; the user
+Once the user has chosen Rust Axum, recommend one structure; the user
 confirms the stack before Skeleton:
 
-- A port has two or more outbound adapters that both ship, such as a `sqlx`
-  store and an in-memory store both selectable in the composition root. A
-  test fake alone does not count: layered already takes fakes through
-  `Arc<dyn Port>`.
-- The compiler must enforce the dependency direction: in a workspace the
-  `domain` crate cannot name the adapters, because its manifest does not list
-  them — for example a larger team, or a domain that must stay framework-free
-  under review pressure.
+- `rust-axum-layered` — the default for a small service: one feature, one
+  or two people.
+- `rust-axum-slices` — when the service has two or more features (bounded
+  contexts), or several people or agents change it in parallel: one crate
+  per feature, so cargo refuses a feature that names another
+  (`lang/rust-axum-slices.md`).
+- `rust-axum-hexagonal` — only when a port has two or more outbound
+  adapters that both ship, such as a `sqlx` store and an in-memory store
+  both selectable in the composition root. A test fake alone does not
+  count: layered already takes fakes through `Arc<dyn Port>`.
 
 The CQRS variant stays the CQRS choice on top of hexagonal (`oop/cqrs.md`).
-In Rust the cost is in async ports and transactions, not in structure: one
-crate keeps the build and the wiring simple; the workspace buys
+One crate keeps the build and the wiring simple; a workspace buys
 compiler-enforced boundaries. This default is for choosing a new project's
-stack; a review does not report an existing hexagonal workspace for it.
+stack; a review does not report an existing workspace for it.
 
 ## Layout
 
@@ -75,6 +75,7 @@ stack; a review does not report an existing hexagonal workspace for it.
   `lang/rust-axum-ports.md`), and only `app` on `adapters`.
 - **CQRS**: `application/src/command/` and `query/`, with `PortError` beside
   them, owned by neither.
+- **Slices** (`rust-axum-slices`): one crate per feature (`lang/rust-axum-slices.md`).
 - Snake-case role names: `calculator_controller.rs`,
   `calculation_repository.rs`, `calculate_command_service.rs`,
   `history_query_service.rs`. archlint reads the role from them.
@@ -110,11 +111,17 @@ hierarchies.
 | Factory guards invariants | no public constructor and no `Default`: `Calculation::perform(..) -> Result<Self, DomainError>` | code review |
 | Boundary collections are copied | lend `&[T]`, hand over once with `std::mem::take` (`take_events`, `#[must_use]`), or return an owned clone; never a `pub` `Vec` or `&mut Vec` | code review |
 | Other Aggregates by ID | `pub struct CalculationId(Uuid)` with a private field; `Display` out, `FromStr` in, `Uuid::now_v7()` | domain review (`pub` tuple field) |
-| Intent in types | an `enum` with behaviour (`Operator::apply` matches on `self`); `DomainEvent` is an enum, so a new event does not compile until routed; `NonZeroUsize` for a positive limit | code review |
+| Intent in types | an `enum` with behaviour (`Operator::apply` matches on `self`); `DomainEvent` is an enum, so a new event does not compile until routed; `NonZeroUsize` for a positive limit; a state machine is an enum whose variants carry that state's data; a transition is a function without I/O | code review |
 
-The 20-line rule covers every Rust `fn` body. `unwrap` and `expect` are denied
-outside tests by Cargo `[lints.clippy]` (layered) or `[workspace.lints.clippy]`
-(hexagonal); read a `Mutex` with `lock().unwrap_or_else(PoisonError::into_inner)`.
+`rust-axum-slices` changes three of these forms — what the domain crate may
+depend on, which structs keep every field private, and where an ID is minted
+(`lang/rust-axum-slices.md`).
+
+The 20-line rule covers every Rust `fn` body except a match table (one `match`,
+one or two lines per arm) and port code kept line for line with its baseline.
+Cargo lints deny `unwrap` and `expect` outside tests; one `expect` may stay under
+`#[expect(clippy::expect_used, reason = "...")]` on its item, and a reviewer checks
+the reason. Read a `Mutex` with `lock().unwrap_or_else(PoisonError::into_inner)`.
 
 ## Layered encapsulation
 
@@ -139,7 +146,7 @@ In hexagonal the domain is its own crate, so `pub(crate)` stays inside it.
 
 | Failure | Path | Answer |
 |---|---|---|
-| Domain rule | `DomainError` (`thiserror`) → `CalculateError::Rejected` via `#[from]` and `?` | 422 `calculation_rejected` |
+| Domain rule | `DomainError` (`thiserror`) → `CalculateError::Rejected` via `#[from]` and `?` | 422 `calculation_rejected` (the references' choice; the project's error contract decides the code) |
 | Port | `PortError(Box<dyn Error + Send + Sync>)` → `CalculateError::Failed` | 500 `internal_error`; the cause is logged with `tracing::error!`, never sent |
 | Unreadable request | every `JsonRejection` and `QueryRejection` → `ApiError::InvalidRequest` (`impl From`); a path segment that does not parse, in its extractor | 400 `invalid_request` |
 | Panic | `CatchPanicLayer::custom(handler)` returns the same `ApiError` body | 500 `internal_error` |
@@ -188,6 +195,6 @@ The Axum traps the probes found and what the checks cannot see are in
 - `pub` fields on any domain struct, and crate-wide fields (`pub(crate)`)
   in a layered domain; a public constructor or `Default` on an
   Aggregate; setters.
-- `unwrap` or `expect` outside tests; lints as crate attributes instead of
-  Cargo `[lints]`.
+- `unwrap` outside tests, or an `expect` there without an item-level `#[expect]`
+  that gives a `reason`; lints as crate attributes instead of Cargo `[lints]`.
 - `chrono`; business logic in a handler, extractor, or middleware.

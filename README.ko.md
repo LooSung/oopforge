@@ -105,7 +105,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/LooSung/domainforge/main
 스택: `java-spring-layered`, `java-spring-hexagonal`, `python-fastapi-layered`,
 `python-fastapi-clean`, 실험적으로 `kotlin-spring-layered`, `kotlin-spring-hexagonal`,
 `typescript-nestjs-layered`, `typescript-nestjs-hexagonal`, `rust-axum-layered`,
-`rust-axum-hexagonal`. 스켈레톤에는 OpenAPI/Swagger UI가 포함된다. Rust 예제는
+`rust-axum-hexagonal`, `rust-axum-slices`. 스켈레톤에는 OpenAPI/Swagger UI가 포함된다. Rust 예제는
 Swagger UI 없이 OpenAPI 문서만 낸다. 도메인
 이벤트와 outbox는 기본이고, Production Readiness는 배포 요청에서만 켠다.
 
@@ -148,7 +148,7 @@ calc.popEvents();
 ## 더 보기
 
 - [도서 대출 워크스루](docs/guides/library-loan/README.ko.md): Discovery → Test 단계별 튜토리얼
-- [예제](examples/README.md): 실행 가능한 계산기 15종 (Java, Python, 실험적 Kotlin·TypeScript NestJS·Rust Axum × layered, hexagonal, hexagonal-CQRS)
+- [예제](examples/README.md): 실행 가능한 계산기 16종 (Java, Python, 실험적 Kotlin·TypeScript NestJS·Rust Axum × layered, hexagonal, hexagonal-CQRS, 그리고 Rust 기능 slice workspace 하나)
 - 설정: [Claude Code](docs/setup/claude-code.md) · [Codex](docs/setup/codex.md) ·
   [Antigravity](docs/setup/antigravity.md) · [설치·업데이트·제거](docs/setup/install.md)
 - [지원 범위](docs/reference/support-scope.md) ·
