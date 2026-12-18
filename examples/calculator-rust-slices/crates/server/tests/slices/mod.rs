@@ -13,6 +13,12 @@ use std::path::{Component, Path};
 
 use serde_json::Value;
 
+mod code;
+mod db_items;
+mod planted_db;
+
+pub use db_items::db_items;
+
 pub struct Member {
     pub name: String,
     pub dir: String,
@@ -133,34 +139,24 @@ pub fn outside(member: &Member, allowed: &[&str]) -> Vec<String> {
         .collect()
 }
 
-/// Lines of an `app` root that make `db` visible: `pub mod db;`, `pub(crate) mod db;`, or a
-/// `pub use` of anything under `db`.
+/// Items of an `app` root that make `db` visible: `pub mod db;`, `pub(crate) mod db;`, or a
+/// `pub use` of anything under `db`. Other files go to `db_items` with their own module.
 pub fn db_exposures(app_root: &str) -> Vec<String> {
-    let code = app_root.lines().map(code_of);
-    code.filter(|line| exposes_db(line))
-        .map(str::to_owned)
-        .collect()
+    db_items(app_root, &["app"])
 }
 
-fn exposes_db(line: &str) -> bool {
-    let Some(rest) = line.strip_prefix("pub") else {
-        return false;
-    };
-    if !rest.starts_with(|c: char| c.is_whitespace() || c == '(') {
-        return false;
-    }
-    let words: Vec<&str> = identifiers(after_restriction(rest)).collect();
-    match words.as_slice() {
-        ["mod", "db", ..] => true,
-        ["use", path @ ..] => path.contains(&"db"),
-        _ => false,
-    }
-}
-
-fn after_restriction(rest: &str) -> &str {
-    match rest.trim_start().strip_prefix('(') {
-        Some(inside) => inside.split_once(')').map_or("", |(_, after)| after),
-        None => rest,
+/// The files the `db` visibility rule reads, relative to `src/`: `lib.rs`, the app root, and
+/// every file under `app/` but `app/db.rs` and `app/db/`. Each with its module path.
+pub fn db_rule_module(relative: &str) -> Option<Vec<&str>> {
+    let path = relative.strip_suffix(".rs")?;
+    let parts: Vec<&str> = path.split('/').collect();
+    let in_app = parts.len() > 1 && parts[0] == "app" && parts[1] != "db";
+    match parts.as_slice() {
+        ["lib"] => Some(Vec::new()),
+        ["app"] => Some(vec!["app"]),
+        [.., "mod"] if in_app => Some(parts[..parts.len() - 1].to_vec()),
+        _ if in_app => Some(parts),
+        _ => None,
     }
 }
 

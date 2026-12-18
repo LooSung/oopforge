@@ -14,8 +14,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use slices::{
-    Member, Workspace, db_exposures, declares_db, inherits_workspace_lints, names_sqlx, outside,
-    workspace,
+    Member, Workspace, db_exposures, db_items, db_rule_module, declares_db,
+    inherits_workspace_lints, names_sqlx, outside, workspace,
 };
 
 const WEB_ALLOWED: &[&str] = &[
@@ -85,6 +85,7 @@ fn db_is_a_private_module_of_app() {
         let name = &feature.name;
         assert!(app_root.lines().any(|l| l.trim() == "mod db;"), "{name}");
         assert_eq!(db_exposures(&app_root), Vec::<String>::new(), "{name}");
+        assert_eq!(db_items_under(&src), Vec::<String>::new(), "{name}");
         assert!(!declares_db(&crate_root), "{name}");
         assert!(!src.join("db.rs").exists() && !src.join("db").exists());
     }
@@ -261,6 +262,24 @@ fn app_root_file(src: &Path) -> PathBuf {
     } else {
         src.join("app").join("mod.rs")
     }
+}
+
+/// `db_items` over `lib.rs` and every file under `app/` but `app/db.rs` and `app/db/`.
+fn db_items_under(src: &Path) -> Vec<String> {
+    let mut found = Vec::new();
+    for file in rust_files(src) {
+        let relative = file
+            .strip_prefix(src)
+            .unwrap()
+            .to_string_lossy()
+            .replace('\\', "/");
+        if let Some(module) = db_rule_module(&relative) {
+            let source = fs::read_to_string(&file).unwrap();
+            let items = db_items(&source, &module).into_iter();
+            found.extend(items.map(|item| format!("{relative}: {item}")));
+        }
+    }
+    found
 }
 
 fn rust_files(dir: &Path) -> Vec<PathBuf> {
